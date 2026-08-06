@@ -1,29 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getUserNotifications } from '../lib/services/notificationService';
-import { Notification } from '../lib/services/notificationService';
+import { fetchNotifications } from '@/lib/services/notificationClientService';
+import type { Notification } from '@/lib/services/notificationClientService';
 import { EmptyState } from './common/EmptyState';
 import { LoadingState } from './common/LoadingState';
 import { NotificationItem } from './NotificationItem';
 
 interface NotificationListProps {
-  userId: string;
   onMarkAsRead?: (notificationId: string) => void;
 }
 
 export const NotificationList = ({
-  userId,
   onMarkAsRead,
 }: NotificationListProps) => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchNotifications = async () => {
+    const fetchData = async () => {
       try {
-        const data = await getUserNotifications(userId);
-        setNotifications(data);
+        const { notifications } = await fetchNotifications({ limit: 50 });
+        setNotifications(notifications);
       } catch (error) {
         console.error('Failed to fetch notifications:', error);
       } finally {
@@ -31,15 +29,15 @@ export const NotificationList = ({
       }
     };
 
-    fetchNotifications();
-  }, [userId]);
+    fetchData();
+  }, []);
 
   if (isLoading) {
     return <LoadingState />;
   }
 
   if (notifications.length === 0) {
-    return <EmptyState message="No notifications yet" />;
+    return <EmptyState title="No notifications yet" />;
   }
 
   return (

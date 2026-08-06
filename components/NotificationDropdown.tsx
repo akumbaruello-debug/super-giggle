@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { getUserNotifications, markAllNotificationsAsRead } from '../lib/services/notificationService';
-import { Notification } from '../lib/services/notificationService';
+import { fetchNotifications, markAllAsRead } from '@/lib/services/notificationClientService';
+import type { Notification } from '@/lib/services/notificationClientService';
 import { NotificationList } from './NotificationList';
-import { NotificationItem } from './NotificationItem';
 import { EmptyState } from './common/EmptyState';
 import { LoadingState } from './common/LoadingState';
 import { Button } from './ui/Button';
@@ -13,46 +12,40 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui
 interface NotificationDropdownProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  userId: string;
   onMarkAllRead?: () => void;
 }
 
 export const NotificationDropdown = ({
   isOpen,
   onOpenChange,
-  userId,
   onMarkAllRead,
 }: NotificationDropdownProps) => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const fetchDoneRef = useRef(false);
 
   useEffect(() => {
-    if (isOpen) {
-      const fetchNotifications = async () => {
-        setIsLoading(true);
-        try {
-          const data = await getUserNotifications(userId);
-          setNotifications(data);
-          await markAllNotificationsAsRead(userId);
-          onMarkAllRead?.();
-        } catch (error) {
-          console.error('Failed to fetch notifications:', error);
-        } finally {
-          setIsLoading(false);
-        }
-      };
+    if (!isOpen || fetchDoneRef.current) return;
+    fetchDoneRef.current = true;
 
-      fetchNotifications();
-    }
-  }, [isOpen, userId, onMarkAllRead]);
+    const fetchNotificationsData = async () => {
+      setIsLoading(true);
+      try {
+        const { notifications: data } = await fetchNotifications();
+        setNotifications(data);
+        await markAllAsRead();
+        onMarkAllRead?.();
+      } catch (error) {
+        console.error('Failed to fetch notifications:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const handleMarkAsRead = (notificationId: string) => {
-    setNotifications((prev) =>
-      prev.map((n) =>
-        n.id === notificationId ? { ...n, is_read: true } : n
-      )
-    );
-  };
+    fetchNotificationsData();
+  }, [isOpen, onMarkAllRead]);
+
+  if (!isOpen) return null;
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -67,8 +60,8 @@ export const NotificationDropdown = ({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  markAllNotificationsAsRead(userId);
+                onClick={async () => {
+                  await markAllAsRead();
                   onMarkAllRead?.();
                   setNotifications((prev) =>
                     prev.map((n) => ({ ...n, is_read: true }))
@@ -85,9 +78,13 @@ export const NotificationDropdown = ({
           {isLoading ? (
             <LoadingState />
           ) : notifications.length === 0 ? (
-            <EmptyState message="No notifications" />
+            <EmptyState title="No notifications" />
           ) : (
-            <NotificationList userId={userId} onMarkAsRead={handleMarkAsRead} />
+            <NotificationList onMarkAsRead={(id) => {
+              setNotifications((prev) =>
+                prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
+              );
+            }} />
           )}
         </div>
       </SheetContent>

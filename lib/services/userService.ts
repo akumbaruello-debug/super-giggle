@@ -1,8 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
-import { supabaseServerClient } from '../supabase/server';
+import { supabase } from '../supabase/server';
+import { notifyUserOnBan, notifyUserOnRestore, notifyUserOnInvitation, notifyUserOnPasswordReset } from './notificationService';
+import { AuditLogService } from './auditService';
 
 export type UserRole = 'ADMIN' | 'USER';
-export type UserStatus = 'ACTIVE' | 'BANNED' | 'INVITED';
+export type UserStatus = 'ACTIVE' | 'BANNED' | 'INVITED' | 'PENDING_INVITATION' | 'DELETED';
 
 export type User = {
   id: string;
@@ -23,21 +24,21 @@ export type UpdateUserDTO = {
   division_id?: string | null;
 };
 
-const supabase = supabaseServerClient;
+const PROFILE_SELECT = `
+  id,
+  auth_id,
+  role,
+  status,
+  full_name,
+  email,
+  division_id,
+  created_at,
+  updated_at,
+  divisions(name)
+`;
 
 export const getUsers = async (searchTerm?: string, filters?: { role?: UserRole; status?: UserStatus; division_id?: string }): Promise<User[]> => {
-  let query = supabase.from('profiles').select(`
-    id,
-    auth_id,
-    role,
-    status,
-    full_name,
-    email,
-    division_id,
-    created_at,
-    updated_at,
-    divisions(name)
-  `);
+  let query = supabase.from('profiles').select(PROFILE_SELECT);
 
   if (searchTerm) {
     query = query.or(`full_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`);
@@ -87,7 +88,18 @@ export const getUserById = async (id: string): Promise<User | null> => {
   return data as User;
 };
 
-export const updateUserRole = async (userId: string, newRole: UserRole): Promise<User | null> => {
+export const updateUserRole = async (userId: string, newRole: UserRole, updatedBy?: string): Promise<User | null> => {
+  const { data: existingUser, error: fetchError } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .single();
+
+  if (fetchError || !existingUser) {
+    console.error('Error fetching user for role update:', fetchError);
+    throw new Error('Failed to fetch user before role update.');
+  }
+
   const { data, error } = await supabase.from('profiles').update({ role: newRole }).eq('id', userId).select().single();
 
   if (error) {
@@ -95,10 +107,25 @@ export const updateUserRole = async (userId: string, newRole: UserRole): Promise
     throw new Error('Failed to update user role.');
   }
 
+  if (existingUser.role !== newRole) {
+    await AuditLogService.logUserRoleChanged(userId, existingUser.role, newRole, updatedBy);
+  }
+
   return data as User;
 };
 
-export const banUser = async (userId: string): Promise<User | null> => {
+export const banUser = async (userId: string, bannedBy?: string): Promise<User | null> => {
+  const { data: existingProfile, error: fetchError } = await supabase
+    .from('profiles')
+    .select('id, email, full_name')
+    .eq('id', userId)
+    .single();
+
+  if (fetchError || !existingProfile) {
+    console.error('Error fetching user for ban:', fetchError);
+    throw new Error('Failed to fetch user before ban.');
+  }
+
   const { data, error } = await supabase.from('profiles').update({ status: 'BANNED' }).eq('id', userId).select().single();
 
   if (error) {
@@ -106,10 +133,31 @@ export const banUser = async (userId: string): Promise<User | null> => {
     throw new Error('Failed to ban user.');
   }
 
+  const banningAdminId = bannedBy || '';
+  let banningAdminName = 'System';
+  if (banningAdminId) {
+    const { data: adminProfile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', banningAdminId)
+      .single();
+    banningAdminName = adminProfile?.full_name || 'System';
+  }
+
+  await AuditLogService.logUserBanned(userId, bannedBy);
+
+  await notifyUserOnBan(
+    userId,
+    existingProfile.email,
+    existingProfile.full_name,
+    banningAdminId,
+    banningAdminName
+  );
+
   return data as User;
 };
 
-export const unbanUser = async (userId: string): Promise<User | null> => {
+export const unbanUser = async (userId: string, unbannedBy?: string): Promise<User | null> => {
   const { data, error } = await supabase.from('profiles').update({ status: 'ACTIVE' }).eq('id', userId).select().single();
 
   if (error) {
@@ -117,16 +165,105 @@ export const unbanUser = async (userId: string): Promise<User | null> => {
     throw new Error('Failed to unban user.');
   }
 
+  await AuditLogService.logUserUnbanned(userId, unbannedBy);
+
   return data as User;
 };
 
-export const deleteUser = async (userId: string): Promise<void> => {
+export const deleteUser = async (userId: string, deletedBy?: string): Promise<void> => {
   const { error } = await supabase.from('profiles').delete().eq('id', userId);
-
   if (error) {
     console.error('Error deleting user:', error);
     throw new Error('Failed to delete user.');
   }
+
+  await AuditLogService.logUserDeleted(userId, deletedBy);
+};
+
+export const softDeleteUser = async (userId: string, deletedBy?: string): Promise<void> => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ status: 'DELETED', updated_at: new Date().toISOString() })
+    .eq('id', userId);
+
+  if (error) {
+    console.error('Error soft deleting user:', error);
+    throw new Error('Failed to soft delete user.');
+  }
+
+  await AuditLogService.logUserSoftDeleted(userId, deletedBy);
+};
+
+export const restoreUser = async (userId: string, restoredBy?: string): Promise<void> => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ status: 'ACTIVE', updated_at: new Date().toISOString() })
+    .eq('id', userId);
+
+  if (error) {
+    console.error('Error restoring user:', error);
+    throw new Error('Failed to restore user.');
+  }
+
+  const restoringAdminId = restoredBy || '';
+  let restoringAdminName = 'System';
+  if (restoringAdminId) {
+    const { data: adminProfile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', restoringAdminId)
+      .single();
+    restoringAdminName = adminProfile?.full_name || 'System';
+  }
+
+  const { data: restoredProfile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', userId)
+    .single();
+
+  await AuditLogService.logUserRestored(userId, restoredBy);
+
+  await notifyUserOnRestore(
+    userId,
+    restoredProfile?.full_name || 'User',
+    restoringAdminId,
+    restoringAdminName
+  );
+};
+
+export const resetUserPassword = async (userId: string, password: string, resetBy?: string): Promise<void> => {
+  const { error } = await supabase.auth.admin.updateUserById(userId, { password });
+
+  if (error) {
+    console.error('Error resetting password:', error);
+    throw new Error('Failed to reset password.');
+  }
+
+  const adminId = resetBy || '';
+  const adminName = 'System';
+  const userName = 'User';
+  void adminName;
+  void userName;
+
+  const { data: userProfile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', userId)
+    .single();
+
+  if (adminId) {
+    const { data: adminProfile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', adminId)
+      .single();
+    void adminProfile;
+  }
+
+  await AuditLogService.logUserPasswordReset(userId, resetBy);
+
+  await notifyUserOnPasswordReset(userId, userName, adminId, adminName);
 };
 
 export const getDivisions = async (): Promise<{ id: string; name: string }[]> => {
@@ -138,6 +275,22 @@ export const getDivisions = async (): Promise<{ id: string; name: string }[]> =>
   }
 
   return data as { id: string; name: string }[];
+};
+
+export const updateUserDivision = async (userId: string, divisionId: string | null): Promise<User | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ division_id: divisionId, updated_at: new Date().toISOString() })
+    .eq('id', userId)
+    .select(PROFILE_SELECT)
+    .single();
+
+  if (error) {
+    console.error('Error updating user division:', error);
+    throw new Error('Failed to update user division.');
+  }
+
+  return data as User;
 };
 
 export const inviteUser = async (email: string, role: UserRole, division_id?: string): Promise<User | null> => {
@@ -173,6 +326,8 @@ export const inviteUser = async (email: string, role: UserRole, division_id?: st
     throw new Error('Failed to create user profile.');
   }
 
+  await notifyUserOnInvitation(email, 'System', role);
+
   return data as User;
 };
 
@@ -204,6 +359,21 @@ export const sendInviteEmail = async (email: string, userId: string): Promise<vo
   if (error) {
     console.error('Error sending invite email:', error);
     throw new Error('Failed to send invite email.');
+  }
+};
+
+export const sendPasswordResetEmail = async (email: string): Promise<void> => {
+  const redirectTo = `${process.env.NEXT_PUBLIC_APP_URL || ''}/auth/reset-password`;
+
+  const { data, error } = await supabase.auth.admin.generateLink({
+    type: 'recovery',
+    email,
+    options: { redirectTo },
+  });
+
+  if (error || !data) {
+    console.error('Error sending password reset email:', error);
+    throw new Error('Failed to send password reset email.');
   }
 };
 
@@ -263,4 +433,43 @@ export const createUser = async (email: string, role: UserRole, division_id?: st
   }
 
   return data as User;
+};
+
+export const getUsersWithPagination = async (
+  searchTerm?: string,
+  filters?: { role?: UserRole; status?: UserStatus; division_id?: string },
+  sortBy: string = 'created_at',
+  sortOrder: 'asc' | 'desc' = 'desc',
+  limit: number = 10,
+  offset: number = 0
+): Promise<{ data: User[]; count: number | null }> => {
+  let query = supabase.from('profiles').select(PROFILE_SELECT, { count: 'exact' }).range(offset, offset + limit - 1);
+
+  if (searchTerm) {
+    query = query.or(`full_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`);
+  }
+
+  if (filters?.role) {
+    query = query.eq('role', filters.role);
+  }
+
+  if (filters?.status) {
+    query = query.eq('status', filters.status);
+  }
+
+  if (filters?.division_id) {
+    query = query.eq('division_id', filters.division_id);
+  }
+
+  const dbSortBy = sortBy === 'name' ? 'full_name' : sortBy;
+  query = query.order(dbSortBy, { ascending: sortOrder === 'asc' });
+
+  const { data, error, count } = await query;
+
+  if (error) {
+    console.error('Error fetching users with pagination:', error);
+    throw new Error('Failed to fetch users.');
+  }
+
+  return { data: data as User[], count };
 };

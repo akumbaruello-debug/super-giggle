@@ -1,37 +1,33 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { withAuthorization } from '@/lib/middleware/auth';
 import { supabase } from '@/lib/supabase/server';
+import { canAccessTicket } from '@/lib/permissions';
 
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_session')?.value;
-
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile || profile.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
+  return withAuthorization(request, async (user) => {
+    const { id } = await params;
     const body = await request.json();
     const { status } = body;
+
+    const { data: ticket, error: fetchError } = await supabase
+      .from('tickets')
+      .select('creator_id')
+      .eq('id', id)
+      .single();
+
+    if (fetchError || !ticket) {
+      return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
+    }
+
+    if (!canAccessTicket(user, ticket.creator_id)) {
+      return NextResponse.json(
+        { error: 'Forbidden: only owner or admin can update ticket' },
+        { status: 403 }
+      );
+    }
 
     const { data: updatedTicket, error } = await supabase
       .from('tickets')
@@ -40,10 +36,10 @@ export async function PATCH(
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     return NextResponse.json({ ticket: updatedTicket });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
+  });
 }

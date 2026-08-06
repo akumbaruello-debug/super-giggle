@@ -3,10 +3,11 @@
 import React from 'react';
 import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
+import type { TicketStatus, TicketPriority, TicketCategory } from '@/lib/ticketTypes';
 
-export type TicketStatusFilter = 'all' | 'OPEN' | 'PROCESS' | 'DONE' | 'REJECTED';
-export type TicketPriorityFilter = 'all' | 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
-export type TicketCategoryFilter = 'all' | 'GENERAL' | 'IT' | 'HR' | 'FINANCE' | 'ADMIN' | 'OTHER';
+export type TicketStatusFilter = 'all' | TicketStatus;
+export type TicketPriorityFilter = 'all' | TicketPriority;
+export type TicketCategoryFilter = 'all' | TicketCategory;
 
 type TicketFilterProps = {
   statusFilter: TicketStatusFilter;

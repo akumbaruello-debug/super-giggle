@@ -209,6 +209,6 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Trigger for ticket status change notifications
 CREATE TRIGGER trigger_notify_ticket_status_change
-  AFTER UPDATE ON tickets
+  BEFORE UPDATE ON tickets
   FOR EACH ROW
   EXECUTE FUNCTION notify_ticket_status_change();

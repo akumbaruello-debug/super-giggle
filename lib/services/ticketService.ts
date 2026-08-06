@@ -1,10 +1,8 @@
-import { createClient } from '@supabase/supabase-js';
 import { supabaseServerClient } from '../supabase/server';
 import { notifyAdminOnTicketCreation, notifyTicketOwnerOnStatusUpdate } from './notificationService';
+import type { TicketStatus, TicketPriority, TicketCategory } from '../ticketTypes';
 
-export type TicketStatus = 'OPEN' | 'PROCESS' | 'DONE' | 'REJECTED';
-export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
-export type TicketCategory = 'GENERAL' | 'IT' | 'HR' | 'FINANCE' | 'ADMIN' | 'OTHER';
+export type { TicketStatus, TicketPriority, TicketCategory };
 
 export type Ticket = {
   id: string;
@@ -133,31 +131,43 @@ export const deleteTicket = async (id: string): Promise<void> => {
   }
 };
 
-export const getTicketsByStatus = async (status: TicketStatus): Promise<Ticket[]> => {
-  const { data, error } = await supabase.from('tickets').select('*').eq('status', status);
+export type TicketFilter = {
+  status?: TicketStatus;
+  priority?: TicketPriority;
+  category?: TicketCategory;
+};
+
+export const queryTickets = async (filters: TicketFilter = {}): Promise<Ticket[]> => {
+  let query = supabase.from('tickets').select('*');
+
+  if (filters.status) {
+    query = query.eq('status', filters.status);
+  }
+  if (filters.priority) {
+    query = query.eq('priority', filters.priority);
+  }
+  if (filters.category) {
+    query = query.eq('category', filters.category);
+  }
+
+  const { data, error } = await query;
   if (error) {
-    console.error('Error fetching tickets by status:', error);
+    console.error('Error fetching tickets:', error);
     throw new Error('Failed to fetch tickets.');
   }
   return data as Ticket[];
+};
+
+export const getTicketsByStatus = async (status: TicketStatus): Promise<Ticket[]> => {
+  return queryTickets({ status });
 };
 
 export const getTicketsByPriority = async (priority: TicketPriority): Promise<Ticket[]> => {
-  const { data, error } = await supabase.from('tickets').select('*').eq('priority', priority);
-  if (error) {
-    console.error('Error fetching tickets by priority:', error);
-    throw new Error('Failed to fetch tickets.');
-  }
-  return data as Ticket[];
+  return queryTickets({ priority });
 };
 
 export const getTicketsByCategory = async (category: TicketCategory): Promise<Ticket[]> => {
-  const { data, error } = await supabase.from('tickets').select('*').eq('category', category);
-  if (error) {
-    console.error('Error fetching tickets by category:', error);
-    throw new Error('Failed to fetch tickets.');
-  }
-  return data as Ticket[];
+  return queryTickets({ category });
 };
 
 export const searchTickets = async (searchTerm: string): Promise<Ticket[]> => {

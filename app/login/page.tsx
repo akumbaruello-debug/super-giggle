@@ -16,11 +16,32 @@ export default function Login() {
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       setError(error.message);
     } else {
+      if (data.user) {
+        try {
+          const profileRes = await fetch("/api/users/profile", {
+            headers: { Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}` }
+          });
+          if (!profileRes.ok) {
+            const errData = await profileRes.json();
+            setError(errData.error || "Authentication failed");
+            await supabase.auth.signOut();
+            return;
+          }
+          const profile = await profileRes.json();
+          await fetch("/api/auth/log-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: profile.id })
+          });
+        } catch {
+          // Audit logging failure should not block login
+        }
+      }
       router.push("/dashboard");
     }
     setLoading(false);

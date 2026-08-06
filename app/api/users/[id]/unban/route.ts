@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/server-admin';
+import { withPermission } from '@/lib/middleware/auth';
 import { supabase } from '@/lib/supabase/server';
+import { AuditLogService } from '@/lib/services/auditService';
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  try {
-    await requireAdmin();
+  return withPermission(request, 'user:restore', async (admin) => {
+    const { id } = await params;
 
     const { error: updateError } = await supabase
       .from('profiles')
@@ -24,9 +24,13 @@ export async function PUT(
       { email_confirm: true }
     );
 
+    try {
+      await AuditLogService.logUserUnbanned(id, admin.id);
+    } catch (auditError: unknown) {
+      const message = auditError instanceof Error ? auditError.message : 'Unknown error';
+      console.error('Failed to create audit log:', message);
+    }
+
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error('Error in PUT /api/users/[id]/unban:', error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
-  }
+  });
 }

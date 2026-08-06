@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "mcp_supabase": {
+      "command": "npx",
+      "args": ["-y", "@supabase/mcp-server-supabase"],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${input:supabase_access_token}",
+        "SUPABASE_PROJECT_REF": "${input:supabase_project_ref}",
+        "START_MCP_TIMEOUT_MS": "60000",
+        "RUN_MCP_TIMEOUT_MS": "60000"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "supabase_access_token",
+      "type": "promptString",
+      "description": "Supabase personal access token",
+      "password": true
+    },
+    {
+      "id": "supabase_project_ref",
+      "type": "promptString",
+      "description": "Supabase project reference"
+    }
+  ]
+}

@@ -1,32 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useUnreadNotificationCount } from '@/lib/hooks/useNotifications';
+import { markAllAsRead } from '@/lib/services/notificationClientService';
 import { Bell } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Badge';
 import { NotificationDropdown } from './NotificationDropdown';
-import { getUnreadNotificationCount } from '../lib/services/notificationService';
-import { Notification } from '../lib/services/notificationService';
 
-export const NotificationBell = ({ userId }: { userId: string }) => {
-  const [unreadCount, setUnreadCount] = useState<number>(0);
+export const NotificationBell = () => {
+  const { count: unreadCount } = useUnreadNotificationCount();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchUnreadCount = async () => {
-      try {
-        const count = await getUnreadNotificationCount(userId);
-        setUnreadCount(count);
-      } catch (error) {
-        console.error('Failed to fetch unread notification count:', error);
-      }
-    };
-
-    fetchUnreadCount();
-  }, [userId]);
-
   const handleMarkAllRead = async () => {
-    setUnreadCount(0);
+    try {
+      await markAllAsRead();
+    } catch (error) {
+      console.error('Failed to mark all as read:', error);
+    }
   };
 
   return (
@@ -50,7 +41,6 @@ export const NotificationBell = ({ userId }: { userId: string }) => {
       <NotificationDropdown
         isOpen={isDropdownOpen}
         onOpenChange={setIsDropdownOpen}
-        userId={userId}
         onMarkAllRead={handleMarkAllRead}
       />
     </div>

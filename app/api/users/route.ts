@@ -1,48 +1,42 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { withPermission } from '@/lib/middleware/auth';
+import { getUsersWithPagination } from '@/lib/services/userService';
+import { successResponse, handleApiError } from '@/lib/api/responses';
 
-export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_session')?.value;
+export async function GET(request: NextRequest) {
+  return withPermission(request, 'user:read', async (user, req) => {
+    try {
+      const searchParams = request.nextUrl.searchParams;
+      const page = parseInt(searchParams.get('page') || '1', 10);
+      const limit = parseInt(searchParams.get('limit') || '10', 10);
+      const searchTerm = searchParams.get('search') || undefined;
+      const role = searchParams.get('role') as 'ADMIN' | 'USER' | undefined;
+      const status = searchParams.get('status') as 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION' | 'DELETED' | undefined;
+      const division_id = searchParams.get('division_id') || undefined;
+      const sortBy = searchParams.get('sortBy') || 'created_at';
+      const sortOrder = searchParams.get('sortOrder') as 'asc' | 'desc' || 'desc';
 
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+      const offset = (page - 1) * limit;
 
-  try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile || profile.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    const { data: users, error } = await supabase
-      .from('profiles')
-      .select(`
-        id,
-        email,
-        full_name,
+      const { data: users, count } = await getUsersWithPagination(searchTerm, {
         role,
-        division,
-        created_at,
-        is_active
-      `)
-      .order('created_at', { ascending: false });
+        status,
+        division_id
+      }, sortBy, sortOrder, limit, offset);
 
-    if (error) throw error;
+      const responsePayload = {
+        users: users || [],
+        pagination: {
+          page,
+          limit,
+          total: count || 0,
+          totalPages: Math.ceil((count || 0) / limit)
+        }
+      };
 
-    return NextResponse.json({ users });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
+      return successResponse(responsePayload);
+    } catch (error) {
+      return handleApiError(error, 'GET /api/users');
+    }
+  });
 }

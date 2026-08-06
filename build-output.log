@@ -1,0 +1,32 @@
+﻿
+> ticketing-system@0.1.0 build
+> next build
+
+▲ Next.js 16.2.12 (Turbopack)
+- Environments: .env.local, .env
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 15.6s
+  Running TypeScript ...
+node.exe : Failed to type check.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Failed to type check.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+./lib/services/notificationService.ts:248:9
+Type error: Argument of type '`A new ticket "${string}" has been created by ${string}.`' is not assignable to 
+parameter of type '"USER_BANNED" | "USER_INVITED" | "USER_RESTORED" | "TICKET_CREATED" | "TICKET_ASSIGNED" | 
+"STATUS_UPDATED" | "COMMENT_ADDED" | "TICKET_COMPLETED" | "INVITATION_SENT" | "PASSWORD_RESET"'.
+
+  [90m246 |[0m         admin.id,
+  [90m247 |[0m         [32m'New Ticket Created'[0m,
+[31m[1m>[0m [90m248 |[0m         [32m`A new ticket "[0m${ticket.title[32m}" has been created by 
+[0m${ticket.creator_name || [32m'Unk...[0m
+  [90m    |[0m         [31m[1m^[0m
+  [90m249 |[0m         [32m'TICKET_CREATED'[0m,
+  [90m250 |[0m         ticket.id,
+  [90m251 |[0m         {
+Next.js build worker exited with code: 1 and signal: null

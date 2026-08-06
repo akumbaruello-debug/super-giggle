@@ -3,15 +3,14 @@
 import React from 'react';
 import { Button } from '@/components/ui/Button';
 import { 
-  Filter, 
-  ChevronDown, 
   Users, 
   Shield, 
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  Trash
 } from 'lucide-react';
 
-export type FilterOption = 'ALL' | 'ACTIVE' | 'BANNED' | 'ADMIN' | 'USER' | 'PENDING';
+export type FilterOption = 'ALL' | 'ACTIVE' | 'BANNED' | 'ADMIN' | 'USER' | 'PENDING' | 'DELETED';
 
 type UserFilterProps = {
   selectedFilter: FilterOption;
@@ -26,6 +25,7 @@ const filterLabels: Record<FilterOption, string> = {
   ADMIN: 'Admins',
   USER: 'Users',
   PENDING: 'Pending',
+  DELETED: 'Deleted',
 };
 
 const filterIcons: Record<FilterOption, React.ReactNode> = {
@@ -35,34 +35,27 @@ const filterIcons: Record<FilterOption, React.ReactNode> = {
   ADMIN: <Shield className="h-4 w-4" />,
   USER: <Users className="h-4 w-4" />,
   PENDING: <AlertTriangle className="h-4 w-4" />,
+  DELETED: <Trash className="h-4 w-4" />,
 };
 
 export const UserFilter: React.FC<UserFilterProps> = ({ selectedFilter, onSelectFilter, onClear }) => {
   return (
-    <div className="flex gap-2">
-      <div className="relative">
-        <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Button variant="outline" className="pl-9">
-          {filterIcons[selectedFilter]}
-          <span className="ml-2">{filterLabels[selectedFilter]}</span>
-          <ChevronDown className="ml-2 h-4 w-4" />
+    <div className="flex flex-wrap items-center gap-2">
+      {(Object.keys(filterLabels) as FilterOption[]).map((filter) => (
+        <Button
+          key={filter}
+          variant={selectedFilter === filter ? 'default' : 'outline'}
+          size="sm"
+          className="flex items-center gap-2"
+          onClick={() => onSelectFilter(filter)}
+        >
+          {filterIcons[filter]}
+          {filterLabels[filter]}
         </Button>
-        <div className="absolute top-full mt-1 w-48 rounded-md border bg-popover p-1 shadow-md z-50 hidden group-hover:block">
-          {(Object.keys(filterLabels) as FilterOption[]).map((filter) => (
-            <button
-              key={filter}
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-              onClick={() => onSelectFilter(filter)}
-            >
-              {filterIcons[filter]}
-              {filterLabels[filter]}
-            </button>
-          ))}
-        </div>
-      </div>
+      ))}
       {onClear && selectedFilter !== 'ALL' && (
         <Button variant="outline" size="sm" onClick={onClear}>
-          Clear
+          Clear filters
         </Button>
       )}
     </div>

@@ -13,10 +13,24 @@ CREATE TABLE IF NOT EXISTS tickets (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   completed_at TIMESTAMPTZ,
-  created_by_division_id UUID GENERATED ALWAYS AS (
-    (SELECT division_id FROM profiles WHERE id = creator_id)
-  ) STORED
+  created_by_division_id UUID
 );
+
+-- Trigger to automatically populate created_by_division_id from creator's profile
+CREATE OR REPLACE FUNCTION set_created_by_division_id()
+RETURNS TRIGGER AS $$
+BEGIN
+  SELECT division_id INTO NEW.created_by_division_id
+  FROM profiles
+  WHERE id = NEW.creator_id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_set_created_by_division_id
+  BEFORE INSERT ON tickets
+  FOR EACH ROW
+  EXECUTE FUNCTION set_created_by_division_id();
 
 -- Trigger to automatically update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()

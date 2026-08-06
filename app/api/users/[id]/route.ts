@@ -1,41 +1,51 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/middleware/auth';
 import { supabase } from '@/lib/supabase/server';
+import { canModifyUser } from '@/lib/permissions';
+import { AuditLogService } from '@/lib/services/auditService';
+import { successResponse, errorResponse, handleApiError } from '@/lib/api/responses';
+import { getUserById } from '@/lib/services/userService';
 
-export async function PATCH(
-  request: Request,
+export async function GET(
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_session')?.value;
-
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
   try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    await requireAuth(request);
+    const { id } = await params;
+
+    const user = await getUserById(id);
+
+    if (!user) {
+      return errorResponse('User not found', 404);
     }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
+    return NextResponse.json(user);
+  } catch (error: unknown) {
+    return handleApiError(error, 'GET /api/users/[id]');
+  }
+}
 
-    if (!profile || profile.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const admin = await requireAuth(request);
+    const { id } = await params;
+
+    if (!canModifyUser(admin, id)) {
+      return errorResponse('Forbidden', 403);
     }
 
     const body = await request.json();
-    const { role, is_active } = body;
+    const { role, status, division_id, full_name } = body;
 
-    const updates: { role?: string; is_active?: boolean } = {};
+    const updates: { role?: string; status?: string; division_id?: string | null; full_name?: string } = {};
     if (role) updates.role = role;
-    if (is_active !== undefined) updates.is_active = is_active;
+    if (status) updates.status = status;
+    if (full_name) updates.full_name = full_name;
+    if (division_id !== undefined) updates.division_id = division_id === '' ? null : division_id;
 
     const { data: updatedUser, error } = await supabase
       .from('profiles')
@@ -46,8 +56,10 @@ export async function PATCH(
 
     if (error) throw error;
 
-    return NextResponse.json({ user: updatedUser });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    await AuditLogService.logUserUpdated(id, updates, admin.id);
+
+    return successResponse({ user: updatedUser });
+  } catch (error: unknown) {
+    return handleApiError(error, 'PATCH /api/users/[id]');
   }
 }

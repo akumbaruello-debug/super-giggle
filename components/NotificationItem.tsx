@@ -1,19 +1,22 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { markNotificationAsRead } from '../lib/services/notificationService';
-import { Notification } from '../lib/services/notificationService';
+import { markNotificationAsRead, deleteNotification as deleteNotif } from '@/lib/services/notificationClientService';
+import type { Notification } from '@/lib/services/notificationClientService';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Badge';
+import { Trash2 } from 'lucide-react';
 
 interface NotificationItemProps {
   notification: Notification;
   onMarkAsRead?: (notificationId: string) => void;
+  onDelete?: (notificationId: string) => void;
 }
 
 export const NotificationItem = ({
   notification,
   onMarkAsRead,
+  onDelete,
 }: NotificationItemProps) => {
   const handleMarkAsRead = async () => {
     if (!notification.is_read) {
@@ -23,6 +26,15 @@ export const NotificationItem = ({
       } catch (error) {
         console.error('Failed to mark notification as read:', error);
       }
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteNotif(notification.id);
+      onDelete?.(notification.id);
+    } catch (error) {
+      console.error('Failed to delete notification:', error);
     }
   };
 
@@ -66,6 +78,14 @@ export const NotificationItem = ({
           ✓
         </Button>
       )}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={handleDelete}
+        className="h-8 w-8 p-0 text-gray-400 hover:text-red-500"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
     </div>
   );
 };

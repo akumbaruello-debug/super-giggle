@@ -3,11 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { TicketActions } from '@/components/TicketActions';
-import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar';
-import { ScrollArea } from '@/components/ui/ScrollArea';
+import { Avatar, AvatarFallback } from '@/components/ui/Avatar';
 import { format } from 'date-fns';
 
 type TicketStatus = 'OPEN' | 'PROCESS' | 'DONE' | 'REJECTED';
@@ -70,8 +68,6 @@ export default function AdminTicketDetailPage() {
 
   const [ticket, setTicket] = useState<TicketDetails | null>(null);
   const [loading, setLoading] = useState(true);
-  const [adminNote, setAdminNote] = useState('');
-  const [savingNote, setSavingNote] = useState(false);
 
   useEffect(() => {
     const adminCheck = async () => {
@@ -96,19 +92,6 @@ export default function AdminTicketDetailPage() {
   const handleStatusChange = async (newStatus: string) => {
     if (await updateTicketStatus(ticketId, newStatus)) {
       setTicket(prev => prev ? { ...prev, status: newStatus } : null);
-    }
-  };
-
-  const handleSaveAdminNote = async () => {
-    setSavingNote(true);
-    const res = await fetch(`/api/tickets/${ticketId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ admin_notes: adminNote })
-    });
-    if (res.ok) {
-      setTicket(prev => prev ? { ...prev, admin_notes: adminNote } : null);
-      setSavingNote(false);
     }
   };
 

@@ -47,14 +47,12 @@ export default function AdminTicketManagementPage() {
   const router = useRouter();
   
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
   const [statusFilter, setStatusFilter] = useState<TicketStatusFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<TicketPriorityFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<TicketCategoryFilter>('all');
-  const [sortBy, setSortBy] = useState<SortField>('created_at');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const adminCheck = async () => {

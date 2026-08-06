@@ -1,50 +1,38 @@
-﻿"use client"
+'use client';
 
-import * as React from "react"
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/lib/supabase/client';
+import type { User } from '@/lib/services/userService';
 
-interface Notification {
-  id: string
-  title: string
-  message: string
-  type: "success" | "error" | "info"
-}
-
-interface NotificationContextType {
-  notifications: Notification[]
-  addNotification: (title: string, message: string, type: "success" | "error" | "info") => void
-  removeNotification: (id: string) => void
-}
-
-const NotificationContext = React.createContext<NotificationContextType | undefined>(undefined)
-
-let notificationId = 0
-
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  const [notifications, setNotifications] = React.useState<Notification[]>([])
-
-  const addNotification = React.useCallback((title: string, message: string, type: "success" | "error" | "info") => {
-    const id = `${Date.now()}-${notificationId++}`
-    setNotifications((prev) => [...prev, { id, title, message, type }])
-    setTimeout(() => {
-      setNotifications((prev) => prev.filter((n) => n.id !== id))
-    }, 5000)
-  }, [])
-
-  const removeNotification = React.useCallback((id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id))
-  }, [])
-
-  return (
-    <NotificationContext.Provider value={{ notifications, addNotification, removeNotification }}>
-      {children}
-    </NotificationContext.Provider>
-  )
-}
+type NotificationType = 'success' | 'error' | 'info' | 'warning';
 
 export function useNotification() {
-  const context = React.useContext(NotificationContext)
-  if (context === undefined) {
-    throw new Error("useNotification must be used within a NotificationProvider")
-  }
-  return context
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('auth_id', user.id)
+          .single();
+        setUser(profile as User | null);
+      }
+      setLoading(false);
+    };
+    getUser();
+  }, []);
+
+  const addNotification = useCallback((title: string, message: string, type: NotificationType = 'info') => {
+    if (typeof window === 'undefined') return;
+    const event = new CustomEvent('app-notification', {
+      detail: { title, message, type, id: crypto.randomUUID() }
+    });
+    window.dispatchEvent(event);
+  }, []);
+
+  return { user, loading, addNotification };
 }

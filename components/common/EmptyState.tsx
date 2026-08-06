@@ -1,8 +1,21 @@
 'use client';
 
 import React from 'react';
+import { Button } from '@/components/ui/Button';
 
-const EmptyState = ({ message = 'No data available' }: { message?: string }) => {
+type EmptyStateProps = {
+  title?: string;
+  description?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+};
+
+const EmptyState = ({ 
+  title = 'No users found',
+  description = 'Try adjusting your search or filter criteria',
+  actionLabel = 'Clear filters',
+  onAction
+}: EmptyStateProps) => {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
       <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-4">
@@ -21,7 +34,13 @@ const EmptyState = ({ message = 'No data available' }: { message?: string }) => 
           />
         </svg>
       </div>
-      <p className="text-sm text-muted-foreground">{message}</p>
+      <h3 className="text-lg font-semibold mb-2">{title}</h3>
+      <p className="text-sm text-muted-foreground mb-4">{description}</p>
+      {onAction && (
+        <Button variant="outline" onClick={onAction}>
+          {actionLabel}
+        </Button>
+      )}
     </div>
   );
 };

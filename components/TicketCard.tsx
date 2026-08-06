@@ -1,12 +1,16 @@
 import Link from 'next/link';
 import TicketStatusBadge from './TicketStatusBadge';
 
+type TicketStatus = 'OPEN' | 'PROCESS' | 'DONE' | 'REJECTED';
+type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+type TicketCategory = 'GENERAL' | 'IT' | 'HR' | 'FINANCE' | 'ADMIN' | 'OTHER';
+
 type TicketCardProps = {
   id: string;
   title: string;
-  status: string;
-  priority: string;
-  category: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  category: TicketCategory;
   created_at: string;
   updated_at: string;
 };
@@ -24,7 +28,7 @@ export default function TicketCard({ ticket }: { ticket: TicketCardProps }) {
     <div className="border rounded-lg p-4 hover:shadow-md transition-shadow">
       <div className="flex justify-between items-start mb-2">
         <h3 className="font-semibold text-lg">{ticket.title}</h3>
-        <TicketStatusBadge status={ticket.status as any} />
+        <TicketStatusBadge status={ticket.status} />
       </div>
       <div className="text-sm text-gray-500 space-y-1">
         <p>Category: {ticket.category}</p>

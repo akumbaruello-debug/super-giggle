@@ -1,59 +1,50 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/server-admin';
+import { NextRequest } from 'next/server';
+import { withPermission } from '@/lib/middleware/auth';
+import { checkLastAdmin, updateUserRole, getUserById } from '@/lib/services/userService';
+import { successResponse, errorResponse, handleApiError } from '@/lib/api/responses';
+import { isValidRole } from '@/lib/api/validation';
+import { AuditLogService } from '@/lib/services/auditService';
 import { supabase } from '@/lib/supabase/server';
-import { checkLastAdmin } from '@/lib/services/userService';
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  try {
-    const admin = await requireAdmin();
+  return withPermission(request, 'user:role:change', async (admin) => {
+    try {
+      const { id } = await params;
+      const { role } = await request.json();
 
-    const { role } = await request.json();
+      if (!isValidRole(role)) {
+        return errorResponse('Invalid role', 400);
+      }
 
-    if (!role || !['ADMIN', 'USER'].includes(role)) {
-      return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+      if (admin.id === id) {
+        return errorResponse('Cannot modify your own role', 403);
+      }
+
+      const user = await getUserById(id);
+
+      if (!user) {
+        return errorResponse('User not found', 404);
+      }
+
+      const isLastAdmin = await checkLastAdmin(id, role);
+
+      if (isLastAdmin && role === 'USER') {
+        return errorResponse('Cannot remove the last admin account', 403);
+      }
+
+      await updateUserRole(id, role);
+      await supabase.auth.admin.updateUserById(id, { user_metadata: { role } });
+
+      try {
+        await AuditLogService.logUserRoleChanged(id, user.role, role, admin.id);
+      } catch {}
+
+      return successResponse({ success: true });
+    } catch (error: unknown) {
+      return handleApiError(error, 'PUT /api/users/[id]/role');
     }
-
-    if (admin.id === id) {
-      return NextResponse.json({ error: 'Cannot modify your own role' }, { status: 403 });
-    }
-
-    const { data: user, error: fetchError } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', id)
-      .single();
-
-    if (fetchError || !user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
-
-    const isLastAdmin = await checkLastAdmin(id, role);
-
-    if (isLastAdmin && role === 'USER') {
-      return NextResponse.json({ error: 'Cannot remove the last admin account' }, { status: 403 });
-    }
-
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update({ role })
-      .eq('id', id);
-
-    if (updateError) {
-      throw new Error(`Failed to update role: ${updateError.message}`);
-    }
-
-    await supabase.auth.admin.updateUserById(
-      id,
-      { user_metadata: { role } }
-    );
-
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error('Error in PUT /api/users/[id]/role:', error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
-  }
+  });
 }

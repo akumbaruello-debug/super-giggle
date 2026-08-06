@@ -1,31 +1,9 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { withPermission } from '@/lib/middleware/auth';
 import { supabase } from '@/lib/supabase/server';
 
-export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_session')?.value;
-
-  if (!token) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    if (!profile || profile.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
+export async function GET(request: NextRequest) {
+  return withPermission(request, 'ticket:read:any', async () => {
     const { data: tickets, error } = await supabase
       .from('tickets')
       .select(`
@@ -45,10 +23,10 @@ export async function GET() {
       `)
       .order('created_at', { ascending: false });
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     return NextResponse.json({ tickets });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
+  });
 }
