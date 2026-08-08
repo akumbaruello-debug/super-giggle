@@ -67,7 +67,7 @@ test.describe('General Tests - Protected Routes & Authorization', () => {
     await loginPage.loginWithTestUser(regularUser);
     
     await page.goto('/dashboard');
-    await page.waitForURL('/dashboard');
+    await page.waitForURL('/dashboard/tickets');
     
     await expect(page).toHaveURL(/\/dashboard/);
   });
@@ -156,9 +156,24 @@ test.describe('General Tests - Protected Routes & Authorization', () => {
 
 test.describe('General Tests - Responsive Layout', () => {
   let loginPage: LoginPage;
+  const testUserIds: string[] = [];
+
+  test.beforeAll(async () => {
+    const adminUser = getTestUser('admin');
+    const adminId = await createTestUser(adminUser);
+    testUserIds.push(adminId);
+
+    const regularUser = getTestUser('regularUser');
+    const regularUserId = await createTestUser(regularUser);
+    testUserIds.push(regularUserId);
+  });
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
+  });
+
+  test.afterAll(async () => {
+    await deleteTestUsersByEmails(Object.values(testUsers).map(u => u.email));
   });
 
   test('should render login page correctly on mobile viewport', async ({ page }) => {

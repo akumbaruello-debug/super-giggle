@@ -47,6 +47,7 @@ function EditUserPage() {
   const [saveChangesConfirm, setSaveChangesConfirm] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const fetchData = async () => {
       setLoading(true);
       setError(null);
@@ -58,6 +59,7 @@ function EditUserPage() {
 
         if (!userRes.ok) throw new Error('Failed to fetch user details');
         const userData = await userRes.json();
+        if (!active) return;
         setUser(userData);
 
         setFullName(userData.full_name || '');
@@ -71,13 +73,17 @@ function EditUserPage() {
           setDivisions(Array.isArray(divData) ? divData : []);
         }
       } catch (err) {
+        if (!active) return;
         setError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchData();
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   const handleSave = () => {

@@ -2,11 +2,19 @@ import { test, expect } from '@playwright/test';
 import { LoginPage } from './page-objects/login.page';
 import { AdminUsersPage } from './page-objects/admin-users.page';
 import { testUsers, getTestUser } from './fixtures/test-users';
-import { deleteTestUsersByEmails } from './helpers/database.helper';
+import { createTestUser, deleteTestUsersByEmails } from './helpers/database.helper';
 
 test.describe('Admin Users CRUD', () => {
   let loginPage: LoginPage;
   let adminUsersPage: AdminUsersPage;
+
+  test.beforeAll(async () => {
+    await createTestUser(getTestUser('admin'));
+    await createTestUser(getTestUser('regularUser'));
+    await createTestUser(getTestUser('bannedUser'));
+    await createTestUser(getTestUser('pendingUser'));
+    await createTestUser(getTestUser('deletedUser'));
+  });
 
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);

@@ -10,6 +10,11 @@ test.describe('Admin User Management - User Actions', () => {
   let adminUsersPage: AdminUsersPage;
   let adminUsersEditPage: AdminUsersEditPage;
 
+  test.beforeAll(async () => {
+    await createTestUser(getTestUser('admin'));
+    await createTestUser(getTestUser('regularUser'));
+  });
+
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
     adminUsersPage = new AdminUsersPage(page);
@@ -123,6 +128,9 @@ test.describe('Admin User Management - User Actions', () => {
 
     await adminUsersPage.page.waitForTimeout(2000);
     await page.waitForURL(/\/admin\/users\/[^/]+$/);
+    await expect(page.locator('h1')).toHaveText('User Details');
+    await expect(page.locator('body')).toContainText(newUserEmail);
+    await expect(page.locator('body')).toContainText('PENDING_INVITATION');
     await page.click('button:has-text("Back")');
     await adminUsersPage.page.waitForURL('/admin/users');
     await adminUsersPage.refresh();

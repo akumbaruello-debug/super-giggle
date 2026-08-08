@@ -140,12 +140,12 @@ export const canResetPassword = (
   return { allowed: true };
 };
 
-export const canAccessTicket = (
+export const canAccessFile = (
   actor: AuthUser,
-  ticketCreatorId: string
+  fileOwnerId: string
 ): boolean => {
   if (actor.role === 'ADMIN') return true;
-  return actor.id === ticketCreatorId;
+  return actor.id === fileOwnerId;
 };
 
 export const PERMISSION_MATRIX: Record<UserRole, Permission[]> = {

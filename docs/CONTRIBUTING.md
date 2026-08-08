@@ -31,7 +31,7 @@ Copy `.env` to `.env.local` and fill in your Supabase credentials:
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_SECRET_KEY=your-secret-key
 ```
 
 For local development, set up Supabase locally:
@@ -186,7 +186,6 @@ Update docs in `docs/` when:
 ### Server-Only
 
 - `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_SECRET_KEY`
 - `SUPABASE_JWKS_URL`
 

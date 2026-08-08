@@ -1,4 +1,5 @@
-import { supabase } from '../supabase/server';
+import { supabase, createUserScopedClient } from '../supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { notifyUserOnBan, notifyUserOnRestore, notifyUserOnInvitation, notifyUserOnPasswordReset } from './notificationService';
 import { AuditLogService } from './auditService';
 
@@ -88,8 +89,10 @@ export const getUserById = async (id: string): Promise<User | null> => {
   return data as User;
 };
 
-export const updateUserRole = async (userId: string, newRole: UserRole, updatedBy?: string): Promise<User | null> => {
-  const { data: existingUser, error: fetchError } = await supabase
+export const updateUserRole = async (userId: string, newRole: UserRole, updatedBy?: string, client?: SupabaseClient): Promise<User | null> => {
+  const db = client || supabase;
+
+  const { data: existingUser, error: fetchError } = await db
     .from('profiles')
     .select('role')
     .eq('id', userId)
@@ -100,7 +103,7 @@ export const updateUserRole = async (userId: string, newRole: UserRole, updatedB
     throw new Error('Failed to fetch user before role update.');
   }
 
-  const { data, error } = await supabase.from('profiles').update({ role: newRole }).eq('id', userId).select().single();
+  const { data, error } = await db.from('profiles').update({ role: newRole }).eq('id', userId).select().single();
 
   if (error) {
     console.error('Error updating user role:', error);

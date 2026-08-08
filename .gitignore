@@ -32,10 +32,25 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# logs
+*.log
+build_errors.txt
+
+# transient tool descriptor dumps
+tmp_tool_descriptors.*
 
 # vercel
 .vercel
 
+# test runs
+test-results/
+playwright-report/
+test-results.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel

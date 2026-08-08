@@ -55,6 +55,9 @@ export type NotificationWithProfile = Notification & {
 export const createNotification = async (
   notification: CreateNotificationDTO
 ): Promise<Notification | null> => {
+  if (!notification.user_id) {
+    throw new Error('Failed to create notification: user_id is required');
+  }
   const { data, error } = await supabaseServer
     .from('notifications')
     .insert(notification)
@@ -88,6 +91,9 @@ export const createNotificationIfNotExists = async (
   message: string,
   metadata?: Record<string, unknown>
 ): Promise<Notification | null> => {
+  if (!userId) {
+    throw new Error('Failed to create notification: user_id is required');
+  }
   const { data: existing, error: checkError } = await supabaseServer
     .from('notifications')
     .select('id')

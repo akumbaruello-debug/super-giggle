@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/middleware/auth';
-import { supabase } from '@/lib/supabase/server';
+import { requireAuth, handleAuthError, AuthError } from '@/lib/middleware/auth';
+import { supabase, createUserScopedClient } from '@/lib/supabase/server';
 import { canModifyUser } from '@/lib/permissions';
 import { AuditLogService } from '@/lib/services/auditService';
 import { successResponse, errorResponse, handleApiError } from '@/lib/api/responses';
@@ -22,6 +22,7 @@ export async function GET(
 
     return NextResponse.json(user);
   } catch (error: unknown) {
+    if (error instanceof AuthError) return handleAuthError(error);
     return handleApiError(error, 'GET /api/users/[id]');
   }
 }
@@ -39,15 +40,21 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const { role, status, division_id, full_name } = body;
+    const { status, division_id, full_name, role } = body;
+
+    if (role !== undefined) {
+      if (admin.role !== 'ADMIN') {
+        return errorResponse('Role cannot be modified by non-admin users', 403);
+      }
+    }
 
     const updates: { role?: string; status?: string; division_id?: string | null; full_name?: string } = {};
-    if (role) updates.role = role;
     if (status) updates.status = status;
+    if (role) updates.role = role;
     if (full_name) updates.full_name = full_name;
     if (division_id !== undefined) updates.division_id = division_id === '' ? null : division_id;
 
-    const { data: updatedUser, error } = await supabase
+    const { data: updatedUser, error } = await (await createUserScopedClient(request))
       .from('profiles')
       .update(updates)
       .eq('id', id)
@@ -60,6 +67,7 @@ export async function PATCH(
 
     return successResponse({ user: updatedUser });
   } catch (error: unknown) {
+    if (error instanceof AuthError) return handleAuthError(error);
     return handleApiError(error, 'PATCH /api/users/[id]');
   }
 }

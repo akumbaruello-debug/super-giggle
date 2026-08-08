@@ -2,13 +2,13 @@ import { createClient } from '@supabase/supabase-js';
 import type { TestUser } from '../fixtures/test-users';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const supabaseSecret = process.env.SUPABASE_SECRET_KEY || '';
 
-if (!supabaseUrl || !supabaseServiceKey) {
+if (!supabaseUrl || !supabaseSecret) {
   throw new Error('Missing Supabase environment variables for testing');
 }
 
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+const supabaseAdmin = createClient(supabaseUrl, supabaseSecret, {
   auth: {
     autoRefreshToken: false,
     persistSession: false,

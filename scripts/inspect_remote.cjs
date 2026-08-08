@@ -1,6 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
 const url = process.env.SUPABASE_URL || 'https://pigolhuuhelblmyfyacf.supabase.co';
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const key = process.env.SUPABASE_SECRET_KEY;
 const sb = createClient(url, key);
 
 (async () => {

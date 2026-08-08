@@ -6,7 +6,7 @@ Production-ready Playwright E2E tests for the Ticketing System.
 
 - Node.js 18+
 - npm
-- Supabase project with service role key
+- Supabase project with a secret key
 - Application running at `http://localhost:3000`
 
 ## Setup
@@ -19,7 +19,7 @@ cp .env.example .env.local
 2. Fill in your Supabase credentials:
    - `NEXT_PUBLIC_SUPABASE_URL` — your Supabase project URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — anon/public key
-   - `SUPABASE_SERVICE_ROLE_KEY` — service role key (for test data cleanup)
+   - `SUPABASE_SECRET_KEY` — secret key (for test data cleanup)
    - `PLAYWRIGHT_BASE_URL` — base URL (defaults to `http://localhost:3000`)
 
 3. Install dependencies (if not already done):

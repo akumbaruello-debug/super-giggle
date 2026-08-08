@@ -93,10 +93,15 @@ CREATE POLICY "Users can view profiles in their division"
   );
 
 -- Users can update their own profile (limited fields enforced at app layer)
+-- The WITH CHECK constraint prevents non-admins from changing the role column,
+-- even if the application-layer allowlist is bypassed.
 CREATE POLICY "Users can update their own profile"
   ON profiles FOR UPDATE
   USING (profiles.auth_id = auth.uid() OR is_admin())
-  WITH CHECK (profiles.auth_id = auth.uid() OR is_admin());
+  WITH CHECK (
+    (profiles.auth_id = auth.uid() AND OLD.role IS NOT DISTINCT FROM NEW.role)
+    OR is_admin()
+  );
 
 -- Only admins can insert new profiles (or trigger from auth.users via app)
 CREATE POLICY "Only admins can insert profiles"

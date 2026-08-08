@@ -11,6 +11,8 @@ export class AdminUsersPage {
   readonly filterBannedButton: string;
   readonly filterPendingButton: string;
   readonly filterDeletedButton: string;
+  readonly filterAdminButton: string;
+  readonly filterUserButton: string;
   readonly clearFiltersButton: string;
   readonly userTable: string;
   readonly userTableRow: string;
@@ -28,11 +30,13 @@ export class AdminUsersPage {
     this.inviteButton = 'button:has-text("Invite User")';
     this.refreshButton = 'button:has-text("Refresh")';
     this.searchInput = 'input[placeholder*="Search"]';
-    this.filterAllButton = 'button:has-text("All")';
+    this.filterAllButton = 'button:has-text("All Users")';
     this.filterActiveButton = 'button:has-text("Active")';
     this.filterBannedButton = 'button:has-text("Banned")';
     this.filterPendingButton = 'button:has-text("Pending")';
     this.filterDeletedButton = 'button:has-text("Deleted")';
+    this.filterAdminButton = 'button:has-text("Admins")';
+    this.filterUserButton = 'button:has-text("Users")';
     this.clearFiltersButton = 'button:has-text("Clear filters")';
     this.userTable = 'table';
     this.userTableRow = 'tbody tr';
@@ -73,16 +77,19 @@ export class AdminUsersPage {
 
   async searchUsers(searchTerm: string): Promise<void> {
     await this.page.fill(this.searchInput, searchTerm);
+    await this.page.click('button:has-text("Search")');
     await this.page.waitForTimeout(500);
   }
 
-  async filterByStatus(status: 'ALL' | 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION' | 'DELETED'): Promise<void> {
+  async filterByStatus(status: 'ALL' | 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION' | 'DELETED' | 'ADMIN' | 'USER'): Promise<void> {
     const filterMap = {
       'ALL': this.filterAllButton,
       'ACTIVE': this.filterActiveButton,
       'BANNED': this.filterBannedButton,
       'PENDING_INVITATION': this.filterPendingButton,
       'DELETED': this.filterDeletedButton,
+      'ADMIN': this.filterAdminButton,
+      'USER': this.filterUserButton,
     };
     await this.page.click(filterMap[status]);
     await this.page.waitForTimeout(500);

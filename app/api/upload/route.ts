@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withPermission } from '@/lib/middleware/auth';
+import { canAccessFile } from '@/lib/permissions';
 import { supabaseServerClient } from '@/lib/supabase/server';
 
 type FileType = 'image/jpeg' | 'image/jpg' | 'image/png' | 'image/webp';
@@ -42,15 +43,22 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  return withPermission(request, 'upload:delete', async () => {
+  return withPermission(request, 'upload:delete', async (user) => {
     const formData = await request.formData();
-    const paths = formData.get('paths') as string | null;
+    const pathsRaw = formData.get('paths');
+    const paths = Array.isArray(pathsRaw) ? pathsRaw.join(',') : pathsRaw as string | null;
 
     if (!paths) {
       return NextResponse.json({ error: 'Missing paths' }, { status: 400 });
     }
 
     const pathList = paths.split(',');
+
+    for (const path of pathList) {
+      if (!canAccessFile(user, path)) {
+        return NextResponse.json({ error: 'Unauthorized to delete this file' }, { status: 403 });
+      }
+    }
 
     const { error } = await supabaseServerClient.storage
       .from(bucketName)

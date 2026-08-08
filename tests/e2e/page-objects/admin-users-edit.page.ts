@@ -10,6 +10,7 @@ export class AdminUsersEditPage {
   readonly saveButton: string;
   readonly cancelButton: string;
   readonly resetPasswordButton: string;
+  readonly editTitle: string;
 
   constructor(page: Page) {
     this.page = page;
@@ -21,6 +22,7 @@ export class AdminUsersEditPage {
     this.saveButton = 'button:has-text("Save Changes")';
     this.cancelButton = 'button:has-text("Back")';
     this.resetPasswordButton = 'button:has-text("Reset Password")';
+    this.editTitle = 'h1:has-text("Edit User")';
   }
 
   async goto(userId: string): Promise<void> {
@@ -62,6 +64,6 @@ export class AdminUsersEditPage {
 
   async assertIsOnEditPage(): Promise<void> {
     await expect(this.page).toHaveURL(/\/admin\/users\/.*\/edit/);
-    await expect(this.page.locator(this.pageTitle)).toContainText(/Edit User|User Details|User/, { timeout: 15000 });
+    await expect(this.page.locator(this.editTitle)).toBeVisible({ timeout: 15000 });
   }
 }

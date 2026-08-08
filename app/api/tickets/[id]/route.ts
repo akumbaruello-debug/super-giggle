@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuthorization } from '@/lib/middleware/auth';
 import { supabase } from '@/lib/supabase/server';
-import { canAccessTicket } from '@/lib/permissions';
+import { canAccessFile as canAccessTicket } from '@/lib/permissions';
 
 export async function PATCH(
   request: NextRequest,
