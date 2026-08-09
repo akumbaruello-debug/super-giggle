@@ -6,7 +6,7 @@ import StatisticCard from './StatisticCard';
 interface DashboardCard {
   title: string;
   value: number;
-  description: string;
+  description?: string;
   className?: string;
 }
 
