@@ -12,21 +12,33 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider = ({ children }: NotificationProviderProps) => {
+  const [authState, setAuthState] = useState<'loading' | 'authenticated' | 'unauthenticated'>('loading');
   const [userId, setUserId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [previousNotifications, setPreviousNotifications] = useState<Set<string>>(new Set());
-  const { notifications } = useNotifications(userId);
+  const { notifications } = useNotifications(authState === 'authenticated' ? userId : null);
 
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabaseBrowserClient.auth.getUser();
-      setUserId(user?.id ?? null);
+      if (user?.id) {
+        setAuthState('authenticated');
+        setUserId(user.id);
+      } else {
+        setAuthState('unauthenticated');
+      }
     };
 
-    getUser();
+    void getUser();
 
     const { data: authListener } = supabaseBrowserClient.auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user?.id ?? null);
+      if (session?.user?.id) {
+        setAuthState('authenticated');
+        setUserId(session.user.id);
+      } else {
+        setAuthState('unauthenticated');
+        setUserId(null);
+      }
     });
 
     return () => {
@@ -70,7 +82,10 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     return () => window.removeEventListener('app-notification', handler as EventListener);
   }, []);
 
-  if (!userId) {
+  if (authState === 'loading') {
+    return null;
+  }
+  if (authState === 'unauthenticated') {
     return <>{children}</>;
   }
 
@@ -78,8 +93,8 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     <>
       {children}
       <div className="fixed bottom-4 right-4 z-50">
-        <NotificationBell />
-        </div>
+        <NotificationBell userId={userId} />
+      </div>
       <ToastContainer toasts={toasts} onClose={handleCloseToast} />
     </>
   );

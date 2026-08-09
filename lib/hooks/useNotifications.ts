@@ -50,7 +50,11 @@ export function useNotifications(userId: string | null) {
   const isMountedRef = useRef(true);
 
   const refetch = useCallback(async () => {
-    if (!userId) return; // Guard condition
+    if (!userId) {
+      setNotifications([]); // Reset notifications
+      setLoading(false);
+      return;
+    }
     try {
       const { notifications } = await fetchNotifications({ limit: 50 });
       if (isMountedRef.current) {

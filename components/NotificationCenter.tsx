@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { fetchNotifications, markAllAsRead, markNotificationAsRead, deleteNotification } from '@/lib/services/notificationClientService';
 import { NotificationItem } from '@/components/NotificationItem';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -28,6 +28,11 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!userId) return;
+    void loadNotifications();
+  }, [userId]);
 
   if (loading) {
     return (

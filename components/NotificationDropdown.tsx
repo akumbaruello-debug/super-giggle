@@ -2,20 +2,22 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { fetchNotifications, markAllAsRead } from '@/lib/services/notificationClientService';
-import type { Notification } from '@/lib/services/notificationClientService';
 import { NotificationList } from './NotificationList';
 import { EmptyState } from './common/EmptyState';
 import { LoadingState } from './common/LoadingState';
 import { Button } from './ui/Button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/Sheet';
+import type { Notification } from '@/lib/services/notificationClientService';
 
 interface NotificationDropdownProps {
+  userId: string | null;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onMarkAllRead?: () => void;
 }
 
 export const NotificationDropdown = ({
+  userId,
   isOpen,
   onOpenChange,
   onMarkAllRead,
@@ -25,13 +27,13 @@ export const NotificationDropdown = ({
   const fetchDoneRef = useRef(false);
 
   useEffect(() => {
-    if (!isOpen || fetchDoneRef.current) return;
+    if (!isOpen || !userId || fetchDoneRef.current) return;
     fetchDoneRef.current = true;
 
     const fetchNotificationsData = async () => {
       setIsLoading(true);
       try {
-        const { notifications: data } = await fetchNotifications();
+        const { notifications: data } = await fetchNotifications({ limit: 50 });
         setNotifications(data);
         await markAllAsRead();
         onMarkAllRead?.();
@@ -43,9 +45,25 @@ export const NotificationDropdown = ({
     };
 
     fetchNotificationsData();
-  }, [isOpen, onMarkAllRead]);
+  }, [isOpen, userId, onMarkAllRead]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) {
+      fetchDoneRef.current = false;
+    }
+  }, [isOpen]);
+
+  const handleMarkAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
+    );
+  };
+
+  const handleDelete = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  if (!isOpen || !userId) return null;
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -80,11 +98,11 @@ export const NotificationDropdown = ({
           ) : notifications.length === 0 ? (
             <EmptyState title="No notifications" />
           ) : (
-            <NotificationList onMarkAsRead={(id) => {
-              setNotifications((prev) =>
-                prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
-              );
-            }} />
+            <NotificationList
+              notifications={notifications}
+              onMarkAsRead={handleMarkAsRead}
+              onDelete={handleDelete}
+            />
           )}
         </div>
       </SheetContent>

@@ -2,16 +2,15 @@
 
 import { useState } from 'react';
 import { useUnreadNotificationCount } from '@/lib/hooks/useNotifications';
-import { supabaseBrowserClient } from '@/lib/supabase/browser';
 import { markAllAsRead } from '@/lib/services/notificationClientService';
 import { Bell } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Badge';
 import { NotificationDropdown } from './NotificationDropdown';
 
-export const NotificationBell = () => {
-  const { user: userId } = supabaseBrowserClient.auth;
-  const { count: unreadCount } = useUnreadNotificationCount(userId?.id);
+export const NotificationBell = ({ userId }: { userId: string | null }) => {
+  // Direct supabase.user() bypass removed
+  const { count: unreadCount } = useUnreadNotificationCount(userId);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const handleMarkAllRead = async () => {
@@ -41,6 +40,7 @@ export const NotificationBell = () => {
         )}
       </Button>
       <NotificationDropdown
+        userId={userId}
         isOpen={isDropdownOpen}
         onOpenChange={setIsDropdownOpen}
         onMarkAllRead={handleMarkAllRead}
