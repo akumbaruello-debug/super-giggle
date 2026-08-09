@@ -9,12 +9,13 @@ import {
 } from '@/lib/services/notificationClientService';
 import type { NotificationWithProfile } from '@/lib/services/notificationClientService';
 
-export function useUnreadNotificationCount() {
+export function useUnreadNotificationCount(userId: string | null) {
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const isMountedRef = useRef(true);
 
   const refresh = useCallback(async () => {
+    if (!userId) return; // Skip if not authenticated
     try {
       const result = await fetchNotifications({ limit: 50, unreadOnly: true });
       if (isMountedRef.current) {
@@ -27,7 +28,7 @@ export function useUnreadNotificationCount() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -43,12 +44,13 @@ export function useUnreadNotificationCount() {
   return { count, loading, refresh };
 }
 
-export function useNotifications() {
+export function useNotifications(userId: string | null) {
   const [notifications, setNotifications] = useState<NotificationWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const isMountedRef = useRef(true);
 
   const refetch = useCallback(async () => {
+    if (!userId) return; // Guard condition
     try {
       const { notifications } = await fetchNotifications({ limit: 50 });
       if (isMountedRef.current) {
@@ -61,18 +63,25 @@ export function useNotifications() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     isMountedRef.current = true;
-    const timer = window.setTimeout(() => {
-      void refetch();
-    }, 0);
-    return () => {
-      window.clearTimeout(timer);
-      isMountedRef.current = false;
-    };
-  }, [refetch]);
+    if (userId) { // Only fetch with valid userId
+      const timer = window.setTimeout(() => {
+        void refetch();
+      }, 0);
+      return () => {
+        window.clearTimeout(timer);
+        isMountedRef.current = false;
+      };
+    }
+    // Clear state if no userId
+    if (!userId) {
+      setNotifications([]);
+      setLoading(false);
+    }
+  }, [refetch, userId]);
 
   return { notifications, loading, refetch };
 }

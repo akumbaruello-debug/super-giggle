@@ -15,7 +15,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   const [userId, setUserId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [previousNotifications, setPreviousNotifications] = useState<Set<string>>(new Set());
-  const { notifications } = useNotifications();
+  const { notifications } = useNotifications(userId);
 
   useEffect(() => {
     const getUser = async () => {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useUnreadNotificationCount } from '@/lib/hooks/useNotifications';
+import { supabaseBrowserClient } from '@/lib/supabase/browser';
 import { markAllAsRead } from '@/lib/services/notificationClientService';
 import { Bell } from 'lucide-react';
 import { Button } from './ui/Button';
@@ -9,7 +10,8 @@ import { Badge } from './ui/Badge';
 import { NotificationDropdown } from './NotificationDropdown';
 
 export const NotificationBell = () => {
-  const { count: unreadCount } = useUnreadNotificationCount();
+  const { user: userId } = supabaseBrowserClient.auth;
+  const { count: unreadCount } = useUnreadNotificationCount(userId?.id);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const handleMarkAllRead = async () => {
