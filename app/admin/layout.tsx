@@ -1,24 +1,25 @@
 import { requireAdmin } from '@/lib/server-admin';
-import { redirect } from 'next/navigation';
-import { Sidebar } from '@/components/AdminSidebar';
+import { AppShell } from '@/components/layout/AppShell';
+import { AppSidebar } from '@/components/layout/AppSidebar';
+import { AppHeader } from '@/components/layout/AppHeader';
+import { adminNavSections } from '@/components/layout/nav-config';
+import { getCurrentUser } from '@/lib/auth';
 
 export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  try {
-    await requireAdmin();
-  } catch {
-    redirect('/dashboard/tickets');
-  }
+  await requireAdmin();
+
+  const user = await getCurrentUser();
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <Sidebar />
-      <main className="flex-1 overflow-y-auto">
-        {children}
-      </main>
-    </div>
+    <AppShell
+      sidebar={<AppSidebar sections={adminNavSections} userRole={user?.role} />}
+      header={<AppHeader user={user} userId={user?.id ?? null} sections={adminNavSections} />}
+    >
+      {children}
+    </AppShell>
   );
 }
