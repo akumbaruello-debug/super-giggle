@@ -1,24 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/server-admin';
+import { getAuthenticatedUser } from '@/lib/middleware/auth';
 import { AuditLogService } from '@/lib/services/auditService';
 import { getClientIp, getUserAgent } from '@/lib/auditHelpers';
 
 export async function POST(request: NextRequest) {
   try {
-    const adminUser = await getAdminSession();
+    const user = await getAuthenticatedUser(request);
 
-    if (!adminUser) {
+    if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { userId, ipAddress, userAgent } = body;
+    const ipAddress = getClientIp(request) ?? undefined;
+    const userAgent = getUserAgent(request) ?? undefined;
 
-    if (!userId) {
-      return NextResponse.json({ error: 'userId is required' }, { status: 400 });
-    }
-
-    await AuditLogService.logUserLoggedIn(userId, ipAddress || getClientIp(request), userAgent || getUserAgent(request));
+    await AuditLogService.logUserLoggedIn(user.id, ipAddress, userAgent);
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
