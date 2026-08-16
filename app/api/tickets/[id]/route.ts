@@ -1,20 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuthorization } from '@/lib/middleware/auth';
-import { supabase } from '@/lib/supabase/server';
-import { canAccessFile as canAccessTicket } from '@/lib/permissions';
+import { createUserScopedClient } from '@/lib/supabase/server';
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  return withAuthorization(request, async (user) => {
+  return withAuthorization(request, async (user, req) => {
     const { id } = await params;
     const body = await request.json();
     const { status } = body;
 
-    const { data: ticket, error: fetchError } = await supabase
+    const client = await createUserScopedClient(req);
+
+    const { data: ticket, error: fetchError } = await client
       .from('tickets')
-      .select('creator_id')
+      .select('creator_id, division_id')
       .eq('id', id)
       .single();
 
@@ -22,14 +23,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
     }
 
-    if (!canAccessTicket(user, ticket.creator_id)) {
-      return NextResponse.json(
-        { error: 'Forbidden: only owner or admin can update ticket' },
-        { status: 403 }
-      );
-    }
-
-    const { data: updatedTicket, error } = await supabase
+    const { data: updatedTicket, error } = await client
       .from('tickets')
       .update({ status })
       .eq('id', id)
@@ -37,7 +31,7 @@ export async function PATCH(
       .single();
 
     if (error) {
-      throw error;
+      return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
     }
 
     return NextResponse.json({ ticket: updatedTicket });

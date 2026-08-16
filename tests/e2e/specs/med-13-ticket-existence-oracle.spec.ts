@@ -6,7 +6,6 @@ import {
   createTestUser,
   deleteTestUsersByEmails,
   getUserIdByEmail,
-  getAllDivisions,
 } from '../helpers/database.helper';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -69,13 +68,12 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
     loginPage = new LoginPage(page);
   });
 
-  test('regular USER can confirm existence of a victim-owned ticket via PATCH (service-role bypasses RLS; 403 vs 404 oracle)', async ({ page }) => {
+  test('regular USER cannot confirm existence of a victim-owned ticket via PATCH (user-scoped client enforces RLS; both victim and nonexistent tickets return 404)', async ({ page }) => {
     const victimId = await getUserIdByEmail(victimUser.email);
     expect(victimId, 'victim profile exists').not.toBeNull();
     const attackerId = await getUserIdByEmail(attackerUser.email);
     expect(attackerId, 'attacker profile exists').not.toBeNull();
 
-    // Create a division for the victim (attacker has no access to it)
     const { data: victimDivision, error: divErr } = await secretClient
       .from('divisions')
       .insert({
@@ -87,12 +85,10 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
     expect(divErr).toBeNull();
     expect(victimDivision?.id).toBeTruthy();
 
-    // Create a ticket owned by the victim in the victim division
-    const ticketNumber = `TKT-${RUN_ID}`;
     const { data: victimTicket, error: ticketErr } = await secretClient
       .from('tickets')
       .insert({
-        ticket_number: ticketNumber,
+        ticket_number: `TKT-${RUN_ID}`,
         title: 'Victim Private Ticket',
         description: 'Private ticket belonging to the victim',
         creator_id: victimId!,
@@ -106,8 +102,6 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
     expect(ticketErr).toBeNull();
     expect(victimTicket?.id).toBeTruthy();
 
-    // Prove that via a direct an RLS-enforced anon client the attacker CANNOT
-    // see the victim's ticket at all (the ticket's division is not the attacker's division).
     const attackerAnon = createClient(SUPABASE_URL, ANON_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -128,37 +122,29 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
     ).not.toBeNull();
     expect(anonRead).toBeNull();
 
-    // Login as the attacker through the UI (normal USER session, no service role)
     await loginPage.loginWithTestUser(attackerUser);
 
-    // Call PATCH /api/tickets/[id] with the victim's ticket id
     const patchRes = await page.request.patch(`/api/tickets/${victimTicket!.id}`, {
       headers: { 'Content-Type': 'application/json' },
       data: { status: 'PROCESS' },
     });
     const body = await patchRes.text();
 
-    // The app-layer canAccessTicket() check should block the WRITE.
-    // KEY ASSERTION: 403 (not 404) proves the service-role SELECT bypassed RLS
-    // and found the ticket row that the attacker's own RLS context cannot see.
     expect(
       patchRes.status(),
-      `PATCH victim ticket returned ${patchRes.status()} (403 proves service-role SELECT bypassed RLS to read a row the attacker cannot see via RBAC): ${body}`
-    ).toBe(403);
+      `PATCH victim ticket should return 404 to collapse existence oracle, got: ${body}`
+    ).toBe(404);
 
     expect(body.toLowerCase()).not.toContain('victim private ticket');
-    expect(body.toLowerCase()).not.toContain(victimTicket!.title.toLowerCase());
 
-    // Cleanup
     await secretClient.from('tickets').delete().eq('id', victimTicket!.id);
     await secretClient.from('divisions').delete().eq('id', victimDivision!.id);
     await page.goto('/logout');
   });
 
-  test('regular USER can probe arbitrary ticket UUIDs: existing victim-owned -> 403, non-existent -> 404', async ({ page }) => {
+  test('regular USER can probe arbitrary ticket UUIDs: existing victim-owned -> 404, non-existent -> 404, own ticket -> 200', async ({ page }) => {
     await loginPage.loginWithTestUser(attackerUser);
 
-    // 404 for a UUID that does not exist (random but valid-shaped UUID)
     const fakeId = '12345678-1234-1234-1234-123456789012';
     const notFoundRes = await page.request.patch(`/api/tickets/${fakeId}`, {
       headers: { 'Content-Type': 'application/json' },
@@ -166,7 +152,6 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
     });
     expect(notFoundRes.status()).toBe(404);
 
-    // Create a real attacker-owned ticket in attacker's own division and confirm 200 (own)
     const attackerId = await getUserIdByEmail(attackerUser.email);
     const { data: ownDivision } = await secretClient
       .from('divisions')
@@ -177,6 +162,12 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
       .select()
       .single();
     expect(ownDivision?.id).toBeTruthy();
+
+    const { error: assignErr } = await secretClient
+      .from('profiles')
+      .update({ division_id: ownDivision!.id })
+      .eq('id', attackerId!);
+    expect(assignErr).toBeNull();
 
     const { data: ownTicket, error: ownErr } = await secretClient
       .from('tickets')
@@ -201,7 +192,7 @@ test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH 
     });
     expect(ownRes.status()).toBe(200);
 
-    // Cleanup
+    await secretClient.from('profiles').update({ division_id: null }).eq('id', attackerId!);
     await secretClient.from('tickets').delete().eq('id', ownTicket!.id);
     await secretClient.from('divisions').delete().eq('id', ownDivision!.id);
     await page.goto('/logout');
