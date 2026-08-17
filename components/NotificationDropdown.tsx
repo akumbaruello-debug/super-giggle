@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import { fetchNotifications, markAllAsRead } from '@/lib/services/notificationClientService';
+import { useEffect, useRef, useCallback } from 'react';
+import { markAllAsRead } from '@/lib/services/notificationClientService';
+import { useNotifications } from '@/lib/hooks/useNotifications';
 import { NotificationList } from './NotificationList';
-import { EmptyState } from './common/EmptyState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingState } from './common/LoadingState';
 import { Button } from './ui/Button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui/Sheet';
-import type { Notification } from '@/lib/services/notificationClientService';
 
 interface NotificationDropdownProps {
   userId: string | null;
@@ -22,30 +22,23 @@ export const NotificationDropdown = ({
   onOpenChange,
   onMarkAllRead,
 }: NotificationDropdownProps) => {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const effectiveUserId = isOpen ? userId : null;
+  const { notifications, loading: isLoading, refetch } = useNotifications(effectiveUserId);
   const fetchDoneRef = useRef(false);
+  const lastOpenUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    if (!isOpen || !userId || fetchDoneRef.current) return;
+    if (!isOpen || !userId) return;
+    if (
+      fetchDoneRef.current &&
+      lastOpenUserIdRef.current === userId
+    ) {
+      return;
+    }
     fetchDoneRef.current = true;
-
-    const fetchNotificationsData = async () => {
-      setIsLoading(true);
-      try {
-        const { notifications: data } = await fetchNotifications({ limit: 50 });
-        setNotifications(data);
-        await markAllAsRead();
-        onMarkAllRead?.();
-      } catch (error) {
-        console.error('Failed to fetch notifications:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchNotificationsData();
-  }, [isOpen, userId, onMarkAllRead]);
+    lastOpenUserIdRef.current = userId;
+    void refetch();
+  }, [isOpen, userId, refetch]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -53,15 +46,34 @@ export const NotificationDropdown = ({
     }
   }, [isOpen]);
 
-  const handleMarkAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
-    );
-  };
+  useEffect(() => {
+    if (!isOpen || !userId) return;
+    if (notifications.length === 0) return;
+    const hasUnread = notifications.some((n) => !n.is_read);
+    if (!hasUnread) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        await markAllAsRead();
+        if (!cancelled) {
+          onMarkAllRead?.();
+        }
+      } catch (error) {
+        console.error('Failed to mark all as read:', error);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, userId, notifications, onMarkAllRead]);
 
-  const handleDelete = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
+  const handleMarkAsRead = useCallback((_id: string) => {
+    void refetch();
+  }, [refetch]);
+
+  const handleDelete = useCallback((_id: string) => {
+    void refetch();
+  }, [refetch]);
 
   if (!isOpen || !userId) return null;
 
@@ -70,10 +82,13 @@ export const NotificationDropdown = ({
       <SheetTrigger asChild>
         <div className="hidden" />
       </SheetTrigger>
-      <SheetContent side="right" className="w-full sm:w-96">
-        <SheetHeader className="border-b pb-4">
+      <SheetContent
+        side="right"
+        className="w-full sm:w-96 flex flex-col gap-0 border-l border-border-strong bg-white text-foreground shadow-xl"
+      >
+        <SheetHeader className="border-b border-border-strong bg-blue-50/30 px-5 py-4">
           <div className="flex items-center justify-between">
-            <SheetTitle>Notifications</SheetTitle>
+            <SheetTitle className="text-foreground">Notifications</SheetTitle>
             {notifications.some((n) => !n.is_read) && (
               <Button
                 variant="ghost"
@@ -81,9 +96,7 @@ export const NotificationDropdown = ({
                 onClick={async () => {
                   await markAllAsRead();
                   onMarkAllRead?.();
-                  setNotifications((prev) =>
-                    prev.map((n) => ({ ...n, is_read: true }))
-                  );
+                  void refetch();
                 }}
               >
                 Mark all read
@@ -92,11 +105,16 @@ export const NotificationDropdown = ({
           </div>
         </SheetHeader>
 
-        <div className="py-4">
+        <div className="flex-1 overflow-y-auto bg-white px-3 py-3">
           {isLoading ? (
             <LoadingState />
           ) : notifications.length === 0 ? (
-            <EmptyState title="No notifications" />
+            <div className="bg-white">
+              <EmptyState
+                title="No notifications"
+                description="You're all caught up. New updates from the IT team will appear here."
+              />
+            </div>
           ) : (
             <NotificationList
               notifications={notifications}

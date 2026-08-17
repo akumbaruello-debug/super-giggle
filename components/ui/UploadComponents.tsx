@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { uploadFile } from '../../lib/supabase/storageService';
+import Image from 'next/image';
+import { uploadFile } from '@/lib/supabase/storageService';
 
 export function UploadButton({ onUpload }: { onUpload: (path: string) => void }) {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

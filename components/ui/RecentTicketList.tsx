@@ -14,15 +14,15 @@ interface RecentTicketListProps {
 
 const RecentTicketList: React.FC<RecentTicketListProps> = ({ tickets, onTicketClick, className }) => {
   return (
-    <ul className={`divide-y divide-gray-200 rounded-lg bg-white shadow overflow-hidden ${className}`}>
+    <ul className={`divide-y divide-border rounded-lg bg-card shadow overflow-hidden ${className}`}>
       {tickets.map((ticket) => (
         <li
           key={ticket.id}
-          className="p-4 hover:bg-gray-50 cursor-pointer"
+          className="p-4 hover:bg-muted/50 cursor-pointer"
           onClick={() => onTicketClick?.(ticket.id)}
         >
-          <div className="text-lg font-medium text-gray-800">{ticket.title}</div>
-          <div className="text-sm text-gray-500">Created: {new Date(ticket.createdAt).toLocaleDateString()}</div>
+          <div className="text-lg font-medium text-foreground">{ticket.title}</div>
+          <div className="text-sm text-muted-foreground">Created: {new Date(ticket.createdAt).toLocaleDateString()}</div>
         </li>
       ))}
     </ul>

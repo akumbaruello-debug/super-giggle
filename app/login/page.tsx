@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { supabase } from "../../lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -20,6 +22,7 @@ export default function Login() {
 
     if (error) {
       setError(error.message);
+      setLoading(false);
     } else {
       if (data.user) {
         try {
@@ -32,14 +35,11 @@ export default function Login() {
             await supabase.auth.signOut();
             return;
           }
-          const profile = await profileRes.json();
           await fetch("/api/auth/log-login", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: profile.id })
+            headers: { "Content-Type": "application/json" }
           });
         } catch {
-          // Audit logging failure should not block login
         }
       }
       router.push("/dashboard");
@@ -47,51 +47,81 @@ export default function Login() {
     setLoading(false);
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      setError("Please enter your email address to reset your password");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/reset-password`
+    });
+
+    if (resetError) {
+      setError(resetError.message);
+    } else {
+      setError("Password reset email sent. Check your inbox.");
+    }
+    setLoading(false);
+  };
+
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-50">
+    <div className="flex items-center justify-center h-screen bg-muted">
       <form
         onSubmit={handleLogin}
-        className="w-full max-w-md bg-white p-8 rounded shadow-md"
+        className="w-full max-w-md bg-card p-8 rounded-lg shadow-md border"
       >
-        <h2 className="text-2xl font-semibold mb-6 text-gray-800">Login</h2>
+        <h2 className="text-2xl font-semibold mb-6 text-foreground">Login</h2>
 
         <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
             Email address
           </label>
-          <input
+          <Input
             type="email"
             id="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="user@example.com"
+            autoComplete="email"
             required
-            className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring focus:ring-indigo-300 focus:border-indigo-500"
           />
         </div>
 
         <div className="mb-4">
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
             Password
           </label>
-          <input
+          <Input
             type="password"
             id="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            autoComplete="current-password"
             required
-            className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring focus:ring-indigo-300 focus:border-indigo-500"
           />
         </div>
 
-        {error && <p className="text-sm text-red-500 mb-2">{error}</p>}
+        <div className="mb-4 text-right">
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            className="text-sm text-primary hover:underline"
+          >
+            Forgot password?
+          </button>
+        </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 focus:outline-none disabled:bg-gray-300"
-        >
+        {error && <p className="text-sm text-destructive mb-2">{error}</p>}
+
+        <Button type="submit" disabled={loading} className="w-full">
           {loading ? "Logging in..." : "Login"}
-        </button>
+        </Button>
       </form>
     </div>
   );

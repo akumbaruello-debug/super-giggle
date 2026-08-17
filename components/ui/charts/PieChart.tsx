@@ -1,15 +1,17 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import { cn } from '@/lib/utils';
 
 interface ChartDataPoint {
+  key?: string;
   label: string;
   count: number;
 }
 
 interface Segment {
   label: string;
+  key?: string;
   index: number;
   startAngle: number;
   endAngle: number;
@@ -19,23 +21,26 @@ interface Segment {
 
 interface PieChartProps {
   data: ChartDataPoint[];
-  title: string;
   className?: string;
+  title?: string;
 }
 
-const PieChart: React.FC<PieChartProps> = ({ data, title, className }) => {
-  const total = data.reduce((sum, d) => sum + d.count, 0);
+const DEFAULT_STATUS_COLOR = 'var(--color-primary)';
 
-  const colors = [
-    'bg-blue-500',
-    'bg-green-500',
-    'bg-red-500',
-    'bg-yellow-500',
-    'bg-purple-500',
-    'bg-pink-500',
-    'bg-indigo-500',
-    'bg-orange-500'
-  ];
+const STATUS_COLORS: Record<string, string> = {
+  OPEN: 'var(--color-info)',
+  PROCESS: 'var(--color-warning)',
+  DONE: 'var(--color-success)',
+  REJECTED: 'var(--color-destructive)',
+};
+
+function getStatusColor(key?: string): string {
+  if (!key) return DEFAULT_STATUS_COLOR;
+  return STATUS_COLORS[key] ?? DEFAULT_STATUS_COLOR;
+}
+
+const PieChart: React.FC<PieChartProps> = ({ data, className, title }) => {
+  const total = data.reduce((sum, d) => sum + d.count, 0);
 
   const segments: Segment[] = useMemo(() => {
     if (!data || data.length === 0) return [];
@@ -44,17 +49,19 @@ const PieChart: React.FC<PieChartProps> = ({ data, title, className }) => {
     let cumulative = 0;
 
     for (let i = 0; i < data.length; i++) {
-      const percentage = (data[i].count / total) * 100;
+      const count = data[i].count;
+      const percentage = total > 0 ? (count / total) * 100 : 0;
       const startAngle = cumulative * 3.6;
       const endAngle = (cumulative + percentage) * 3.6;
 
       result.push({
         label: data[i].label,
+        key: data[i].key,
         index: i,
         startAngle,
         endAngle,
         percentage,
-        count: data[i].count
+        count,
       });
 
       cumulative += percentage;
@@ -65,14 +72,9 @@ const PieChart: React.FC<PieChartProps> = ({ data, title, className }) => {
 
   if (!data || data.length === 0 || segments.length === 0) {
     return (
-      <Card className={className}>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8 text-muted-foreground">No data available</div>
-        </CardContent>
-      </Card>
+      <div className={cn('py-6 text-center text-sm text-muted-foreground', className)}>
+        No data available
+      </div>
     );
   }
 
@@ -86,44 +88,48 @@ const PieChart: React.FC<PieChartProps> = ({ data, title, className }) => {
 
     const pathData = `M 50 50 L ${x1} ${y1} A 40 40 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
 
+    const fillColor = getStatusColor(seg.key);
+
     return (
       <path
-        key={seg.label}
+        key={seg.key ?? seg.label}
         d={pathData}
-        className={`${colors[seg.index % colors.length]} transition-all duration-300`}
+        fill={fillColor}
         stroke="white"
         strokeWidth="2"
+        className="transition-all duration-300"
       />
     );
   });
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-          <div className="relative w-32 h-32">
-            <svg viewBox="0 0 100 100" className="transform -rotate-90 w-full h-full">
-              {segmentPaths}
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-2xl font-bold">{total}</span>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-            {segments.map((seg) => (
-              <div key={seg.label} className="flex items-center space-x-2 text-sm">
-                <div className={`w-3 h-3 rounded-full ${colors[seg.index % colors.length]}`} />
-                <span className="flex-1 truncate">{seg.label}</span>
-                <span className="font-medium">{seg.count}</span>
-              </div>
-            ))}
+    <div className={cn('p-5', className)}>
+      <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+        <div className="relative h-32 w-32 shrink-0">
+          <svg viewBox="0 0 100 100" className="transform -rotate-90 w-full h-full">
+            {segmentPaths}
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-2xl font-semibold tabular-nums text-foreground">{total}</span>
           </div>
         </div>
-      </CardContent>
-    </Card>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 max-h-48 w-full overflow-y-auto">
+          {segments.map((seg) => {
+            const color = getStatusColor(seg.key);
+            return (
+              <div key={seg.key ?? seg.label} className="flex items-center gap-2 text-sm">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                  style={{ backgroundColor: color }}
+                />
+                <span className="flex-1 truncate text-foreground">{seg.label}</span>
+                <span className="font-medium tabular-nums text-muted-foreground">{seg.count}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 };
 

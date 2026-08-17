@@ -1,0 +1,680 @@
+﻿◇ injected env (6) from .env.local // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (1) from .env // tip: ⌘ override existing { override: true }
+
+Running 7 tests using 1 worker
+
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+  x  1 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:144:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket creator with an attachment: GET returns a signed URL that resolves to the stored object (1.3s)
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+  x  2 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:144:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket creator with an attachment: GET returns a signed URL that resolves to the stored object (retry #1) (1.1s)
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+  x  3 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:144:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket creator with an attachment: GET returns a signed URL that resolves to the stored object (retry #2) (965ms)
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+  x  4 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:193:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unrelated user (different division, not creator): cannot obtain a signed URL (1.4s)
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+  x  5 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:193:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unrelated user (different division, not creator): cannot obtain a signed URL (retry #1) (1.8s)
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+  x  6 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:193:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unrelated user (different division, not creator): cannot obtain a signed URL (retry #2) (1.3s)
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+  x  7 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:239:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › arbitrary storage path is ignored: endpoint always uses attachment_path from the requested ticket (1.1s)
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+  x  8 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:239:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › arbitrary storage path is ignored: endpoint always uses attachment_path from the requested ticket (retry #1) (1.8s)
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+  x  9 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:239:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › arbitrary storage path is ignored: endpoint always uses attachment_path from the requested ticket (retry #2) (1.5s)
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+  x  10 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:295:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › admin role: cannot bypass via the dashboard page (page itself denies non-creator) and CAN still obtain a signed URL via the API (1.9s)
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+  x  11 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:295:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › admin role: cannot bypass via the dashboard page (page itself denies non-creator) and CAN still obtain a signed URL via the API (retry #1) (1.1s)
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+  x  12 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:295:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › admin role: cannot bypass via the dashboard page (page itself denies non-creator) and CAN still obtain a signed URL via the API (retry #2) (777ms)
+◇ injected env (0) from .env.local // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+  x  13 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:334:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket with no attachment: GET returns a clean empty response (no error, no URL) (764ms)
+◇ injected env (0) from .env.local // tip: ◈ encrypted .env [www.dotenvx.com]
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+  x  14 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:334:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket with no attachment: GET returns a clean empty response (no error, no URL) (retry #1) (773ms)
+◇ injected env (0) from .env.local // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+  x  15 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:334:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket with no attachment: GET returns a clean empty response (no error, no URL) (retry #2) (710ms)
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+  x  16 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:368:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unauthenticated: 401, no URL returned (1.8s)
+◇ injected env (0) from .env.local // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+  x  17 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:368:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unauthenticated: 401, no URL returned (retry #1) (1.6s)
+◇ injected env (0) from .env.local // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+  x  18 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:368:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unauthenticated: 401, no URL returned (retry #2) (882ms)
+◇ injected env (0) from .env.local // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+  x  19 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:394:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › bucket is NOT public: anonymous clients cannot reach the object via /object/public/ (1.3s)
+◇ injected env (0) from .env.local // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+  x  20 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:394:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › bucket is NOT public: anonymous clients cannot reach the object via /object/public/ (retry #1) (1.1s)
+◇ injected env (0) from .env.local // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+  x  21 [chromium] › tests\e2e\specs\attachment-preview.spec.ts:394:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › bucket is NOT public: anonymous clients cannot reach the object via /object/public/ (retry #2) (1.1s)
+
+
+  1) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:144:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket creator with an attachment: GET returns a signed URL that resolves to the stored object 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:151:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:151:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:151:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-4816c-solves-to-the-stored-object-chromium-retry2\error-context.md
+
+  2) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:193:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unrelated user (different division, not creator): cannot obtain a signed URL 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:211:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:211:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:211:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-8165c--cannot-obtain-a-signed-URL-chromium-retry2\error-context.md
+
+  3) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:239:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › arbitrary storage path is ignored: endpoint always uses attachment_path from the requested ticket 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:250:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:250:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:250:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-7a73b-h-from-the-requested-ticket-chromium-retry2\error-context.md
+
+  4) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:295:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › admin role: cannot bypass via the dashboard page (page itself denies non-creator) and CAN still obtain a signed URL via the API 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:302:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:302:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:302:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-04746-in-a-signed-URL-via-the-API-chromium-retry2\error-context.md
+
+  5) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:334:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket with no attachment: GET returns a clean empty response (no error, no URL) 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:341:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:341:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:341:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-10e8f-y-response-no-error-no-URL--chromium-retry2\error-context.md
+
+  6) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:368:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unauthenticated: 401, no URL returned 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:373:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:373:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:373:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-585aa-ticated-401-no-URL-returned-chromium-retry2\error-context.md
+
+  7) [chromium] › tests\e2e\specs\attachment-preview.spec.ts:394:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › bucket is NOT public: anonymous clients cannot reach the object via /object/public/ 
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:399:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:399:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry1\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry1\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry1\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: Failed to create ticket: Could not find the 'attachment_path' column of 'tickets' in the schema cache
+
+      94 |     .select()
+      95 |     .single();
+    > 96 |   if (error || !data) throw new Error(`Failed to create ticket: ${error?.message}`);
+         |                             ^
+      97 |   return data;
+      98 | }
+      99 |
+        at seedTicket (C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:96:29)
+        at C:\Users\ratus\Desktop\ello\ticketing-system\tests\e2e\specs\attachment-preview.spec.ts:399:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry2\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry2\error-context.md
+
+    Error Context: test-results\specs-attachment-preview-A-bc87a-e-object-via-object-public--chromium-retry2\error-context.md
+
+  7 failed
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:144:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket creator with an attachment: GET returns a signed URL that resolves to the stored object 
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:193:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unrelated user (different division, not creator): cannot obtain a signed URL 
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:239:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › arbitrary storage path is ignored: endpoint always uses attachment_path from the requested ticket 
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:295:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › admin role: cannot bypass via the dashboard page (page itself denies non-creator) and CAN still obtain a signed URL via the API 
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:334:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › ticket with no attachment: GET returns a clean empty response (no error, no URL) 
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:368:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › unauthenticated: 401, no URL returned 
+    [chromium] › tests\e2e\specs\attachment-preview.spec.ts:394:3 › Attachment preview — GET /api/tickets/[id]/attachment (signed URL) › bucket is NOT public: anonymous clients cannot reach the object via /object/public/ 

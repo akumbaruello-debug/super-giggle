@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import TicketStatusBadge from './TicketStatusBadge';
+import { PriorityBadge } from '@/components/ui/Badge';
+import type { TicketStatus, TicketPriority, TicketCategory } from '@/lib/ticketTypes';
 
-type TicketStatus = 'OPEN' | 'PROCESS' | 'DONE' | 'REJECTED';
-type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
-type TicketCategory = 'GENERAL' | 'IT' | 'HR' | 'FINANCE' | 'ADMIN' | 'OTHER';
-
-type TicketCardProps = {
+export type TicketCardProps = {
   id: string;
+  ticket_number: string;
   title: string;
   status: TicketStatus;
   priority: TicketPriority;
@@ -15,32 +14,49 @@ type TicketCardProps = {
   updated_at: string;
 };
 
-export default function TicketCard({ ticket }: { ticket: TicketCardProps }) {
-  const dateOptions: Intl.DateTimeFormatOptions = { 
-    year: 'numeric', 
-    month: 'short', 
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  };
+type Props = {
+  ticket: TicketCardProps;
+};
 
+const priorityVariantMap: Record<TicketPriority, 'low' | 'medium' | 'high' | 'critical'> = {
+  LOW: 'low',
+  MEDIUM: 'medium',
+  HIGH: 'high',
+  URGENT: 'critical',
+};
+
+export default function TicketCard({ ticket }: Props) {
   return (
-    <div className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-start mb-2">
-        <h3 className="font-semibold text-lg">{ticket.title}</h3>
-        <TicketStatusBadge status={ticket.status} />
+    <Link
+      href={`/dashboard/tickets/${ticket.id}`}
+      className="group block rounded-lg border border-border bg-card text-card-foreground no-underline transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    >
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono text-xs font-medium text-muted-foreground">
+                {ticket.ticket_number}
+              </span>
+              <TicketStatusBadge status={ticket.status} />
+              <PriorityBadge priority={priorityVariantMap[ticket.priority]} />
+            </div>
+            <h3 className="font-medium text-foreground line-clamp-1">
+              {ticket.title}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Updated{' '}
+              <time dateTime={ticket.updated_at}>
+                {new Date(ticket.updated_at).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: '2-digit',
+                })}
+              </time>
+            </p>
+          </div>
+        </div>
       </div>
-      <div className="text-sm text-gray-500 space-y-1">
-        <p>Category: {ticket.category}</p>
-        <p>Priority: {ticket.priority}</p>
-        <p>Created: {new Date(ticket.created_at).toLocaleString('id-ID', dateOptions)}</p>
-        {ticket.updated_at !== ticket.created_at && (
-          <p>Updated: {new Date(ticket.updated_at).toLocaleString('id-ID', dateOptions)}</p>
-        )}
-      </div>
-      <Link href={`/dashboard/tickets/${ticket.id}`} className="mt-3 block">
-        View Details
-      </Link>
-    </div>
+    </Link>
   );
 }

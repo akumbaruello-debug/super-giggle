@@ -67,7 +67,8 @@ test.describe('HIGH-9 — Profile Fetch IDOR: regular USER can read any user pro
       .select('role, status')
       .eq('id', attackerProfileId!)
       .single();
-    expect(attackerProfile.role, 'attacker is USER, not ADMIN').toBe('USER');
+    expect(attackerProfile, 'attacker profile exists').not.toBeNull();
+    expect(attackerProfile!.role, 'attacker is USER, not ADMIN').toBe('USER');
 
     // Login as attacker
     await loginPage.loginWithTestUser(attackerUser);

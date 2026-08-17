@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { supabaseBrowserClient } from '@/lib/supabase/browser';
-import { NotificationBell } from './NotificationBell';
 import { ToastContainer, Toast } from './Toast';
 import { useNotifications } from '@/lib/hooks/useNotifications';
-import type { NotificationWithProfile } from '@/lib/services/notificationClientService';
 
 interface NotificationProviderProps {
   children: React.ReactNode;
@@ -92,9 +90,6 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   return (
     <>
       {children}
-      <div className="fixed bottom-4 right-4 z-50">
-        <NotificationBell userId={userId} />
-      </div>
       <ToastContainer toasts={toasts} onClose={handleCloseToast} />
     </>
   );

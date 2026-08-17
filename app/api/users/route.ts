@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { withPermission } from '@/lib/middleware/auth';
 import { getUsersWithPagination } from '@/lib/services/userService';
 import { successResponse, handleApiError } from '@/lib/api/responses';
 
 export async function GET(request: NextRequest) {
-  return withPermission(request, 'user:read', async (user, req) => {
+  return withPermission(request, 'user:read', async (_user) => {
     try {
       const searchParams = request.nextUrl.searchParams;
       const page = parseInt(searchParams.get('page') || '1', 10);

@@ -7,13 +7,13 @@ import { Input } from '@/components/ui/Input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 
 type InviteUserModalProps = {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
   onSubmit: (email: string, role: 'ADMIN' | 'USER', divisionId?: string) => Promise<void>;
   divisions?: { id: string; name: string }[];
 };
 
-export const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose, onSubmit, divisions }) => {
+export const InviteUserModal: React.FC<InviteUserModalProps> = ({ open, onClose, onSubmit, divisions }) => {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'ADMIN' | 'USER'>('USER');
   const [divisionId, setDivisionId] = useState('');
@@ -50,7 +50,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
+    <Modal open={open} onOpenChange={onClose}>
       <ModalContent>
         <ModalHeader>
           <ModalTitle>Invite User</ModalTitle>
@@ -64,8 +64,9 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClos
                 placeholder="user@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                error={!!errors.email}
               />
-              {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+              {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Role</label>
@@ -78,7 +79,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClos
                   <SelectItem value="ADMIN">Admin</SelectItem>
                 </SelectContent>
               </Select>
-              {errors.role && <p className="mt-1 text-xs text-red-500">{errors.role}</p>}
+              {errors.role && <p className="mt-1 text-xs text-destructive">{errors.role}</p>}
             </div>
             {divisions && divisions.length > 0 && (
               <div>
@@ -100,11 +101,11 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClos
           </form>
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={loading}>
-            {loading ? 'Inviting...' : 'Invite'}
+          <Button onClick={handleSubmit} disabled={loading} loading={loading}>
+            Invite
           </Button>
         </ModalFooter>
       </ModalContent>

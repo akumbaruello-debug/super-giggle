@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from './page-objects/login.page';
 import { testUsers, getTestUser } from './fixtures/test-users';
-import { deleteTestUsersByEmails, createTestUser } from './helpers/database.helper';
+import { deleteTestUsersByEmails } from './helpers/database.helper';
 
 test.describe('Authentication', () => {
   let loginPage: LoginPage;
@@ -34,7 +34,7 @@ test.describe('Authentication', () => {
     await expect(page).toHaveURL('/dashboard/tickets');
   });
 
-  test('should show error for invalid password', async ({ page }) => {
+  test('should show error for invalid password', async ({ page: _page }) => {
     const user = getTestUser('admin');
     
     await loginPage.goto();
@@ -43,7 +43,7 @@ test.describe('Authentication', () => {
     await loginPage.assertLoginFailed();
   });
 
-  test('should show error for non-existent email', async ({ page }) => {
+  test('should show error for non-existent email', async ({ page: _page }) => {
     await loginPage.goto();
     await loginPage.login('nonexistent@test.com', 'Password123!');
     

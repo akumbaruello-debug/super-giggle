@@ -2,6 +2,7 @@ import type { UserRole } from './shared';
 
 export type AuthUser = {
   id: string;
+  auth_id: string;
   role: UserRole;
   status?: string;
   email?: string;
@@ -132,7 +133,7 @@ export const canChangeRole = (
 
 export const canResetPassword = (
   actor: AuthUser,
-  targetUserId: string
+  _targetUserId: string
 ): { allowed: boolean; reason?: string } => {
   if (actor.role !== 'ADMIN') {
     return { allowed: false, reason: 'Only admins can reset passwords' };

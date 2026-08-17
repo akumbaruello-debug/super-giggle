@@ -25,7 +25,7 @@ test.describe('Admin User Management - User Actions', () => {
     await adminUsersPage.goto();
   });
 
-  test('should ban user successfully', async ({ page }) => {
+  test('should ban user successfully', async ({ page: _page }) => {
     const timestamp = Date.now();
     const newUserEmail = `banneduser-${timestamp}@test.com`;
 
@@ -49,7 +49,7 @@ test.describe('Admin User Management - User Actions', () => {
     await adminUsersPage.assertUserExists(newUserEmail);
   });
 
-  test('should unban user successfully', async ({ page }) => {
+  test('should unban user successfully', async ({ page: _page }) => {
     const timestamp = Date.now();
     const newUserEmail = `unbanneduser-${timestamp}@test.com`;
 
@@ -80,7 +80,7 @@ test.describe('Admin User Management - User Actions', () => {
     await adminUsersPage.assertUserExists(newUserEmail);
   });
 
-  test('should reset user password successfully', async ({ page }) => {
+  test('should reset user password successfully', async () => {
     const timestamp = Date.now();
     const newUserEmail = `resetpassworduser-${timestamp}@test.com`;
 
@@ -96,17 +96,17 @@ test.describe('Admin User Management - User Actions', () => {
 
     await adminUsersPage.searchUsers(newUserEmail);
     await adminUsersPage.clickUserAction(newUserEmail, 'Edit');
-    await adminUsersEditPage.assertIsOnEditPage();
+    await adminUsersEditPage.assertDialogVisible();
     await adminUsersEditPage.clickResetPassword();
-    await adminUsersEditPage.clickConfirmDialog('Send Reset');
 
     await adminUsersPage.page.waitForTimeout(2000);
     await adminUsersPage.assertNotificationAppeared('Password reset email sent');
   });
 
-  test('should update user profile successfully', async ({ page }) => {
+  test('should update user profile successfully via inline edit dialog', async ({ page }) => {
     const timestamp = Date.now();
     const newUserEmail = `updateuser-${timestamp}@test.com`;
+    const newFullName = `Updated User ${timestamp}`;
 
     await createTestUser({
       email: newUserEmail,
@@ -120,22 +120,49 @@ test.describe('Admin User Management - User Actions', () => {
 
     await adminUsersPage.searchUsers(newUserEmail);
     await adminUsersPage.clickUserAction(newUserEmail, 'Edit');
-    await adminUsersEditPage.assertIsOnEditPage();
 
-    await adminUsersEditPage.fillFullName(`Updated User ${timestamp}`);
+    await adminUsersEditPage.assertDialogVisible();
+    await adminUsersEditPage.fillFullName(newFullName);
+
+    const initialValue = await page.locator(adminUsersEditPage.fullNameInput).inputValue();
+    expect(initialValue).toBe(newFullName);
+
     await adminUsersEditPage.clickSave();
-    await adminUsersEditPage.clickConfirmDialog('Save');
+    await adminUsersEditPage.confirmSave();
+    await adminUsersEditPage.assertSuccessNotification();
+    await adminUsersEditPage.assertDialogHidden();
 
-    await adminUsersPage.page.waitForTimeout(2000);
-    await page.waitForURL(/\/admin\/users\/[^/]+$/);
-    await expect(page.locator('h1')).toHaveText('User Details');
-    await expect(page.locator('body')).toContainText(newUserEmail);
-    await expect(page.locator('body')).toContainText('PENDING_INVITATION');
-    await page.click('button:has-text("Back")');
-    await adminUsersPage.page.waitForURL('/admin/users');
     await adminUsersPage.refresh();
-    await adminUsersPage.searchUsers(`Updated User ${timestamp}`);
-    await adminUsersPage.assertUserExists(`Updated User ${timestamp}`);
+    await adminUsersPage.searchUsers(newFullName);
+    await adminUsersPage.assertUserExists(newFullName);
+  });
+
+  test('should cancel edit dialog via close button without saving', async ({ page }) => {
+    const timestamp = Date.now();
+    const newUserEmail = `canceluser-${timestamp}@test.com`;
+
+    await createTestUser({
+      email: newUserEmail,
+      password: 'Password123!',
+      role: 'USER',
+      status: 'PENDING_INVITATION',
+      full_name: 'Cancel User',
+    });
+
+    await adminUsersPage.refresh();
+
+    await adminUsersPage.searchUsers(newUserEmail);
+    await adminUsersPage.clickUserAction(newUserEmail, 'Edit');
+    await adminUsersEditPage.assertDialogVisible();
+
+    await adminUsersEditPage.fillFullName('Should Not Persist');
+    await adminUsersEditPage.clickClose();
+    await adminUsersEditPage.assertDialogHidden();
+
+    await adminUsersPage.refresh();
+    await adminUsersPage.searchUsers('Cancel User');
+    await adminUsersPage.assertUserExists('Cancel User');
+    await expect(page.locator(`text=Should Not Persist`)).toHaveCount(0);
   });
 
   test('should view user details successfully', async ({ page }) => {

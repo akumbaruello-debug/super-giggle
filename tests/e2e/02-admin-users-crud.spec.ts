@@ -97,8 +97,8 @@ test.describe('Admin Users CRUD', () => {
     await adminUsersPage.page.waitForTimeout(1000);
   });
 
-  test('should filter users by PENDING_INVITATION status', async () => {
-    await adminUsersPage.filterByStatus('PENDING_INVITATION');
+  test('should filter users by PENDING status', async () => {
+    await adminUsersPage.filterByStatus('PENDING');
     await adminUsersPage.page.waitForTimeout(1000);
   });
 

@@ -1,43 +1,360 @@
 @import "tailwindcss";
 
+/* =============================================================================
+   Design Foundation — IT Helpdesk Ticketing System
+   Professional corporate identity: WHITE + BLUE
+   ============================================================================= */
+
+/* ---- Base palette: trustworthy corporate blue (not neon) ---- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #ffffff;
-  --card-foreground: #171717;
-  --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #171717;
-  --muted: #f5f5f5;
-  --muted-foreground: #6b7280;
-  --accent: #f3f4f6;
-  --accent-foreground: #171717;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #2563eb;
+  /* Primary — corporate blue (kept here for SVG/chart `rgb(var(--color-primary-rgb))` callers) */
+  --color-primary-rgb:        29 78 220;   /* blue-600  #1e40af — restrained, corporate */
+  --color-primary-hover-rgb:  30 64 175;   /* blue-700  hover state */
+  --color-primary-light:      219 233 254; /* blue-100  subtle tint */
+  --color-primary-lighter:    239 246 255; /* blue-50  very light blue background */
+
+  /* Neutral scale — cool gray (bare triplets for var() consumers) */
+  --gray-50:   249 250 251;
+  --gray-100:  243 244 246;
+  --gray-200:  229 231 235;
+  --gray-300:  209 213 219;
+  --gray-400:  156 163 175;
+  --gray-500:  107 115 128;
+  --gray-600:  75 85 99;
+  --gray-700:  55 65 81;
+  --gray-800:  31 41 55;
+  --gray-900:  17 24 39;
+
+  /* Semantic — surfaces & text */
+  --background:          255 255 255;  /* pure white */
+  --foreground:          17 24 39;    /* gray-900 — dark charcoal text */
+  --card:                255 255 255;
+  --card-foreground:     17 24 39;
+  --popover:             255 255 255;
+  --popover-foreground:  17 24 39;
+
+  /* Semantic — interactive
+     ponytail: --primary* exposed via bare var() in Tailwind utilities (bg-primary,
+     text-primary-foreground). Use rgb() wrapper so the value is a complete <color>,
+     because bare "29 78 220" is an invalid background-color and resolves to transparent.
+     --color-primary stays bare for rgb(var(--color-...)) status consumers & Chart.js. */
+  --primary:              rgb(var(--color-primary-rgb));
+  --primary-foreground:   rgb(255 255 255);
+  --primary-hover:        rgb(var(--color-primary-hover-rgb));
+  --secondary:            243 244 246;  /* gray-100 — subtle surface */
+  --secondary-foreground: 55 65 81;     /* gray-700 — strong text on secondary */
+  --muted:                248 250 252; /* slate-50 — very light blue tinted background */
+  --muted-foreground:     75 85 99;    /* gray-600 — secondary text */
+  --accent:               239 246 255; /* blue-50 — very light blue accent */
+  --accent-foreground:    29 78 220;   /* blue-600 — primary blue text on accent */
+  --border:               220 230 245; /* blue-gray-200 — visible structure boundary */
+  --border-strong:        203 215 235; /* blue-gray-300 — emphasized structural line */
+  --border-input:         199 210 230; /* blue-gray-300 — input/select boundary */
+  --input:                199 210 230;
+  --ring:                 29 78 220;   /* blue-600 — focus ring */
+
+  /* Semantic — status colors (corporate restraint) */
+  --success:        16 185 129;  /* emerald-500 */
+  --success-foreground: 255 255 255;
+  --success-bg:     236 253 245;  /* emerald-50 */
+  --success-border: 188 245 231;  /* emerald-200 */
+
+  --warning:        245 158 11;  /* amber-500 */
+  --warning-foreground: 255 255 255;
+  --warning-fg:     180 87 0;     /* amber-700 text */
+  --warning-bg:     255 251 235; /* amber-50 */
+  --warning-border: 253 234 215; /* amber-200 */
+
+  --destructive:    239 68 68;   /* red-500 */
+  --destructive-foreground: 255 255 255;
+  --destructive-bg: 254 241 241; /* red-50 */
+  --destructive-border: 254 202 202; /* red-200 */
+
+  --info:           29 78 220;   /* blue-600 — consistent with primary */
+  --info-foreground:  255 255 255;
+  --info-fg:          30 64 175;    /* blue-700 text */
+  --info-bg:          238 242 255; /* blue-50 — very light blue */
+  --info-border:      191 219 254; /* blue-200 */
+
+  /* Semantic — ticket statuses */
+  --status-open:      29 78 220;    /* blue-600 — new, awaiting pickup */
+  --status-open-bg:   238 242 255;  /* blue-50 */
+  --status-open-fg:   30 64 175;    /* blue-700 text */
+
+  --status-processing: 245 158 11;  /* amber-500 — in progress */
+  --status-processing-bg: 255 251 235; /* amber-50 */
+  --status-processing-fg: 180 87 0;   /* amber-700 text */
+
+  --status-done:      16 185 129;   /* emerald-500 — resolved */
+  --status-done-bg:   236 253 245;  /* emerald-50 */
+  --status-done-fg:   0 102 71;     /* emerald-700 text */
+
+  --status-rejected:  239 68 68;    /* red-500 — cancelled/blocked */
+  --status-rejected-bg: 254 241 241; /* red-50 */
+  --status-rejected-fg: 185 27 27;   /* red-700 text */
+
+  /* Semantic — priorities */
+  --priority-low:     101 115 127;  /* gray-500 */
+  --priority-low-bg:  243 244 246;  /* gray-100 */
+  --priority-low-fg:  17 24 39;     /* gray-900 */
+
+  --priority-medium:  29 78 220;   /* blue-600 */
+  --priority-medium-bg: 238 242 255; /* blue-50 */
+  --priority-medium-fg: 30 64 175;  /* blue-700 */
+
+  --priority-high:    245 158 11;  /* amber-500 */
+  --priority-high-bg: 255 251 235; /* amber-50 */
+  --priority-high-fg: 180 87 0;     /* amber-700 */
+
+  --priority-urgent:  239 68 68;   /* red-500 */
+  --priority-urgent-bg: 254 241 241; /* red-50 */
+  --priority-urgent-fg: 185 27 27;   /* red-700 */
+
+  /* User roles */
+  --role-admin:       29 78 220;    /* blue-600 */
+  --role-admin-bg:    238 242 255;  /* blue-50 */
+  --role-admin-fg:    30 64 175;    /* blue-700 */
+
+  --role-user:        101 115 127;  /* gray-500 */
+  --role-user-bg:     243 244 246;  /* gray-100 */
+  --role-user-fg:     17 24 39;     /* gray-900 */
+
+  /* User account statuses */
+  --user-active:      16 185 129;   /* emerald-500 */
+  --user-active-bg:   236 253 245;  /* emerald-50 */
+  --user-active-fg:   0 102 71;     /* emerald-700 */
+
+  --user-banned:      239 68 68;    /* red-500 */
+  --user-banned-bg:   254 241 241;  /* red-50 */
+  --user-banned-fg:   185 27 27;    /* red-700 */
+
+  --user-pending:     245 158 11;   /* amber-500 */
+  --user-pending-bg:  255 251 235;  /* amber-50 */
+  --user-pending-fg:  180 87 0;     /* amber-700 */
+
+  --user-deleted:     101 115 127;  /* gray-500 */
+  --user-deleted-bg:  243 244 246;  /* gray-100 */
+  --user-deleted-fg:  17 24 39;     /* gray-900 */
+
+  /* Layout */
+  --sidebar-width:    240px;
+  --sidebar-width-collapsed: 64px;
+  --header-height:    64px;
+  --card-border-radius: 8px;
+  --input-border-radius: 6px;
+  --button-border-radius: 6px;
+  --badge-border-radius: 9999px;
 }
 
+/* ---- Dark mode: intentionally NOT enabled yet ----
+   ponytail: light theme is the only default. next-themes / class-based dark
+   toggle will be added later. Removing the auto media-query keeps the app
+   on white surfaces regardless of OS preference. */
+
+/* ---- Tailwind v4 theme registration (enables bg-background, text-foreground, etc.) ----
+   ponytail: every `--color-X` exposed to Tailwind utilities must be a fully-formed CSS
+   color, not a bare R G B triplet. Bare triplets resolve to invalid `background-color`
+   and silently render transparent, which is what caused the modal/dialog/notification
+   "see-through" bug. Each value here wraps its triplet in rgb(...). The raw triplets
+   remain reachable as `--rgb-X` for SVG/chart consumers that need `rgb(var(--rgb-X))`. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Core semantic colors — consumed via class names like bg-background, text-foreground */
+  --color-background:    rgb(var(--background));
+  --color-foreground:    rgb(var(--foreground));
+  --color-card:          rgb(var(--card));
+  --color-card-foreground: rgb(var(--card-foreground));
+  --color-popover:       rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+  --color-primary:       rgb(var(--color-primary-rgb));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-primary-hover: rgb(var(--color-primary-hover-rgb));
+  --color-secondary:     rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-muted:         rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-accent:        rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+  --color-border:        rgb(var(--border));
+  --color-border-strong: rgb(var(--border-strong));
+  --color-border-input:  rgb(var(--border-input));
+  --color-input:         rgb(var(--input));
+  --color-ring:          rgb(var(--ring));
+
+  /* Status & semantic colors */
+  --color-success:       rgb(var(--success));
+  --color-success-foreground: rgb(var(--success-foreground));
+  --color-success-bg:    rgb(var(--success-bg));
+  --color-success-border: rgb(var(--success-border));
+  --color-warning:       rgb(var(--warning));
+  --color-warning-foreground: rgb(var(--warning-foreground));
+  --color-warning-fg:    rgb(var(--warning-fg));
+  --color-warning-bg:    rgb(var(--warning-bg));
+  --color-warning-border: rgb(var(--warning-border));
+  --color-destructive:   rgb(var(--destructive));
+  --color-destructive-foreground: rgb(var(--destructive-foreground));
+  --color-destructive-bg: rgb(var(--destructive-bg));
+  --color-destructive-border: rgb(var(--destructive-border));
+  --color-info:          rgb(var(--info));
+  --color-info-foreground: rgb(var(--info-foreground));
+  --color-info-fg:       rgb(var(--info-fg));
+  --color-info-bg:       rgb(var(--info-bg));
+  --color-info-border:   rgb(var(--info-border));
+
+  /* Ticket status colors */
+  --color-status-open:       rgb(var(--status-open));
+  --color-status-open-bg:    rgb(var(--status-open-bg));
+  --color-status-open-fg:    rgb(var(--status-open-fg));
+  --color-status-processing: rgb(var(--status-processing));
+  --color-status-processing-bg: rgb(var(--status-processing-bg));
+  --color-status-processing-fg: rgb(var(--status-processing-fg));
+  --color-status-done:       rgb(var(--status-done));
+  --color-status-done-bg:    rgb(var(--status-done-bg));
+  --color-status-done-fg:    rgb(var(--status-done-fg));
+  --color-status-rejected:   rgb(var(--status-rejected));
+  --color-status-rejected-bg: rgb(var(--status-rejected-bg));
+  --color-status-rejected-fg: rgb(var(--status-rejected-fg));
+
+  /* Priority colors */
+  --color-priority-low:       rgb(var(--priority-low));
+  --color-priority-low-bg:    rgb(var(--priority-low-bg));
+  --color-priority-low-fg:    rgb(var(--priority-low-fg));
+  --color-priority-medium:    rgb(var(--priority-medium));
+  --color-priority-medium-bg: rgb(var(--priority-medium-bg));
+  --color-priority-medium-fg: rgb(var(--priority-medium-fg));
+  --color-priority-high:      rgb(var(--priority-high));
+  --color-priority-high-bg:   rgb(var(--priority-high-bg));
+  --color-priority-high-fg:   rgb(var(--priority-high-fg));
+  --color-priority-urgent:    rgb(var(--priority-urgent));
+  --color-priority-urgent-bg: rgb(var(--priority-urgent-bg));
+  --color-priority-urgent-fg: rgb(var(--priority-urgent-fg));
+
+  /* User roles */
+  --color-role-admin:    rgb(var(--role-admin));
+  --color-role-admin-bg: rgb(var(--role-admin-bg));
+  --color-role-admin-fg: rgb(var(--role-admin-fg));
+  --color-role-user:     rgb(var(--role-user));
+  --color-role-user-bg:  rgb(var(--role-user-bg));
+  --color-role-user-fg:  rgb(var(--role-user-fg));
+
+  /* User account statuses */
+  --color-user-active:       rgb(var(--user-active));
+  --color-user-active-bg:    rgb(var(--user-active-bg));
+  --color-user-active-fg:    rgb(var(--user-active-fg));
+  --color-user-banned:       rgb(var(--user-banned));
+  --color-user-banned-bg:    rgb(var(--user-banned-bg));
+  --color-user-banned-fg:    rgb(var(--user-banned-fg));
+  --color-user-pending:      rgb(var(--user-pending));
+  --color-user-pending-bg:   rgb(var(--user-pending-bg));
+  --color-user-pending-fg:   rgb(var(--user-pending-fg));
+  --color-user-deleted:      rgb(var(--user-deleted));
+  --color-user-deleted-bg:   rgb(var(--user-deleted-bg));
+  --color-user-deleted-fg:   rgb(var(--user-deleted-fg));
+
+  /* Neutrals — gray scale for direct Tailwind class access */
+  --color-gray-50:   rgb(var(--gray-50));
+  --color-gray-100:  rgb(var(--gray-100));
+  --color-gray-200:  rgb(var(--gray-200));
+  --color-gray-300:  rgb(var(--gray-300));
+  --color-gray-400:  rgb(var(--gray-400));
+  --color-gray-500:  rgb(var(--gray-500));
+  --color-gray-600:  rgb(var(--gray-600));
+  --color-gray-700:  rgb(var(--gray-700));
+  --color-gray-800:  rgb(var(--gray-800));
+  --color-gray-900:  rgb(var(--gray-900));
+
+  /* Fonts — uses Next.js Geist font variables set in layout.tsx */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---- Typography hierarchy ---- */
+@layer components {
+  h1 { @apply text-3xl font-bold tracking-tight; }
+  h2 { @apply text-2xl font-semibold tracking-tight; }
+  h3 { @apply text-xl font-semibold; }
+  h4 { @apply text-lg font-medium; }
+  p  { @apply text-sm leading-relaxed; }
+  .text-xs { @apply text-xs; }
+  .caption { @apply text-xs text-muted-foreground; }
+  .text-muted { @apply text-muted-foreground; }
+}
+
+/* ---- Elevation / shadows (minimal, corporate) ---- */
+@layer components {
+  .shadow-sm  { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02), 0 1px 4px 0 rgba(0, 0, 0, 0.04); }
+  .shadow     { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 2px 8px 0 rgba(0, 0, 0, 0.06); }
+  .shadow-md  { box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.05), 0 4px 16px 0 rgba(0, 0, 0, 0.06); }
+  .shadow-lg  { box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.06), 0 8px 24px 0 rgba(0, 0, 0, 0.08); }
+}
+
+/* ---- Focus / interaction states ---- */
+@layer components {
+  .focus-visible {
+    /* Applied via focus-visible: ring on focus, offset on white surface */
+  }
+  input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
+/* ---- Base styles ---- */
+html {
+  background: rgb(var(--background));
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
+  font-family: var(--font-sans, ui-sans, system-ui);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Structural surface helpers
+   ponytail: components consume these for visible-but-restrained layering.
+   Surfaces are nearly white but lean blue; the workspace uses the same blue-gray
+   used for borders so the page reads as one cohesive system rather than gray-white-blue.
+   Add these utility layers when a section needs the slightest separation from the page. */
+@layer components {
+  .surface-base { background-color: rgb(var(--background)); }
+  .surface-page { background-color: rgb(var(--background)); }
+  .surface-canvas { background-color: rgb(var(--muted)); }   /* slate-50 — outermost workspace */
+  .surface-subtle { background-color: rgb(241 245 249); }    /* slate-100 — sidebar / panel background */
+  .surface-blue { background-color: rgb(var(--color-primary-lighter)); } /* blue-50 — active tiles */
+  .surface-divider { background-color: rgb(var(--color-border-strong)); }
+  .line-strong { background-color: rgb(var(--color-border-strong)); }
+}
+
+/* ---- Utility classes for semantic status/priority (consumed by components) ----
+   ponytail: --color-*-bg tokens now resolve to real rgb() colors via @theme inline.
+   Use `var(--color-X)` directly — the previous `rgb(var(--color-X-bg))` wrappers
+   double-wrapped the color and produced invalid values. */
+@layer components {
+  /* Ticket statuses */
+  .status-open       { background-color: var(--color-status-open-bg);    color: var(--color-status-open-fg); }
+  .status-processing { background-color: var(--color-status-processing-bg); color: var(--color-status-processing-fg); }
+  .status-done       { background-color: var(--color-status-done-bg);    color: var(--color-status-done-fg); }
+  .status-rejected   { background-color: var(--color-status-rejected-bg); color: var(--color-status-rejected-fg); }
+
+  /* Priorities */
+  .priority-low     { background-color: var(--color-priority-low-bg);    color: var(--color-priority-low-fg); }
+  .priority-medium  { background-color: var(--color-priority-medium-bg); color: var(--color-priority-medium-fg); }
+  .priority-high    { background-color: var(--color-priority-high-bg);   color: var(--color-priority-high-fg); }
+  .priority-urgent  { background-color: var(--color-priority-urgent-bg); color: var(--color-priority-urgent-fg); }
+
+  /* User roles */
+  .role-admin { background-color: var(--color-role-admin-bg); color: var(--color-role-admin-fg); }
+  .role-user  { background-color: var(--color-role-user-bg);  color: var(--color-role-user-fg); }
+
+  /* User account statuses */
+  .user-active   { background-color: var(--color-user-active-bg);   color: var(--color-user-active-fg); }
+  .user-banned   { background-color: var(--color-user-banned-bg);   color: var(--color-user-banned-fg); }
+  .user-pending  { background-color: var(--color-user-pending-bg);  color: var(--color-user-pending-fg); }
+  .user-deleted  { background-color: var(--color-user-deleted-bg);  color: var(--color-user-deleted-fg); }
 }

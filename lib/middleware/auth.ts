@@ -53,6 +53,7 @@ export const getAuthenticatedUser = async (
 
   return {
     id: profile.id,
+    auth_id: resolved.authId,
     role: profile.role as UserRole,
     status: profile.status,
     email: profile.email,
@@ -79,11 +80,9 @@ export const requireRole = async (
   role: UserRole
 ): Promise<AuthUser> => {
   const user = await requireAuth(request);
-
   if (user.role !== role) {
-    throw new AuthError('Forbidden', 403);
+    throw new AuthError(`Forbidden — requires ${role} role`, 403);
   }
-
   return user;
 };
 

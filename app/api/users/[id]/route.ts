@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleAuthError, AuthError } from '@/lib/middleware/auth';
-import { supabase, createUserScopedClient } from '@/lib/supabase/server';
+import { createUserScopedClient } from '@/lib/supabase/server';
 import { canModifyUser } from '@/lib/permissions';
 import { AuditLogService } from '@/lib/services/auditService';
 import { successResponse, errorResponse, handleApiError } from '@/lib/api/responses';
@@ -45,6 +45,12 @@ export async function PATCH(
     if (role !== undefined) {
       if (admin.role !== 'ADMIN') {
         return errorResponse('Role cannot be modified by non-admin users', 403);
+      }
+    }
+
+    if (division_id !== undefined) {
+      if (admin.role !== 'ADMIN') {
+        return errorResponse('Division cannot be modified by non-admin users', 403);
       }
     }
 

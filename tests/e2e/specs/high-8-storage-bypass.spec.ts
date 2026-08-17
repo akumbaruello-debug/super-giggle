@@ -460,8 +460,8 @@ test.describe('HIGH-8 — Storage authorization is enforced: ticket ownership ch
       const afterDelete = await checkObject(targetPath);
       expect(afterDelete.exists, 'file must remain after blocked delete').toBe(true);
     } else {
-      const deletedNames = deleteRes.data?.map(d => d.name) ?? [];
-      expect(deletedNames).not.toContain(targetPath, 'file must not appear in delete response');
+      const deletedNames = deleteRes.data?.map((d) => d.name) ?? [];
+      expect(deletedNames).not.toContain(targetPath);
       const afterDelete = await checkObject(targetPath);
       expect(afterDelete.exists, 'file must remain after blocked delete').toBe(true);
     }

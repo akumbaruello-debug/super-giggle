@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { Badge } from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import type { TicketStatus, TicketPriority, TicketCategory } from '@/lib/ticketTypes';
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { supabaseBrowserClient } from '@/lib/supabase/browser';
 import {
   fetchNotifications,
   markAllAsRead,
@@ -15,7 +16,21 @@ export function useUnreadNotificationCount(userId: string | null) {
   const isMountedRef = useRef(true);
 
   const refresh = useCallback(async () => {
-    if (!userId) return; // Skip if not authenticated
+    if (!userId) {
+      if (isMountedRef.current) {
+        setCount(0);
+        setLoading(false);
+      }
+      return;
+    }
+    const { data: { session } } = await supabaseBrowserClient.auth.getSession();
+    if (!session) {
+      if (isMountedRef.current) {
+        setCount(0);
+        setLoading(false);
+      }
+      return;
+    }
     try {
       const result = await fetchNotifications({ limit: 50, unreadOnly: true });
       if (isMountedRef.current) {
@@ -49,19 +64,31 @@ export function useNotifications(userId: string | null) {
   const [loading, setLoading] = useState(true);
   const isMountedRef = useRef(true);
 
-  const refetch = useCallback(async () => {
+  const refetch = useCallback(async (): Promise<NotificationWithProfile[]> => {
     if (!userId) {
-      setNotifications([]); // Reset notifications
-      setLoading(false);
-      return;
+      if (isMountedRef.current) {
+        setNotifications([]);
+        setLoading(false);
+      }
+      return [];
+    }
+    const { data: { session } } = await supabaseBrowserClient.auth.getSession();
+    if (!session) {
+      if (isMountedRef.current) {
+        setNotifications([]);
+        setLoading(false);
+      }
+      return [];
     }
     try {
-      const { notifications } = await fetchNotifications({ limit: 50 });
+      const { notifications: data } = await fetchNotifications({ limit: 50 });
       if (isMountedRef.current) {
-        setNotifications(notifications);
+        setNotifications(data);
       }
+      return data;
     } catch (error) {
       console.error('Failed to fetch notifications:', error);
+      return [];
     } finally {
       if (isMountedRef.current) {
         setLoading(false);
@@ -71,21 +98,14 @@ export function useNotifications(userId: string | null) {
 
   useEffect(() => {
     isMountedRef.current = true;
-    if (userId) { // Only fetch with valid userId
-      const timer = window.setTimeout(() => {
-        void refetch();
-      }, 0);
-      return () => {
-        window.clearTimeout(timer);
-        isMountedRef.current = false;
-      };
-    }
-    // Clear state if no userId
-    if (!userId) {
-      setNotifications([]);
-      setLoading(false);
-    }
-  }, [refetch, userId]);
+    const timer = window.setTimeout(() => {
+      void refetch();
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      isMountedRef.current = false;
+    };
+  }, [refetch]);
 
   return { notifications, loading, refetch };
 }

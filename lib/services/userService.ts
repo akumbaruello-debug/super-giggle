@@ -296,16 +296,42 @@ export const updateUserDivision = async (userId: string, divisionId: string | nu
   return data as User;
 };
 
+interface SupabaseErrorInfo {
+  message: string;
+  code: string;
+  status: number;
+}
+
+export class InviteUserError extends Error {
+  public readonly code: string;
+  public readonly status: number;
+
+  constructor(message: string, code: string, status: number) {
+    super(message);
+    this.name = 'InviteUserError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
 export const inviteUser = async (email: string, role: UserRole, division_id?: string): Promise<User | null> => {
-  const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    user_metadata: { role }
+  const redirectTo = `${process.env.NEXT_PUBLIC_APP_URL}/auth/invite`;
+
+  const { data: authData, error: authError } = await supabase.auth.admin.inviteUserByEmail(email, {
+    redirectTo,
+    data: { role },
   });
 
-  if (authError && authError.code !== 'PGRST116') {
-    console.error('Error creating auth user:', authError);
-    throw new Error('Failed to invite user. User may already exist.');
+  if (authError) {
+    const errorInfo: SupabaseErrorInfo = {
+      message: authError.message || 'Failed to invite user',
+      code: authError.code || 'unknown_error',
+      status: 'status' in authError && typeof authError.status === 'number'
+        ? authError.status
+        : 500,
+    };
+    console.error('Error inviting auth user:', authError);
+    throw new InviteUserError(errorInfo.message, errorInfo.code, errorInfo.status);
   }
 
   const userId = authData.user?.id;
@@ -315,6 +341,7 @@ export const inviteUser = async (email: string, role: UserRole, division_id?: st
   }
 
   const { data, error } = await supabase.from('profiles').insert({
+    id: userId,
     auth_id: userId,
     email,
     role,
@@ -354,27 +381,14 @@ export const checkLastAdmin = async (userId: string, newRole: UserRole): Promise
   return false;
 };
 
-export const sendInviteEmail = async (email: string, userId: string): Promise<void> => {
-  const { error } = await supabase.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/invite?token=${userId}`
-  });
-
-  if (error) {
-    console.error('Error sending invite email:', error);
-    throw new Error('Failed to send invite email.');
-  }
-};
-
 export const sendPasswordResetEmail = async (email: string): Promise<void> => {
   const redirectTo = `${process.env.NEXT_PUBLIC_APP_URL || ''}/auth/reset-password`;
 
-  const { data, error } = await supabase.auth.admin.generateLink({
-    type: 'recovery',
-    email,
-    options: { redirectTo },
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
   });
 
-  if (error || !data) {
+  if (error) {
     console.error('Error sending password reset email:', error);
     throw new Error('Failed to send password reset email.');
   }

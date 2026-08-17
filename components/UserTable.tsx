@@ -1,12 +1,35 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/Table';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/DropdownMenu';
+import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { ChevronUp, ChevronDown, MoreHorizontal, Edit, Ban, Trash2, RefreshCw, KeyRound } from 'lucide-react';
+import {
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
+  Edit,
+  Ban,
+  Trash2,
+  RefreshCw,
+  KeyRound,
+} from 'lucide-react';
 import { LoadingState } from '@/components/common/LoadingState';
+import { Avatar, AvatarFallback } from '@/components/ui/Avatar';
 
 type User = {
   id: string;
@@ -39,22 +62,69 @@ type UserTableProps = {
   onSort?: (column: 'name' | 'email' | 'role' | 'status' | 'created_at') => void;
 };
 
-const roleColors: Record<string, string> = {
-  ADMIN: 'bg-purple-100 text-purple-800',
-  USER: 'bg-blue-100 text-blue-800',
+const roleBadgeClass: Record<string, string> = {
+  ADMIN: 'bg-primary/10 text-primary border-primary/20',
+  USER: 'bg-muted text-muted-foreground border-border',
 };
 
-const statusColors: Record<string, string> = {
-  ACTIVE: 'bg-green-100 text-green-800',
-  BANNED: 'bg-red-100 text-red-800',
-  PENDING_INVITATION: 'bg-yellow-100 text-yellow-800',
-  DELETED: 'bg-gray-200 text-gray-700',
+const roleLabel: Record<string, string> = {
+  ADMIN: 'Admin',
+  USER: 'User',
 };
 
-const SortIcon: React.FC<{ active: boolean; order: 'asc' | 'desc' }> = ({ active, order }) => {
-  if (!active) return <ChevronUp className="h-3 w-3 opacity-30" />;
-  return order === 'asc' ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />;
+const statusBadgeClass: Record<string, string> = {
+  ACTIVE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  BANNED: 'bg-red-50 text-red-700 border-red-200',
+  PENDING_INVITATION: 'bg-amber-50 text-amber-700 border-amber-200',
+  DELETED: 'bg-muted text-muted-foreground border-border',
 };
+
+const statusLabel: Record<string, string> = {
+  ACTIVE: 'Active',
+  BANNED: 'Banned',
+  PENDING_INVITATION: 'Pending',
+  DELETED: 'Deleted',
+};
+
+const statusDotClass: Record<string, string> = {
+  ACTIVE: 'bg-emerald-500',
+  BANNED: 'bg-red-500',
+  PENDING_INVITATION: 'bg-amber-500',
+  DELETED: 'bg-muted-foreground',
+};
+
+function getInitials(name?: string): string {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+interface SortHeaderProps {
+  label: string;
+  active: boolean;
+  order: 'asc' | 'desc';
+  onClick: () => void;
+  className?: string;
+}
+
+const SortHeader: React.FC<SortHeaderProps> = ({ label, active, order, onClick, className }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={cn(
+      'inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded',
+      active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+      className,
+    )}
+  >
+    {label}
+    <ArrowUpDown
+      className={cn('h-3 w-3 transition-transform', active && order === 'asc' && 'rotate-180')}
+      aria-hidden="true"
+    />
+  </button>
+);
 
 export const UserTable: React.FC<UserTableProps> = ({
   users,
@@ -83,89 +153,122 @@ export const UserTable: React.FC<UserTableProps> = ({
 
   return (
     <div className="w-full">
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-hidden rounded-xl border border-border-strong bg-card shadow-sm">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead
-                className="cursor-pointer select-none"
-                onClick={() => onSort?.('name')}
-              >
-                <div className="flex items-center gap-1">
-                  Name
-                  <SortIcon active={sortBy === 'name'} order={sortOrder} />
-                </div>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[36%] min-w-[220px]">
+                <SortHeader
+                  label="Name"
+                  active={sortBy === 'name'}
+                  order={sortOrder}
+                  onClick={() => onSort?.('name')}
+                />
               </TableHead>
-              <TableHead
-                className="cursor-pointer select-none"
-                onClick={() => onSort?.('email')}
-              >
-                <div className="flex items-center gap-1">
-                  Email
-                  <SortIcon active={sortBy === 'email'} order={sortOrder} />
-                </div>
+              <TableHead className="w-[24%] min-w-[180px]">
+                <SortHeader
+                  label="Email"
+                  active={sortBy === 'email'}
+                  order={sortOrder}
+                  onClick={() => onSort?.('email')}
+                />
               </TableHead>
-              <TableHead
-                className="cursor-pointer select-none"
-                onClick={() => onSort?.('role')}
-              >
-                <div className="flex items-center gap-1">
-                  Role
-                  <SortIcon active={sortBy === 'role'} order={sortOrder} />
-                </div>
+              <TableHead className="w-[10%]">
+                <SortHeader
+                  label="Role"
+                  active={sortBy === 'role'}
+                  order={sortOrder}
+                  onClick={() => onSort?.('role')}
+                />
               </TableHead>
-              <TableHead>Division</TableHead>
-              <TableHead
-                className="cursor-pointer select-none"
-                onClick={() => onSort?.('status')}
-              >
-                <div className="flex items-center gap-1">
-                  Status
-                  <SortIcon active={sortBy === 'status'} order={sortOrder} />
-                </div>
+              <TableHead className="w-[12%]">Division</TableHead>
+              <TableHead className="w-[12%]">
+                <SortHeader
+                  label="Status"
+                  active={sortBy === 'status'}
+                  order={sortOrder}
+                  onClick={() => onSort?.('status')}
+                />
               </TableHead>
-              <TableHead
-                className="cursor-pointer select-none"
-                onClick={() => onSort?.('created_at')}
-              >
-                <div className="flex items-center gap-1">
-                  Created
-                  <SortIcon active={sortBy === 'created_at'} order={sortOrder} />
-                </div>
+              <TableHead className="w-[120px]">
+                <SortHeader
+                  label="Created"
+                  active={sortBy === 'created_at'}
+                  order={sortOrder}
+                  onClick={() => onSort?.('created_at')}
+                />
               </TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="w-[64px] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
                   No users found
                 </TableCell>
               </TableRow>
             ) : (
               users.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell
-                    className="font-medium cursor-pointer hover:underline"
-                    onClick={() => onView?.(user.id)}
-                  >
-                    {user.full_name}
+                <TableRow key={user.id} className="group">
+                  <TableCell className="py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => onView?.(user.id)}
+                      className="flex items-center gap-3 text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Avatar className="h-9 w-9 border border-border bg-muted">
+                        <AvatarFallback className="bg-muted text-xs font-semibold text-muted-foreground">
+                          {getInitials(user.full_name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                          {user.full_name || '—'}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground sm:hidden">
+                          {user.email}
+                        </span>
+                      </span>
+                    </button>
                   </TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={`text-xs ${roleColors[user.role] || roleColors.USER}`}>
-                      {user.role}
-                    </Badge>
+                  <TableCell className="py-3.5">
+                    <span className="truncate text-sm text-muted-foreground">{user.email}</span>
                   </TableCell>
-                  <TableCell>{user.division_name || '—'}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={`text-xs ${statusColors[user.status] || statusColors.PENDING_INVITATION}`}>
-                      {user.status}
-                    </Badge>
+                  <TableCell className="py-3.5">
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+                        roleBadgeClass[user.role] || roleBadgeClass.USER,
+                      )}
+                    >
+                      {roleLabel[user.role] || user.role}
+                    </span>
                   </TableCell>
-                  <TableCell>{format(new Date(user.created_at), 'MMM dd, yyyy')}</TableCell>
-                  <TableCell>
+                  <TableCell className="py-3.5 text-sm text-muted-foreground">
+                    {user.division_name || '—'}
+                  </TableCell>
+                  <TableCell className="py-3.5">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+                        statusBadgeClass[user.status] || statusBadgeClass.PENDING_INVITATION,
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'h-1.5 w-1.5 rounded-full',
+                          statusDotClass[user.status] || statusDotClass.PENDING_INVITATION,
+                        )}
+                        aria-hidden="true"
+                      />
+                      {statusLabel[user.status] || user.status}
+                    </span>
+                  </TableCell>
+                  <TableCell className="py-3.5 text-xs text-muted-foreground whitespace-nowrap tabular-nums">
+                    {format(new Date(user.created_at), 'MMM dd, yyyy')}
+                  </TableCell>
+                  <TableCell className="py-3.5 text-right">
                     <div className="flex justify-end">
                       <UserActionsMenu
                         user={user}
@@ -177,6 +280,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                         onRestore={onRestore}
                         onResetPassword={onResetPassword}
                         onRoleChange={onRoleChange}
+                        onView={onView}
                         isOpen={openActionId === user.id}
                         onToggle={(open) => setOpenActionId(open ? user.id : null)}
                       />
@@ -190,17 +294,20 @@ export const UserTable: React.FC<UserTableProps> = ({
       </div>
 
       {onPageChange && totalPages > 0 && (
-        <div className="flex items-center justify-between mt-4">
-          <div className="text-sm text-muted-foreground">
-            Page {page} of {totalPages}
-          </div>
-          <div className="flex gap-2">
+        <div className="mt-4 flex flex-col-reverse items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground sm:flex-row">
+          <span>
+            Page <span className="font-medium text-foreground tabular-nums">{page}</span> of{' '}
+            <span className="font-medium text-foreground tabular-nums">{totalPages}</span>
+          </span>
+          <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
+              className="h-9"
             >
+              <ChevronLeft className="h-4 w-4" />
               Previous
             </Button>
             <Button
@@ -208,8 +315,10 @@ export const UserTable: React.FC<UserTableProps> = ({
               size="sm"
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
+              className="h-9"
             >
               Next
+              <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -228,6 +337,7 @@ type UserActionsMenuProps = {
   onRestore?: (userId: string) => void;
   onResetPassword?: (userId: string) => void;
   onRoleChange?: (userId: string, role: 'ADMIN' | 'USER') => void;
+  onView?: (userId: string) => void;
   isOpen: boolean;
   onToggle: (open: boolean) => void;
 };
@@ -242,6 +352,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
   onRestore,
   onResetPassword,
   onRoleChange,
+  onView,
   isOpen,
   onToggle,
 }) => {
@@ -250,99 +361,143 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
     onToggle(false);
   };
 
+  const hasAnyAction =
+    (onEdit && !isCurrentUser) ||
+    (user.status === 'ACTIVE' && onBan && !isCurrentUser) ||
+    (user.status === 'BANNED' && onUnban) ||
+    (onResetPassword && !isCurrentUser) ||
+    (onDelete && user.status !== 'DELETED' && !isCurrentUser) ||
+    (onRestore && user.status === 'DELETED') ||
+    (!isCurrentUser && onRoleChange);
+
   return (
-    <div className="relative">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => onToggle(!isOpen)}
-        aria-label="User actions"
-      >
-        <MoreHorizontal className="h-4 w-4" />
-      </Button>
-      {isOpen && (
+    <DropdownMenu
+      align="end"
+      trigger={
+        <button
+          type="button"
+          aria-label="User actions"
+          className={cn(
+            'inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors',
+            'hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+            isOpen && 'bg-muted text-foreground',
+          )}
+        >
+          <MoreHorizontal className="h-4 w-4" />
+        </button>
+      }
+      open={isOpen}
+      onOpenChange={onToggle}
+    >
+      {!hasAnyAction && (
+        <DropdownMenuItem disabled>
+          <span className="text-xs text-muted-foreground">No actions available</span>
+        </DropdownMenuItem>
+      )}
+
+      {onView && (
+        <DropdownMenuItem
+          onClick={() => handleAction(() => onView(user.id))}
+        >
+          View details
+        </DropdownMenuItem>
+      )}
+
+      {onEdit && !isCurrentUser && (
         <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => onToggle(false)}
-          />
-          <div className="absolute right-0 mt-1 w-48 rounded-md border bg-popover p-1 shadow-md z-50">
-            {onEdit && !isCurrentUser && (
-              <button
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                onClick={() => handleAction(() => onEdit(user.id))}
-              >
-                <Edit className="h-4 w-4" />
-                Edit
-              </button>
-            )}
-            {user.status === 'ACTIVE' && onBan && !isCurrentUser && (
-              <button
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent text-orange-600"
-                onClick={() => handleAction(() => onBan(user.id))}
-              >
-                <Ban className="h-4 w-4" />
-                Ban
-              </button>
-            )}
-            {user.status === 'BANNED' && onUnban && (
-              <button
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                onClick={() => handleAction(() => onUnban(user.id))}
-              >
-                <RefreshCw className="h-4 w-4" />
-                Unban
-              </button>
-            )}
-            {onResetPassword && !isCurrentUser && (
-              <button
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                onClick={() => handleAction(() => onResetPassword(user.id))}
-              >
-                <KeyRound className="h-4 w-4" />
-                Reset password
-              </button>
-            )}
-            {onDelete && user.status !== 'DELETED' && !isCurrentUser && (
-              <button
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent text-red-600"
-                onClick={() => handleAction(() => onDelete(user.id))}
-              >
-                <Trash2 className="h-4 w-4" />
-                Delete
-              </button>
-            )}
-            {onRestore && user.status === 'DELETED' && (
-              <button
-                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-                onClick={() => handleAction(() => onRestore(user.id))}
-              >
-                <RefreshCw className="h-4 w-4" />
-                Restore
-              </button>
-            )}
-            {!isCurrentUser && onRoleChange && (
-              <div className="border-t mt-1 pt-1">
-                <div className="px-2 py-1 text-xs text-muted-foreground">Change role</div>
-                <button
-                  className={`flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent ${user.role === 'USER' ? 'bg-accent' : ''}`}
-                  onClick={() => handleAction(() => onRoleChange(user.id, 'USER'))}
-                  disabled={user.role === 'USER'}
-                >
-                  USER
-                </button>
-                <button
-                  className={`flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent ${user.role === 'ADMIN' ? 'bg-accent' : ''}`}
-                  onClick={() => handleAction(() => onRoleChange(user.id, 'ADMIN'))}
-                  disabled={user.role === 'ADMIN'}
-                >
-                  ADMIN
-                </button>
-              </div>
-            )}
-          </div>
+          {onView && <DropdownMenuSeparator />}
+          <DropdownMenuItem
+            icon={<Edit className="h-4 w-4" />}
+            onClick={() => handleAction(() => onEdit(user.id))}
+          >
+            Edit
+          </DropdownMenuItem>
         </>
       )}
-    </div>
+
+      {onResetPassword && !isCurrentUser && (
+        <DropdownMenuItem
+          icon={<KeyRound className="h-4 w-4" />}
+          onClick={() => handleAction(() => onResetPassword(user.id))}
+        >
+          Reset password
+        </DropdownMenuItem>
+      )}
+
+      {user.status === 'ACTIVE' && onBan && !isCurrentUser && (
+        <DropdownMenuItem
+          icon={<Ban className="h-4 w-4" />}
+          onClick={() => handleAction(() => onBan(user.id))}
+        >
+          Ban user
+        </DropdownMenuItem>
+      )}
+
+      {user.status === 'BANNED' && onUnban && (
+        <DropdownMenuItem
+          icon={<RefreshCw className="h-4 w-4" />}
+          onClick={() => handleAction(() => onUnban(user.id))}
+        >
+          Unban
+        </DropdownMenuItem>
+      )}
+
+      {onDelete && user.status !== 'DELETED' && !isCurrentUser && (
+        <>
+          {(onEdit || onResetPassword || onBan) && <DropdownMenuSeparator />}
+          <DropdownMenuItem
+            icon={<Trash2 className="h-4 w-4" />}
+            destructive
+            onClick={() => handleAction(() => onDelete(user.id))}
+          >
+            Delete
+          </DropdownMenuItem>
+        </>
+      )}
+
+      {onRestore && user.status === 'DELETED' && (
+        <DropdownMenuItem
+          icon={<RefreshCw className="h-4 w-4" />}
+          onClick={() => handleAction(() => onRestore(user.id))}
+        >
+          Restore
+        </DropdownMenuItem>
+      )}
+
+      {!isCurrentUser && onRoleChange && (
+        <>
+          <DropdownMenuSeparator />
+          <div className="px-2 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Change role
+          </div>
+          <DropdownMenuItem
+            disabled={user.role === 'USER'}
+            onClick={() => handleAction(() => onRoleChange(user.id, 'USER'))}
+          >
+            <span className="flex w-full items-center justify-between">
+              <span>User</span>
+              {user.role === 'USER' && (
+                <span className="text-[10px] font-medium uppercase tracking-wide text-primary">
+                  Current
+                </span>
+              )}
+            </span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={user.role === 'ADMIN'}
+            onClick={() => handleAction(() => onRoleChange(user.id, 'ADMIN'))}
+          >
+            <span className="flex w-full items-center justify-between">
+              <span>Admin</span>
+              {user.role === 'ADMIN' && (
+                <span className="text-[10px] font-medium uppercase tracking-wide text-primary">
+                  Current
+                </span>
+              )}
+            </span>
+          </DropdownMenuItem>
+        </>
+      )}
+    </DropdownMenu>
   );
 };

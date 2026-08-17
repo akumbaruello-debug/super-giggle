@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { LoadingState } from '@/components/common/LoadingState';
-import { ErrorState } from '@/components/common/ErrorState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Badge } from '@/components/ui/Badge';
 
 type User = {
@@ -89,12 +89,12 @@ function UserDetailPage() {
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium uppercase">Role</span>
-          <Badge variant="outline" className={`text-xs bg-${user.role === 'ADMIN' ? 'purple-100' : 'blue-100'}`}>{user.role}</Badge>
+          <Badge variant="outline" className={`text-xs ${user.role === 'ADMIN' ? 'role-admin' : 'role-user'}`}>{user.role}</Badge>
         </div>
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium uppercase">Status</span>
-          <Badge variant="outline" className={`text-xs bg-${getStatusColor(user.status)}`}>{user.status}</Badge>
+          <Badge variant="outline" className={`text-xs ${getStatusColor(user.status)}`}>{user.status}</Badge>
         </div>
 
         {user.division_name && (
@@ -116,13 +116,13 @@ function UserDetailPage() {
 function getStatusColor(status: string) {
   switch (status) {
     case 'ACTIVE':
-      return 'green-100';
+      return 'user-active';
     case 'BANNED':
-      return 'red-100';
+      return 'user-banned';
     case 'DELETED':
-      return 'gray-200';
+      return 'user-deleted';
     default:
-      return 'yellow-100';
+      return 'user-pending';
   }
 }
 

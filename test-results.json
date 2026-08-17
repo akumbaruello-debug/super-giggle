@@ -1,10 +1,10 @@
 {
   "config": {
     "argv": [
-      "C:\\Users\\ratus\\AppData\\Roaming\\TRAE SOLO\\ModularData\\ai-agent\\vm\\tools\\node\\node.exe",
+      "C:\\Program Files\\nodejs\\node.exe",
       "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "high-8-storage-bypass-verification.spec.ts"
+      "tests/e2e/specs/ticket-progress-updates.spec.ts"
     ],
     "configFile": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\playwright.config.ts",
     "rootDir": "C:/Users/ratus/Desktop/ello/ticketing-system/tests/e2e",
@@ -77,20 +77,20 @@
   },
   "suites": [
     {
-      "title": "specs\\high-8-storage-bypass-verification.spec.ts",
-      "file": "specs/high-8-storage-bypass-verification.spec.ts",
+      "title": "specs\\ticket-progress-updates.spec.ts",
+      "file": "specs/ticket-progress-updates.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [],
       "suites": [
         {
-          "title": "HIGH-8 — Final evidence-quality verification: storage authorization bypass",
-          "file": "specs/high-8-storage-bypass-verification.spec.ts",
-          "line": 58,
+          "title": "Ticket progress updates",
+          "file": "specs/ticket-progress-updates.spec.ts",
+          "line": 68,
           "column": 6,
           "specs": [
             {
-              "title": "DELETE: attacker (normal USER) attempts to delete a victim-owned file from a victim ticket — API blocks with 403, file remains",
+              "title": "admin submits update → update is saved → history preserves it",
               "ok": true,
               "tags": [],
               "tests": [
@@ -105,12 +105,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 13731,
+                      "duration": 9026,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-08-08T14:39:21.502Z",
+                      "startTime": "2026-08-17T18:30:39.620Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -118,14 +118,14 @@
                   "status": "expected"
                 }
               ],
-              "id": "2cd78cab6bae3b8958f1-4b4767722cea5d3079e2",
-              "file": "specs/high-8-storage-bypass-verification.spec.ts",
-              "line": 88,
+              "id": "f8923c941065e0a4a903-9501651df023f0810a61",
+              "file": "specs/ticket-progress-updates.spec.ts",
+              "line": 69,
               "column": 3
             },
             {
-              "title": "POST: attacker (normal USER) attempts to upload to a path outside their own ticket scope — API blocks with 403, file not stored",
-              "ok": false,
+              "title": "latest update appears in admin ticket management and overview",
+              "ok": true,
               "tags": [],
               "tests": [
                 {
@@ -138,189 +138,125 @@
                     {
                       "workerIndex": 0,
                       "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 11311,
-                      "error": {
-                        "message": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/58c62f4b-52b1-42c0-98f4-80a14da8c263/1786199961488-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
-                        "stack": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/58c62f4b-52b1-42c0-98f4-80a14da8c263/1786199961488-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts:302:7",
-                        "location": {
-                          "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                          "column": 7,
-                          "line": 302
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 300 |\u001b[39m       res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 301 |\u001b[39m       \u001b[32m`POST /api/upload returned ${res.status()} (expected 403 — patch blocks cross-ticket upload). Body: ${resBody}`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 302 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 303 |\u001b[39m\n \u001b[90m 304 |\u001b[39m     \u001b[90m// ── Verify: file does NOT exist at the arbitrary path (upload blocked) ──\u001b[39m\n \u001b[90m 305 |\u001b[39m     \u001b[36mconst\u001b[39m check \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m checkObject(targetPath)\u001b[33m;\u001b[39m\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                            "column": 7,
-                            "line": 302
-                          },
-                          "message": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/58c62f4b-52b1-42c0-98f4-80a14da8c263/1786199961488-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  300 |       res.status(),\n  301 |       `POST /api/upload returned ${res.status()} (expected 403 — patch blocks cross-ticket upload). Body: ${resBody}`,\n> 302 |     ).toBe(403);\n      |       ^\n  303 |\n  304 |     // ── Verify: file does NOT exist at the arbitrary path (upload blocked) ──\n  305 |     const check = await checkObject(targetPath);\n    at C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts:302:7"
-                        }
-                      ],
+                      "status": "passed",
+                      "duration": 5669,
+                      "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-08-08T14:39:39.505Z",
+                      "startTime": "2026-08-17T18:30:48.778Z",
                       "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium\\error-context.md"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                        "column": 7,
-                        "line": 302
-                      }
-                    },
-                    {
-                      "workerIndex": 1,
-                      "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 7401,
-                      "error": {
-                        "message": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/d47e0045-d0bd-4848-a6fd-6851eed1ba00/1786199995379-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
-                        "stack": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/d47e0045-d0bd-4848-a6fd-6851eed1ba00/1786199995379-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts:302:7",
-                        "location": {
-                          "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                          "column": 7,
-                          "line": 302
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 300 |\u001b[39m       res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 301 |\u001b[39m       \u001b[32m`POST /api/upload returned ${res.status()} (expected 403 — patch blocks cross-ticket upload). Body: ${resBody}`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 302 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 303 |\u001b[39m\n \u001b[90m 304 |\u001b[39m     \u001b[90m// ── Verify: file does NOT exist at the arbitrary path (upload blocked) ──\u001b[39m\n \u001b[90m 305 |\u001b[39m     \u001b[36mconst\u001b[39m check \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m checkObject(targetPath)\u001b[33m;\u001b[39m\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                            "column": 7,
-                            "line": 302
-                          },
-                          "message": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/d47e0045-d0bd-4848-a6fd-6851eed1ba00/1786199995379-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  300 |       res.status(),\n  301 |       `POST /api/upload returned ${res.status()} (expected 403 — patch blocks cross-ticket upload). Body: ${resBody}`,\n> 302 |     ).toBe(403);\n      |       ^\n  303 |\n  304 |     // ── Verify: file does NOT exist at the arbitrary path (upload blocked) ──\n  305 |     const check = await checkObject(targetPath);\n    at C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts:302:7"
-                        }
-                      ],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 1,
-                      "startTime": "2026-08-08T14:39:55.398Z",
-                      "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry1\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry1\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry1\\error-context.md"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry1\\error-context.md"
-                        },
-                        {
-                          "name": "trace",
-                          "contentType": "application/zip",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry1\\trace.zip"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                        "column": 7,
-                        "line": 302
-                      }
-                    },
-                    {
-                      "workerIndex": 2,
-                      "parallelIndex": 0,
-                      "status": "failed",
-                      "duration": 7848,
-                      "error": {
-                        "message": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/9fac327a-ce7f-4912-8fcf-fb5e568038f0/1786200011238-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m",
-                        "stack": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/9fac327a-ce7f-4912-8fcf-fb5e568038f0/1786200011238-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n    at C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts:302:7",
-                        "location": {
-                          "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                          "column": 7,
-                          "line": 302
-                        },
-                        "snippet": "\u001b[0m \u001b[90m 300 |\u001b[39m       res\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m\n \u001b[90m 301 |\u001b[39m       \u001b[32m`POST /api/upload returned ${res.status()} (expected 403 — patch blocks cross-ticket upload). Body: ${resBody}`\u001b[39m\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 302 |\u001b[39m     )\u001b[33m.\u001b[39mtoBe(\u001b[35m403\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 303 |\u001b[39m\n \u001b[90m 304 |\u001b[39m     \u001b[90m// ── Verify: file does NOT exist at the arbitrary path (upload blocked) ──\u001b[39m\n \u001b[90m 305 |\u001b[39m     \u001b[36mconst\u001b[39m check \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m checkObject(targetPath)\u001b[33m;\u001b[39m\u001b[0m"
-                      },
-                      "errors": [
-                        {
-                          "location": {
-                            "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                            "column": 7,
-                            "line": 302
-                          },
-                          "message": "Error: POST /api/upload returned 200 (expected 403 — patch blocks cross-ticket upload). Body: {\"path\":\"tickets/9fac327a-ce7f-4912-8fcf-fb5e568038f0/1786200011238-attacker-foreign.png\"}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m403\u001b[39m\nReceived: \u001b[31m200\u001b[39m\n\n  300 |       res.status(),\n  301 |       `POST /api/upload returned ${res.status()} (expected 403 — patch blocks cross-ticket upload). Body: ${resBody}`,\n> 302 |     ).toBe(403);\n      |       ^\n  303 |\n  304 |     // ── Verify: file does NOT exist at the arbitrary path (upload blocked) ──\n  305 |     const check = await checkObject(targetPath);\n    at C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts:302:7"
-                        }
-                      ],
-                      "stdout": [],
-                      "stderr": [],
-                      "retry": 2,
-                      "startTime": "2026-08-08T14:40:11.253Z",
-                      "annotations": [],
-                      "attachments": [
-                        {
-                          "name": "screenshot",
-                          "contentType": "image/png",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry2\\test-failed-1.png"
-                        },
-                        {
-                          "name": "video",
-                          "contentType": "video/webm",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry2\\video.webm"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry2\\error-context.md"
-                        },
-                        {
-                          "name": "error-context",
-                          "contentType": "text/markdown",
-                          "path": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\test-results\\specs-high-8-storage-bypas-46da6-ks-with-403-file-not-stored-chromium-retry2\\error-context.md"
-                        }
-                      ],
-                      "errorLocation": {
-                        "file": "C:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\tests\\e2e\\specs\\high-8-storage-bypass-verification.spec.ts",
-                        "column": 7,
-                        "line": 302
-                      }
+                      "attachments": []
                     }
                   ],
-                  "status": "unexpected"
+                  "status": "expected"
                 }
               ],
-              "id": "2cd78cab6bae3b8958f1-b457d0ad3c7b227ff982",
-              "file": "specs/high-8-storage-bypass-verification.spec.ts",
-              "line": 247,
+              "id": "f8923c941065e0a4a903-0fbbc06b21516d250971",
+              "file": "specs/ticket-progress-updates.spec.ts",
+              "line": 119,
+              "column": 3
+            },
+            {
+              "title": "Creator is displayed (no Unknown) in admin ticket management",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3590,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-17T18:30:54.458Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f8923c941065e0a4a903-8a5fb581d7815b7639c1",
+              "file": "specs/ticket-progress-updates.spec.ts",
+              "line": 155,
+              "column": 3
+            },
+            {
+              "title": "Ticket update triggers a TICKET_UPDATE notification for creator",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8417,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-17T18:30:58.058Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f8923c941065e0a4a903-19b20689652310c3a27f",
+              "file": "specs/ticket-progress-updates.spec.ts",
+              "line": 173,
+              "column": 3
+            },
+            {
+              "title": "Duplicate updates within 5 minutes do not create duplicate notifications",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5753,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-08-17T18:31:06.486Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f8923c941065e0a4a903-534d5a3902d91027ec0c",
+              "file": "specs/ticket-progress-updates.spec.ts",
+              "line": 224,
               "column": 3
             }
           ]
@@ -330,11 +266,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-08-08T14:39:08.800Z",
-    "duration": 77881.01,
-    "expected": 1,
+    "startTime": "2026-08-17T18:30:31.534Z",
+    "duration": 41012.983,
+    "expected": 5,
     "skipped": 0,
-    "unexpected": 1,
+    "unexpected": 0,
     "flaky": 0
   }
 }

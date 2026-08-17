@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { fetchNotifications, markAllAsRead, markNotificationAsRead, deleteNotification } from '@/lib/services/notificationClientService';
 import { NotificationItem } from '@/components/NotificationItem';
-import { EmptyState } from '@/components/common/EmptyState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { CheckCheck } from 'lucide-react';
@@ -17,7 +17,7 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     setLoading(true);
     try {
       const { notifications } = await fetchNotifications({ limit: 50 });
@@ -27,16 +27,19 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!userId) return;
-    void loadNotifications();
-  }, [userId]);
+    const timer = setTimeout(() => {
+      void loadNotifications();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [userId, loadNotifications]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
+      <div className="min-h-screen bg-muted p-8">
         <div className="max-w-4xl mx-auto">
           <LoadingState />
         </div>
@@ -80,15 +83,15 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen surface-canvas p-8">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-lg shadow-sm border">
-          <div className="border-b p-6">
+        <div className="bg-card rounded-xl shadow-sm border border-border-strong">
+          <div className="border-b border-border-strong bg-blue-50/30 p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+                <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
                 {unreadCount > 0 && (
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
                   </p>
                 )}
@@ -133,7 +136,7 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
               </div>
             ) : (
               filteredNotifications.map((notification) => (
-                <div key={notification.id} className="p-4 hover:bg-gray-50 transition-colors">
+                <div key={notification.id} className="p-4 hover:bg-blue-50/30 transition-colors">
                   <NotificationItem
                     notification={notification}
                     onMarkAsRead={handleMarkAsRead}

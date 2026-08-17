@@ -2,12 +2,14 @@
 
 import React from 'react';
 import StatisticCard from './StatisticCard';
+import type { AccentTone } from './StatisticCard';
 
 interface DashboardCard {
   title: string;
   value: number;
   description?: string;
-  className?: string;
+  icon?: React.ReactNode;
+  accent?: AccentTone;
 }
 
 interface DashboardCardsProps {
@@ -16,14 +18,15 @@ interface DashboardCardsProps {
 
 const DashboardCards: React.FC<DashboardCardsProps> = ({ cards }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
       {cards.map((card, index) => (
         <StatisticCard
-          key={index}
+          key={`${card.title}-${index}`}
           title={card.title}
           description={card.description}
           value={card.value}
-          className={card.className}
+          icon={card.icon}
+          accent={card.accent ?? 'primary'}
         />
       ))}
     </div>

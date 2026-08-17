@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
+import { cn } from '@/lib/utils';
 
 interface ChartDataPoint {
   label: string;
@@ -10,50 +10,43 @@ interface ChartDataPoint {
 
 interface BarChartProps {
   data: ChartDataPoint[];
-  title: string;
   className?: string;
+  title?: string;
 }
 
-const BarChart: React.FC<BarChartProps> = ({ data, title, className }) => {
+const BarChart: React.FC<BarChartProps> = ({ data, className, title }) => {
   if (!data || data.length === 0) {
     return (
-      <Card className={className}>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8 text-muted-foreground">No data available</div>
-        </CardContent>
-      </Card>
+      <div className={cn('py-6 text-center text-sm text-muted-foreground', className)}>
+        No data available
+      </div>
     );
   }
 
-  const maxValue = Math.max(...data.map(d => d.count), 1);
+  const maxCount = Math.max(...data.map((d) => d.count), 1);
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {data.map((item, index) => (
-            <div key={index} className="space-y-2">
+    <div className={cn('px-5 py-4', className)}>
+      <div className="space-y-3">
+        {data.map((item) => {
+          const percentage = (item.count / maxCount) * 100;
+          return (
+            <div key={item.label} className="space-y-1.5">
               <div className="flex justify-between items-center text-sm">
-                <span className="font-medium">{item.label}</span>
-                <span className="text-muted-foreground">{item.count}</span>
+                <span className="font-medium text-foreground truncate max-w-[120px]">{item.label}</span>
+                <span className="tabular-nums font-medium text-foreground">{item.count}</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2.5">
+              <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                 <div
-                  className="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
-                  style={{ width: `${(item.count / maxValue) * 100}%` }}
+                  className="h-full rounded-full transition-all duration-300 bg-primary"
+                  style={{ width: `${percentage}%` }}
                 />
               </div>
             </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 

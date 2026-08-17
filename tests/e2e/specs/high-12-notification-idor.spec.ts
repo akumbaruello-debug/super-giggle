@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { LoginPage } from '../page-objects/login.page';
 import { testUsers, getTestUser } from '../fixtures/test-users';
 import {
@@ -46,7 +46,7 @@ const victimUser: TestUserLike = {
 
 test.describe('MED-12 — Notification IDOR: service-role client bypasses RLS on /api/notifications/[id], app-layer ownership check is the only barrier (existence oracle + recipient enumeration)', () => {
   let loginPage: LoginPage;
-  let secretClient: ReturnType<typeof createClient>;
+  let secretClient: SupabaseClient;
 
   test.beforeAll(async () => {
     await createTestUser(getTestUser('admin'));

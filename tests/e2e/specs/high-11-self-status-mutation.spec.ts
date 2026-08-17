@@ -13,12 +13,21 @@ const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || '';
 
 const RUN_ID = Date.now().toString();
 
+interface TestUserLike {
+  email: string;
+  password: string;
+  role?: 'ADMIN' | 'USER';
+  status?: 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION' | 'DELETED';
+  full_name?: string;
+  division_id?: string;
+}
+
 const makeSecretClient = () =>
   createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-const attackerUser = {
+const attackerUser: TestUserLike = {
   email: `status-esc-attacker-${RUN_ID}@test.com`,
   password: 'AttackerPass123!',
   role: 'USER',

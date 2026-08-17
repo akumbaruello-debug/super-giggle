@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { LoadingState } from '@/components/common/LoadingState';
-import { ErrorState } from '@/components/common/ErrorState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { ConfirmationDialog } from '@/components/common/ConfirmationDialog';
 import { useNotification } from '@/hooks/useNotification';
 
@@ -70,7 +70,7 @@ function EditUserPage() {
 
         if (divisionsRes.ok) {
           const divData = await divisionsRes.json();
-          setDivisions(Array.isArray(divData) ? divData : []);
+          setDivisions(Array.isArray(divData?.data) ? divData.data : []);
         }
       } catch (err) {
         if (!active) return;

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { LoginPage } from '../page-objects/login.page';
 import { testUsers, getTestUser } from '../fixtures/test-users';
 import {
@@ -46,7 +46,7 @@ const makeSecretClient = () =>
 
 test.describe('MED-13 — Ticket existence oracle: service-role SELECT on PATCH /api/tickets/[id] bypasses RLS and canAccessTicket only checks creator_id (not division), producing 403 vs 404', () => {
   let loginPage: LoginPage;
-  let secretClient: ReturnType<typeof createClient>;
+  let secretClient: SupabaseClient;
 
   test.beforeAll(async () => {
     await createTestUser(getTestUser('admin'));

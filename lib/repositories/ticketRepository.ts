@@ -16,7 +16,7 @@ const TICKET_SELECT = `
   created_at,
   updated_at,
   completed_at,
-  profiles!tickets_created_by_fkey (
+  profiles!tickets_creator_id_fkey (
     full_name,
     email
   ),

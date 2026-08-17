@@ -1,6 +1,9 @@
 import { supabaseServerClient } from '../supabase/server';
+import type { NextRequest } from 'next/server';
+import { createRequestSupabaseClient } from '../supabase/server';
 import { notifyAdminOnTicketCreation, notifyTicketOwnerOnStatusUpdate } from './notificationService';
 import type { TicketStatus, TicketPriority, TicketCategory } from '../ticketTypes';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type { TicketStatus, TicketPriority, TicketCategory };
 
@@ -22,6 +25,7 @@ export type Ticket = {
   creator_name?: string;
   creator_email?: string;
   division_name?: string;
+  attachment_path?: string | null;
 };
 
 export type CreateTicketDTO = Omit<Ticket, 'id' | 'ticket_number' | 'created_at' | 'updated_at' | 'creator_id' | 'status' | 'completed_at'>;
@@ -86,18 +90,35 @@ export const getTicketById = async (id: string): Promise<Ticket | null> => {
   return data as Ticket;
 };
 
-export const getTicketWithDetails = async (id: string): Promise<Ticket | null> => {
-  const { data, error } = await supabase.from('tickets')
+export const getTicketWithDetails = async (
+  id: string,
+  request?: NextRequest
+): Promise<Ticket | null> => {
+  const client: SupabaseClient = request
+    ? await createRequestSupabaseClient()
+    : supabaseServerClient;
+
+  const { data, error } = await client
+    .from('tickets')
     .select(`
       *,
-      profiles!creator_id(full_name, email),
-      divisions!division_id(name)
+      profiles!tickets_creator_id_fkey(full_name, email),
+      divisions!inner(name)
     `)
     .eq('id', id)
     .single();
-  
+
   if (error) {
-    console.error('Error fetching ticket with details:', error);
+    console.error(
+      'Error fetching ticket with details:',
+      JSON.stringify({
+        message: error.message,
+        code: error.code,
+        details: error.details,
+        hint: error.hint,
+        id,
+      })
+    );
     throw new Error('Failed to fetch ticket.');
   }
   return data as Ticket;

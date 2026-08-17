@@ -1,7 +1,7 @@
 'use client';
 
 import { Notification } from '@/lib/services/notificationClientService';
-import { EmptyState } from './common/EmptyState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { NotificationItem } from './NotificationItem';
 
 interface NotificationListProps {

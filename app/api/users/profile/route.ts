@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   return withAuthorization(request, async (user) => {
     const body = await request.json();
-    const allowedFields = ['full_name', 'division_id'] as const;
+    const allowedFields = ['full_name'] as const;
     const updates: Record<string, unknown> = {};
 
     for (const field of allowedFields) {

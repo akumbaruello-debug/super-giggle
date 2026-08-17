@@ -61,7 +61,7 @@ export async function getProfileRole(userId: string): Promise<UserRole | null> {
   const { data, error } = await supabaseServerClient
     .from('profiles')
     .select('role')
-    .eq('id', userId)
+    .eq('auth_id', userId)
     .single();
 
   if (error || !data) return null;

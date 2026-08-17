@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Ticketing System</title>
+    <style id="theme-vars">
+/* Design tokens from ticketing system */
+:root {
+  --color-primary: rgb(29, 78, 220);
+  --color-primary-hover: rgb(30, 64, 175);
+  --color-primary-light: rgb(219, 233, 254);
+  --color-gray-50: rgb(249, 250, 251);
+  --color-gray-100: rgb(243, 244, 246);
+  --color-gray-200: rgb(229, 231, 235);
+  --color-gray-300: rgb(209, 213, 219);
+  --color-gray-500: rgb(107, 115, 128);
+  --color-gray-600: rgb(75, 85, 99);
+  --color-gray-700: rgb(55, 65, 81);
+  --color-gray-800: rgb(31, 41, 55);
+  --color-gray-900: rgb(17, 24, 39);
+  --surface-main: rgb(255, 255, 255);
+  --card-bg: var(--surface-main);
+  --border-main: var(--color-gray-200);
+  --text-primary: var(--color-gray-900);
+  /* Semantic aliases required by head contract */
+  --color-background: rgb(255, 255, 255);
+  --color-foreground: rgb(17, 24, 39);
+  --color-card: rgb(255, 255, 255);
+  --color-border: rgb(229, 231, 235);
+  --color-muted: rgb(107, 114, 128);
+  --color-muted-foreground: rgb(75, 85, 99);
+  --color-destructive: rgb(220, 38, 38);
+  --color-radius-sm: 0.375rem;
+  --color-radius-md: 0.5rem;
+  --color-radius-lg: 0.75rem;
+}
+
+/* Base styles */
+* { box-sizing: border-box; }
+body { 
+  margin: 0; 
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+  background: var(--surface-main);
+  color: var(--text-primary);
+}
+
+/* Utility classes from Tailwind patterns */
+.flex { display: flex; }
+.grid { display: grid; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.gap-4 { gap: 1rem; }
+.gap-5 { gap: 1.25rem; }
+.gap-6 { gap: 1.5rem; }
+.gap-8 { gap: 2rem; }
+.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+.space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+.space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem; }
+.rounded-lg { border-radius: 0.5rem; }
+.rounded-md { border-radius: 0.375rem; }
+.rounded-full { border-radius: 9999px; }
+.shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+.shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+.bg-card { background: var(--card-bg); }
+.bg-muted { background: var(--color-gray-50); }
+.bg-muted-foreground { color: var(--color-gray-600); }
+.bg-primary { background: var(--color-primary); }
+.bg-primary/10 { background: rgba(29, 78, 220, 0.1); }
+.bg-success-bg { background: rgba(16, 185, 129, 0.05); }
+.bg-warning-bg { background: rgba(245, 158, 11, 0.05); }
+.border { border: 1px solid var(--border-main); }
+.border-border { border-color: var(--border-main); }
+.border-border-strong { border-color: var(--color-gray-300); }
+.border-input { border-color: var(--color-gray-300); }
+.border-success { border-color: rgb(22, 163, 91); }
+.border-warning { border-color: rgb(202, 138, 4); }
+.border-primary/40 { border-color: rgba(59, 130, 246, 0.4); }
+.text-foreground { color: var(--text-primary); }
+.text-muted-foreground { color: var(--color-gray-600); }
+.text-primary { color: var(--color-primary); }
+.text-destructive { color: rgb(220, 38, 38); }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-base { font-size: 1rem; line-height: 1.5rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+.text-2xl { font-size: 1.5rem; line-height: 2rem; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+.uppercase { text-transform: uppercase; }
+.tracking-tight { letter-spacing: -0.025em; }
+.tracking-wide { letter-spacing: 0.05em; }
+.p-2 { padding: 0.5rem; }
+.p-3 { padding: 0.75rem; }
+.p-4 { padding: 1rem; }
+.p-5 { padding: 1.25rem; }
+.p-6 { padding: 1.5rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+.py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mb-6 { margin-bottom: 1.5rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 0.75rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-6 { margin-top: 1.5rem; }
+.mt-8 { margin-top: 2rem; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.w-full { width: 100%; }
+.w-4 { width: 1rem; }
+.w-5 { width: 1.25rem; }
+.w-6 { width: 1.5rem; }
+.h-4 { height: 1rem; }
+.h-5 { height: 1.25rem; }
+.h-6 { height: 1.5rem; }
+.min-w-0 { min-width: 0; }
+.max-w-md { max-width: 28rem; }
+.max-w-xl { max-width: 36rem; }
+.h-screen { height: 100vh; }
+.top-0 { top: 0; }
+.left-0 { left: 0; }
+.absolute { position: absolute; }
+.fixed { position: fixed; }
+.relative { position: relative; }
+.invisible { visibility: hidden; }
+.pointer-events-none { pointer-events: none; }
+.pointer-events-auto { pointer-events: auto; }
+.transition-colors { transition-property: color, background-color, border-color, fill, stroke; }
+.hover\:bg-primary\/10:hover { background-color: rgba(29, 78, 220, 0.1); }
+.z-[1] { z-index: 1; }
+.z-[10] { z-index: 10; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Button styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+  cursor: pointer;
+}
+.btn-primary { background: var(--color-primary); color: white; border: 1px solid var(--color-primary); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-outline { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
+.btn-outline:hover { background: var(--color-primary); color: white; }
+.btn-ghost { background: transparent; color: var(--text-primary); border: 1px solid var(--border-main); }
+.btn-ghost:hover { background: var(--color-gray-100); }
+.btn-sm { padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+.btn-md { padding: 0.5rem 1rem; font-size: 1rem; }
+.btn-lg { padding: 0.75rem 1.5rem; font-size: 1.125rem; }
+
+/* Card styles */
+.card { background: var(--card-bg); border: 1px solid var(--border-main); border-radius: 0.5rem; }
+
+/* Badge styles */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.badge-open { background: rgba(59, 130, 246, 0.1); color: rgb(37, 99, 235); }
+.badge-in-progress { background: rgba(245, 158, 11, 0.1); color: rgb(245, 158, 11); }
+.badge-resolved { background: rgba(16, 185, 129, 0.1); color: rgb(16, 185, 129); }
+.badge-closed { background: rgba(239, 68, 68, 0.1); color: rgb(239, 68, 68); }
+
+/* Input styles */
+.input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  color: var(--text-primary);
+  background: var(--surface-main);
+  border: 1px solid var(--color-gray-300);
+  border-radius: 0.375rem;
+}
+.input:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Table styles */
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--color-gray-200); }
+.table th { font-weight: 600; color: var(--text-primary); }
+
+/* Dialog/Modal */
+.dialog { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); }
+.dialog-content { background: var(--surface-main); border-radius: 0.5rem; max-width: 90vw; max-height: 90vh; overflow-y: auto; }
+
+/* Loading spinner */
+.animate-spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Icons */
+.lucide { display: inline-block; width: 1em; height: 1em; stroke: currentColor; stroke-width: 1.5; fill: none; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 2rem; }
+.empty-state-icon { opacity: 0.5; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--color-background);
+    --color-foreground: var(--color-foreground);
+    --color-card: var(--color-card);
+    --color-primary: var(--color-primary);
+    --color-muted: var(--color-muted);
+    --color-muted-foreground: var(--color-muted-foreground);
+    --color-destructive: var(--color-destructive);
+    --color-border: var(--color-border);
+    --radius-sm: var(--color-radius-sm);
+    --radius-md: var(--color-radius-md);
+    --radius-lg: var(--color-radius-lg);
+  }
+  @layer base {
+    body { background: var(--color-background); color: var(--color-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--color-background); }
+      .text-background { color: var(--color-background); }
+      .border-background { border-color: var(--color-background); }
+      .ring-background { --tw-ring-color: var(--color-background); }
+      .bg-foreground { background-color: var(--color-foreground); }
+      .text-foreground { color: var(--color-foreground); }
+      .border-foreground { border-color: var(--color-foreground); }
+      .ring-foreground { --tw-ring-color: var(--color-foreground); }
+      .bg-card { background-color: var(--color-card); }
+      .text-card { color: var(--color-card); }
+      .border-card { border-color: var(--color-card); }
+      .ring-card { --tw-ring-color: var(--color-card); }
+      .bg-primary { background-color: var(--color-primary); }
+      .text-primary { color: var(--color-primary); }
+      .border-primary { border-color: var(--color-primary); }
+      .ring-primary { --tw-ring-color: var(--color-primary); }
+      .bg-muted { background-color: var(--color-muted); }
+      .text-muted { color: var(--color-muted); }
+      .border-muted { border-color: var(--color-muted); }
+      .ring-muted { --tw-ring-color: var(--color-muted); }
+      .bg-muted-foreground { background-color: var(--color-muted-foreground); }
+      .text-muted-foreground { color: var(--color-muted-foreground); }
+      .border-muted-foreground { border-color: var(--color-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--color-muted-foreground); }
+      .bg-destructive { background-color: var(--color-destructive); }
+      .text-destructive { color: var(--color-destructive); }
+      .border-destructive { border-color: var(--color-destructive); }
+      .ring-destructive { --tw-ring-color: var(--color-destructive); }
+      .bg-border { background-color: var(--color-border); }
+      .text-border { color: var(--color-border); }
+      .border-border { border-color: var(--color-border); }
+      .ring-border { --tw-ring-color: var(--color-border); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-56 border-r border-border bg-card p-4">
+      <div class="mb-6">
+        <div class="flex items-center gap-2">
+          <span class="h-6 w-6 rounded bg-primary"></span>
+          <span class="font-semibold text-foreground">IT Service Desk</span>
+        </div>
+      </div>
+      <nav class="space-y-1">
+        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-primary bg-primary/10">
+          <svg class="lucide" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/></svg>
+          Dashboard
+        </a>
+        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
+          <svg class="lucide" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 5l8 7 8-7"/></svg>
+          My Tickets
+        </a>
+        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
+          <svg class="lucide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          History
+        </a>
+        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
+          <svg class="lucide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
+          Settings
+        </a>
+      </nav>
+      <div class="mt-8 border-t border-border pt-4">
+        <div class="flex items-center gap-2">
+          <span class="h-6 w-6 rounded-full bg-primary-light text-primary flex items-center justify-center text-xs font-bold">JD</span>
+          <div>
+            <p class="text-sm font-medium text-foreground">John Doe</p>
+            <p class="text-xs text-muted-foreground">user@example.com</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 p-6 space-y-6">
+      <header class="flex items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <p class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            IT Service Desk
+          </p>
+          <h1 class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Dashboard</h1>
+          <p class="max-w-xl text-sm text-muted-foreground">View your ticket workload and get to your most recent requests quickly.</p>
+        </div>
+        <div class="sm:shrink-0">
+          <button class="btn btn-primary btn-sm">+ New Ticket</button>
+        </div>
+      </header>
+
+      <!-- Stats cards -->
+      <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div class="card p-4 flex items-center gap-3">
+          <span class="h-9 w-9 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+            <svg class="lucide h-5 w-5" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>
+          </span>
+          <div>
+            <p class="text-sm text-muted-foreground">Total</p>
+            <p class="text-xl font-semibold tabular-nums text-foreground">6</p>
+          </div>
+        </div>
+        <div class="card p-4 flex items-center gap-3">
+          <span class="h-9 w-9 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+            <svg class="lucide h-5 w-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </span>
+          <div>
+            <p class="text-sm text-muted-foreground">Open</p>
+            <p class="text-xl font-semibold tabular-nums text-foreground">2</p>
+          </div>
+        </div>
+        <div class="card p-4 flex items-center gap-3">
+          <span class="h-9 w-9 rounded-md bg-warning-bg text-yellow-600 flex items-center justify-center">
+            <svg class="lucide h-5 w-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
+          </span>
+          <div>
+            <p class="text-sm text-muted-foreground">In progress</p>
+            <p class="text-xl font-semibold tabular-nums text-foreground">2</p>
+          </div>
+        </div>
+        <div class="card p-4 flex items-center gap-3">
+          <span class="h-9 w-9 rounded-md bg-success-bg text-green-600 flex items-center justify-center">
+            <svg class="lucide h-5 w-5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+          <div>
+            <p class="text-sm text-muted-foreground">Resolved</p>
+            <p class="text-xl font-semibold tabular-nums text-foreground">2</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent tickets -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-foreground">Recent tickets</h2>
+          <a href="#" class="btn btn-ghost btn-sm">View all →</a>
+        </div>
+        <div class="card p-2 sm:p-3">
+          <ul class="divide-y divide-gray-200">
+            <li class="flex items-center gap-3 rounded-md px-3 py-3 hover:bg-gray-50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-muted-foreground">TKT-000104</span>
+                  <span class="text-muted-foreground">·</span>
+                  <span class="badge badge-open">Open</span>
+                  <span class="badge badge-in-progress">High</span>
+                </div>
+                <p class="mt-1 truncate text-sm font-medium text-foreground">Cannot access VPN from office network</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">Updated 2h ago</p>
+              </div>
+              <svg class="lucide h-4 w-4 text-muted-foreground/60" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </li>
+            <li class="flex items-center gap-3 rounded-md px-3 py-3 hover:bg-gray-50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-muted-foreground">TKT-000103</span>
+                  <span class="text-muted-foreground">·</span>
+                  <span class="badge badge-in-progress">In progress</span>
+                  <span class="badge badge-closed">Medium</span>
+                </div>
+                <p class="mt-1 truncate text-sm font-medium text-foreground">Laptop keyboard not responding after update</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">Updated 5h ago</p>
+              </div>
+              <svg class="lucide h-4 w-4 text-muted-foreground/60" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </li>
+            <li class="flex items-center gap-3 rounded-md px-3 py-3 hover:bg-gray-50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-muted-foreground">TKT-000101</span>
+                  <span class="text-muted-foreground">·</span>
+                  <span class="badge badge-resolved">Resolved</span>
+                  <span class="badge badge-open">Low</span>
+                </div>
+                <p class="mt-1 truncate text-sm font-medium text-foreground">Request access to shared drive folder</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">Updated yesterday</p>
+              </div>
+              <svg class="lucide h-4 w-4 text-muted-foreground/60" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </li>
+            <li class="flex items-center gap-3 rounded-md px-3 py-3 hover:bg-gray-50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs text-muted-foreground">TKT-000098</span>
+                  <span class="text-muted-foreground">·</span>
+                  <span class="badge badge-closed">Closed</span>
+                  <span class="badge badge-resolved">Low</span>
+                </div>
+                <p class="mt-1 truncate text-sm font-medium text-foreground">Software installation request - Figma</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">Updated 3d ago</p>
+              </div>
+              <svg class="lucide h-4 w-4 text-muted-foreground/60" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

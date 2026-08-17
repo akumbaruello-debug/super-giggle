@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { LoginPage } from '../page-objects/login.page';
 import { testUsers, getTestUser } from '../fixtures/test-users';
 import {
@@ -57,7 +57,7 @@ async function checkObject(path: string): Promise<{ exists: boolean; content: st
 
 test.describe('HIGH-8 — Final evidence-quality verification: storage authorization bypass', () => {
   let loginPage: LoginPage;
-  let secretClient: ReturnType<typeof createClient>;
+  let secretClient: SupabaseClient;
 
   test.beforeAll(async () => {
     // Seed canonical admin + regular users used elsewhere (for compatibility)
@@ -101,8 +101,9 @@ test.describe('HIGH-8 — Final evidence-quality verification: storage authoriza
       .eq('id', attackerProfileId!)
       .single();
     expect(attackerProfileErr).toBeNull();
-    expect(attackerProfile.role, 'attacker is a normal USER, not ADMIN').toBe('USER');
-    expect(attackerProfile.status).toBe('ACTIVE');
+    expect(attackerProfile, 'attacker profile exists').not.toBeNull();
+    expect(attackerProfile!.role, 'attacker is a normal USER, not ADMIN').toBe('USER');
+    expect(attackerProfile!.status).toBe('ACTIVE');
 
     const { data: victimProfile, error: victimProfileErr } = await secretClient
       .from('profiles')
@@ -110,7 +111,8 @@ test.describe('HIGH-8 — Final evidence-quality verification: storage authoriza
       .eq('id', victimProfileId!)
       .single();
     expect(victimProfileErr).toBeNull();
-    expect(victimProfile.role, 'victim is a normal USER, not ADMIN').toBe('USER');
+    expect(victimProfile, 'victim profile exists').not.toBeNull();
+    expect(victimProfile!.role, 'victim is a normal USER, not ADMIN').toBe('USER');
 
     // ── Step 3: Create a division for the victim ──
     const { data: victimDivision, error: divErr } = await secretClient
@@ -238,6 +240,7 @@ test.describe('HIGH-8 — Final evidence-quality verification: storage authoriza
     // Cleanup attacker's storage objects
     const { data: cleanupObjects } = await secretClient.storage.from(BUCKET).list(`tickets/${victimTicket!.id}/`);
     // The file is already deleted by the test; nothing more needed.
+    void cleanupObjects;
 
     await page.goto('/logout');
   });

@@ -1,4 +1,5 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 
 interface DashboardSectionProps {
   title: string;
@@ -12,9 +13,9 @@ const DashboardSection: React.FC<DashboardSectionProps> = ({
   className
 }) => {
   return (
-    <section className={`bg-white shadow p-4 mb-6 rounded ${className}`}>
+    <section className={cn("bg-card shadow border rounded-lg p-4 mb-6", className)}>
       <header className="border-b pb-2 mb-4">
-        <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+        <h2 className="text-xl font-semibold text-foreground">{title}</h2>
       </header>
       <div>{children}</div>
     </section>

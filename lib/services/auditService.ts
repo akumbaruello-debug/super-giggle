@@ -16,7 +16,10 @@ export type AuditAction =
   | 'USER_RESTORED'
   | 'USER_SOFT_DELETED'
   | 'USER_LOGGED_IN'
-  | 'USER_LOGGED_OUT';
+  | 'USER_LOGGED_OUT'
+  | 'DIVISION_CREATED'
+  | 'DIVISION_UPDATED'
+  | 'DIVISION_DELETED';
 
 export type AuditLogEntry = {
   id: string;
@@ -38,7 +41,7 @@ export type AuditLogParams = {
 export type AuditLogWithActorParams = {
   action: AuditAction;
   actorId: string | null;
-  targetUserId: string;
+  targetUserId: string | null;
   metadata?: Record<string, unknown>;
 };
 
@@ -225,6 +228,33 @@ export const AuditLogService = {
       action: 'USER_LOGGED_OUT',
       targetUserId: userId,
       metadata: { ipAddress, userAgent }
+    });
+  },
+
+  logDivisionCreated: async (divisionId: string, divisionName: string, createdBy?: string) => {
+    await createAuditLogWithActor({
+      action: 'DIVISION_CREATED',
+      actorId: createdBy || null,
+      targetUserId: null,
+      metadata: { divisionId, divisionName }
+    });
+  },
+
+  logDivisionUpdated: async (divisionId: string, changes: Record<string, unknown>, updatedBy?: string) => {
+    await createAuditLogWithActor({
+      action: 'DIVISION_UPDATED',
+      actorId: updatedBy || null,
+      targetUserId: null,
+      metadata: { divisionId, changes }
+    });
+  },
+
+  logDivisionDeleted: async (divisionId: string, divisionName: string, deletedBy?: string) => {
+    await createAuditLogWithActor({
+      action: 'DIVISION_DELETED',
+      actorId: deletedBy || null,
+      targetUserId: null,
+      metadata: { divisionId, divisionName }
     });
   },
 

@@ -6,7 +6,8 @@ export class AdminUsersPage {
   readonly inviteButton: string;
   readonly refreshButton: string;
   readonly searchInput: string;
-  readonly filterAllButton: string;
+  readonly filterAllStatusButton: string;
+  readonly filterAllRolesButton: string;
   readonly filterActiveButton: string;
   readonly filterBannedButton: string;
   readonly filterPendingButton: string;
@@ -14,6 +15,7 @@ export class AdminUsersPage {
   readonly filterAdminButton: string;
   readonly filterUserButton: string;
   readonly clearFiltersButton: string;
+  readonly divisionSelect: string;
   readonly userTable: string;
   readonly userTableRow: string;
   readonly paginationNext: string;
@@ -30,14 +32,16 @@ export class AdminUsersPage {
     this.inviteButton = 'button:has-text("Invite User")';
     this.refreshButton = 'button:has-text("Refresh")';
     this.searchInput = 'input[placeholder*="Search"]';
-    this.filterAllButton = 'button:has-text("All Users")';
+    this.filterAllStatusButton = 'button:has-text("All statuses")';
+    this.filterAllRolesButton = 'button:has-text("All roles")';
     this.filterActiveButton = 'button:has-text("Active")';
     this.filterBannedButton = 'button:has-text("Banned")';
     this.filterPendingButton = 'button:has-text("Pending")';
     this.filterDeletedButton = 'button:has-text("Deleted")';
     this.filterAdminButton = 'button:has-text("Admins")';
     this.filterUserButton = 'button:has-text("Users")';
-    this.clearFiltersButton = 'button:has-text("Clear filters")';
+    this.clearFiltersButton = 'button:has-text("Clear")';
+    this.divisionSelect = 'select[name="division_id"], [role="combobox"]';
     this.userTable = 'table';
     this.userTableRow = 'tbody tr';
     this.paginationNext = 'button:has-text("Next")';
@@ -77,19 +81,27 @@ export class AdminUsersPage {
 
   async searchUsers(searchTerm: string): Promise<void> {
     await this.page.fill(this.searchInput, searchTerm);
-    await this.page.click('button:has-text("Search")');
+    await this.page.press(this.searchInput, 'Enter');
     await this.page.waitForTimeout(500);
   }
 
-  async filterByStatus(status: 'ALL' | 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION' | 'DELETED' | 'ADMIN' | 'USER'): Promise<void> {
+  async filterByRole(role: 'ALL' | 'ADMIN' | 'USER'): Promise<void> {
     const filterMap = {
-      'ALL': this.filterAllButton,
-      'ACTIVE': this.filterActiveButton,
-      'BANNED': this.filterBannedButton,
-      'PENDING_INVITATION': this.filterPendingButton,
-      'DELETED': this.filterDeletedButton,
+      'ALL': this.filterAllRolesButton,
       'ADMIN': this.filterAdminButton,
       'USER': this.filterUserButton,
+    };
+    await this.page.click(filterMap[role]);
+    await this.page.waitForTimeout(500);
+  }
+
+  async filterByStatus(status: 'ALL' | 'ACTIVE' | 'BANNED' | 'PENDING' | 'DELETED'): Promise<void> {
+    const filterMap = {
+      'ALL': this.filterAllStatusButton,
+      'ACTIVE': this.filterActiveButton,
+      'BANNED': this.filterBannedButton,
+      'PENDING': this.filterPendingButton,
+      'DELETED': this.filterDeletedButton,
     };
     await this.page.click(filterMap[status]);
     await this.page.waitForTimeout(500);
@@ -111,7 +123,7 @@ export class AdminUsersPage {
   async clickUserAction(email: string, action: 'Edit' | 'Delete' | 'Restore' | 'Ban' | 'Unban' | 'View' | 'Reset Password' | 'Activate' | 'Deactivate' | 'Assign Role' | 'Assign Division' | 'Send Invitation'): Promise<void> {
     const userRow = await this.getUserRowByEmail(email);
     await userRow.locator('button[aria-label="User actions"]').last().click();
-    await userRow.locator(`button:has-text("${action}")`).first().click();
+    await this.page.locator(`[role="menuitem"]:has-text("${action}")`).first().click();
   }
 
   async confirmDialog(confirmText: string = 'Delete'): Promise<void> {

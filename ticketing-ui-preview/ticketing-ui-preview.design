@@ -1,0 +1,127 @@
+{
+  "data": [
+    {
+      "id": "page-login",
+      "title": "Login",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1786900000000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-f9806e3e",
+          "measuredAt": 1786969417828
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/login.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-dashboard",
+      "title": "User Dashboard",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1786900000000,
+      "canvasData": {
+        "x": 480,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-538266e4",
+          "measuredAt": 1786969417828
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/dashboard.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-admin-dashboard",
+      "title": "Admin Dashboard",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1786900000000,
+      "canvasData": {
+        "x": 936,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1088,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-8e48a0f3",
+          "measuredAt": 1786977105591
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-dashboard.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-admin-tickets",
+      "title": "Admin Tickets",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1786900000000,
+      "canvasData": {
+        "x": 1440,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-cf45a7f5",
+          "measuredAt": 1786969417828
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-tickets.html",
+        "interactions": []
+      }
+    },
+    {
+      "id": "page-admin-users",
+      "title": "Admin Users",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1786900000000,
+      "canvasData": {
+        "x": 1920,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-55c05b09",
+          "measuredAt": 1786969417828
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/admin-users.html",
+        "interactions": []
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": false,
+    "deviceType": "desktop",
+    "projectName": "Ticketing System UI",
+    "designLibrary": null,
+    "showEdge": false,
+    "visualEditorEnabled": true
+  }
+}

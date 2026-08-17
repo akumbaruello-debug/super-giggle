@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { withPermission } from '@/lib/middleware/auth';
 import { supabase } from '@/lib/supabase/server';
 import { canBanUser } from '@/lib/permissions';

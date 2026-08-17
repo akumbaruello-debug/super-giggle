@@ -1,0 +1,106 @@
+{
+  "success": true,
+  "outcome": "passed",
+  "repairable": true,
+  "terminalViolations": [],
+  "terminalBlockingSummary": null,
+  "skillProvenance": {
+    "name": "solo-design",
+    "version": "2026.08.06.19.15.08",
+    "version_source": "skill-release-manifest.json",
+    "runtime_skill_dir": "c:\\Users\\ratus\\.trae\\builtin\\design\\default\\skills\\solo-design",
+    "recorded_at": null,
+    "expected_version": "2026.08.06.19.15.08",
+    "status": "manifest_fallback",
+    "read_status": "ok",
+    "reason": "runtime-orchestration-summary.json missing skillProvenance; used skill-release-manifest.json"
+  },
+  "operatingMode": "free-explore",
+  "renderBlockingErrorCount": 0,
+  "softWarningCount": 4,
+  "renderBlockingErrors": [],
+  "errorSignatures": [],
+  "softWarnings": [
+    "[html-quality] admin-dashboard.html: Tailwind named color utilities are forbidden (text-yellow-600, text-green-600, bg-blue-600, bg-amber-500, bg-emerald-500, bg-gray-100, divide-gray-200, bg-gray-50). Use brand CSS variables instead.",
+    "[html-quality] admin-tickets.html: Tailwind named color utilities are forbidden (divide-gray-200, bg-gray-50). Use brand CSS variables instead.",
+    "[html-quality] admin-users.html: Tailwind named color utilities are forbidden (divide-gray-200, bg-gray-50, bg-gray-100, text-gray-600). Use brand CSS variables instead.",
+    "[html-quality] dashboard.html: Tailwind named color utilities are forbidden (text-yellow-600, text-green-600, divide-gray-200, bg-gray-50). Use brand CSS variables instead."
+  ],
+  "repairPlanHints": [],
+  "repairActionTable": [],
+  "errorCount": 0,
+  "warningCount": 4,
+  "errors": [],
+  "warnings": [
+    "[html-quality] admin-dashboard.html: Tailwind named color utilities are forbidden (text-yellow-600, text-green-600, bg-blue-600, bg-amber-500, bg-emerald-500, bg-gray-100, divide-gray-200, bg-gray-50). Use brand CSS variables instead.",
+    "[html-quality] admin-tickets.html: Tailwind named color utilities are forbidden (divide-gray-200, bg-gray-50). Use brand CSS variables instead.",
+    "[html-quality] admin-users.html: Tailwind named color utilities are forbidden (divide-gray-200, bg-gray-50, bg-gray-100, text-gray-600). Use brand CSS variables instead.",
+    "[html-quality] dashboard.html: Tailwind named color utilities are forbidden (text-yellow-600, text-green-600, divide-gray-200, bg-gray-50). Use brand CSS variables instead."
+  ],
+  "validationRunDisciplineStatus": {
+    "declared": false,
+    "restoreMode": false,
+    "maxFullValidationRuns": null,
+    "validationHistoryCount": 0,
+    "repairLedgerCount": 0,
+    "softWarningsTriggerRepair": null,
+    "terminalState": null,
+    "nextAction": null,
+    "violations": [],
+    "success": true
+  },
+  "terminalState": null,
+  "nextCheck": {
+    "type": "finish-readiness",
+    "command": "node \"c:\\Users\\ratus\\.trae\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs\" \"c:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\ticketing-ui-preview\" --check=all",
+    "fullValidationAllowed": false,
+    "reason": "workspace validation passed; run complete finish readiness before final delivery"
+  },
+  "repairBatch": [],
+  "repairContextPacket": {
+    "schema_version": "1.0",
+    "purpose": "small-context repair packet; read this before full validation-report.json",
+    "success": true,
+    "terminalState": null,
+    "skillProvenance": {
+      "name": "solo-design",
+      "version": "2026.08.06.19.15.08",
+      "version_source": "skill-release-manifest.json",
+      "runtime_skill_dir": "c:\\Users\\ratus\\.trae\\builtin\\design\\default\\skills\\solo-design",
+      "recorded_at": null,
+      "expected_version": "2026.08.06.19.15.08",
+      "status": "manifest_fallback",
+      "read_status": "ok",
+      "reason": "runtime-orchestration-summary.json missing skillProvenance; used skill-release-manifest.json"
+    },
+    "renderBlockingErrorCount": 0,
+    "softWarningCount": 4,
+    "renderBlockingErrors": [],
+    "repairActionTable": [],
+    "nextCheck": {
+      "type": "finish-readiness",
+      "command": "node \"c:\\Users\\ratus\\.trae\\builtin\\design\\default\\skills\\solo-design\\shared-runtime\\deterministic-tooling\\validate-finish-readiness.mjs\" \"c:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\ticketing-ui-preview\" --check=all",
+      "fullValidationAllowed": false,
+      "reason": "workspace validation passed; run complete finish readiness before final delivery"
+    },
+    "forbidden": [
+      "do not read validator source",
+      "do not rerun full validation when nextCheck.fullValidationAllowed=false",
+      "do not start preview/browser unless user explicitly asks",
+      "do not hand-edit repair ledger fields"
+    ]
+  },
+  "projectFileHashes": {
+    "ticketing-ui-preview.design": "e8f7ab7c469792f6512b5c7863803980c1e46ecc2a4af58c64d47dbca16032ec",
+    "colors_and_type.css": "5354f26b6b423e66ca0a3e17d51177b6049520396e4867ecef0704ecb718bb50",
+    "pages/admin-dashboard.html": "e2c4d7acb6d74a5b3c3ed9ed979480427df174443f548967052a35fe430bb3d1",
+    "pages/admin-tickets.html": "bb260ea4edf9bcbaa2666ce30c4b5730de611c3c805f4b5355d50d7bf126378e",
+    "pages/admin-users.html": "290ece2b54cf4ee421bd0571a0a0ace3d8fd53023a8d06c5d11100d317b2f856",
+    "pages/dashboard.html": "759605393d24b65fb87331d79532a3e6ce5340c5d7e37bb39b342f6f000d4368",
+    "pages/login.html": "c7ac1a1897b051436e0634c41a895b4920bec6750c1e68b953d93580d21845cc"
+  },
+  "designDir": "c:\\Users\\ratus\\Desktop\\ello\\ticketing-system\\ticketing-ui-preview",
+  "expectedPages": null,
+  "requireInteractions": null,
+  "checkedAt": "2026-08-17T12:22:34.834Z"
+}
