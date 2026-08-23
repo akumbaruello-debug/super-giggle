@@ -14,22 +14,22 @@ interface StatisticCardProps {
   icon?: React.ReactNode;
 }
 
-const accentBar: Record<AccentTone, string> = {
-  primary: 'bg-primary',
-  success: 'bg-status-done',
-  danger: 'bg-status-rejected',
-  info: 'bg-status-open',
-  warning: 'bg-status-processing',
-  muted: 'bg-muted-foreground/60',
+const toneClass: Record<AccentTone, string> = {
+  primary: 'stat-card primary',
+  info: 'stat-card info',
+  warning: 'stat-card warning',
+  success: 'stat-card success',
+  danger: 'stat-card primary',
+  muted: 'stat-card info',
 };
 
-const accentIconTile: Record<AccentTone, string> = {
-  primary: 'bg-primary/10 text-primary',
-  success: 'bg-status-done/10 text-status-done',
-  danger: 'bg-status-rejected/10 text-status-rejected',
-  info: 'bg-status-open/10 text-status-open',
-  warning: 'bg-status-processing/10 text-status-processing',
-  muted: 'bg-muted text-muted-foreground',
+const iconToneClass: Record<AccentTone, string> = {
+  primary: 'stat-icon primary',
+  info: 'stat-icon info',
+  warning: 'stat-icon warning',
+  success: 'stat-icon success',
+  danger: 'stat-icon warning',
+  muted: 'stat-icon info',
 };
 
 const StatisticCard: React.FC<StatisticCardProps> = ({
@@ -44,37 +44,24 @@ const StatisticCard: React.FC<StatisticCardProps> = ({
 }) => {
   return (
     <div
-      className={cn(
-        'relative overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-border-strong',
-        className
-      )}
+      className={cn(toneClass[accent], className)}
+      aria-label={title}
     >
-      <span aria-hidden="true" className={cn('absolute inset-y-0 left-0 w-1', accentBar[accent])} />
-      <div className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
-            {title}
-          </p>
-          {icon && (
-            <span
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-md ring-1 ring-inset',
-                accentIconTile[accent]
-              )}
-              aria-hidden="true"
-            >
-              {icon}
-            </span>
-          )}
-        </div>
-        <p className={cn('mt-2 text-2xl font-semibold tabular-nums text-foreground sm:text-3xl', valueClassName)}>
-          {value}
-        </p>
-        {description && (
-          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
+      <div className="stat-card-head">
+        <p>{title}</p>
+        {icon && (
+          <span className={iconToneClass[accent]} aria-hidden="true">
+            {icon}
+          </span>
         )}
-        {footer && <div className="mt-3 border-t border-border-strong/70 pt-3 text-xs text-muted-foreground">{footer}</div>}
       </div>
+      <p className={cn('stat-value', valueClassName)}>
+        {value}
+      </p>
+      {description && (
+        <p className="stat-desc">{description}</p>
+      )}
+      {footer && <div className="mt-3 border-t border-border-strong/70 pt-3 text-xs text-muted-foreground">{footer}</div>}
     </div>
   );
 };

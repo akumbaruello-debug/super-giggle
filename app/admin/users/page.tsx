@@ -26,6 +26,7 @@ import { LoadingState } from '@/components/common/LoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ConfirmationDialog } from '@/components/common/ConfirmationDialog';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 
 type User = {
   id: string;
@@ -53,6 +54,13 @@ type FetchUsersResult = {
 type Division = {
   id: string;
   name: string;
+};
+
+const STATUS_FILTER_KEYS: Record<string, string> = {
+  ACTIVE: 'users.active',
+  PENDING: 'users.pending',
+  BANNED: 'users.banned',
+  DELETED: 'users.deleted',
 };
 
 export type UserForEdit = {
@@ -113,6 +121,7 @@ export default function AdminUserManagementPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { addNotification } = useNotification();
+  const { t } = useLocale();
 
   const [users, setUsers] = useState<User[]>([]);
   const [divisions, setDivisions] = useState<Division[]>([]);
@@ -384,13 +393,13 @@ export default function AdminUserManagementPage() {
   const hasFilters = searchTerm !== '' || statusFilter !== 'ALL' || !!divisionFilter;
 
   if (loading && users.length === 0) {
-    return <LoadingState message="Loading users..." />;
+    return <LoadingState message={t('common.loading')} />;
   }
 
   if (error) {
     return (
       <div className="space-y-6 sm:space-y-8">
-        <PageHeader onInvite={() => setIsInviteModalOpen(true)} />
+        <PageHeader onInvite={() => setIsInviteModalOpen(true)} t={t} />
         <div className="rounded-xl border border-border bg-card px-6 py-10">
           <ErrorState
             title="Failed to load users"
@@ -401,10 +410,10 @@ export default function AdminUserManagementPage() {
         <Dialog open={isInviteModalOpen} onOpenChange={setIsInviteModalOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Invite User</DialogTitle>
-              <DialogDescription>Send an invitation to a new user</DialogDescription>
+              <DialogTitle>{t('users.inviteUser')}</DialogTitle>
+              <DialogDescription>{t('users.sendInvitation')}</DialogDescription>
             </DialogHeader>
-            <InviteUserForm onSubmit={handleInvite} divisions={divisions} />
+            <InviteUserForm onSubmit={handleInvite} divisions={divisions} t={t} />
           </DialogContent>
         </Dialog>
       </div>
@@ -417,10 +426,11 @@ export default function AdminUserManagementPage() {
         onInvite={() => setIsInviteModalOpen(true)}
         onRefresh={() => loadUsers()}
         totalCount={totalCount}
+        t={t}
       />
 
-      <div className="rounded-xl border border-border bg-muted/50">
-        <div className="flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-4">
+      <div className="toolbar mb-4">
+        <div className="toolbar-row items-center">
           <UserSearch
             value={searchTerm}
             onChange={setSearchTerm}
@@ -445,7 +455,7 @@ export default function AdminUserManagementPage() {
                 aria-label="Open filters"
               >
                 <Filter className="h-3.5 w-3.5" />
-                <span>Filter</span>
+                <span>{t('common.filter')}</span>
                 {hasActiveFilters && (
                   <span className="ml-1 inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground">
                     {activeFilterCount}
@@ -454,7 +464,7 @@ export default function AdminUserManagementPage() {
               </button>
             }
           >
-            <DropdownMenuLabel className="px-0 py-2 text-sm font-semibold">Status</DropdownMenuLabel>
+            <DropdownMenuLabel className="px-0 py-2">{t('users.status')}</DropdownMenuLabel>
             <div className="grid grid-cols-2 gap-1.5 mb-3">
               {(['ALL', 'ACTIVE', 'PENDING', 'BANNED', 'DELETED'] as const).map((status) => (
                 <DropdownMenuItem
@@ -468,12 +478,12 @@ export default function AdminUserManagementPage() {
                     statusFilter === status && 'bg-primary/10 text-primary font-semibold'
                   )}
                 >
-                  {status === 'ALL' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
+                  {status === 'ALL' ? t('common.all') : t(STATUS_FILTER_KEYS[status])}
                 </DropdownMenuItem>
               ))}
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="px-0 py-2 text-sm font-semibold">Role</DropdownMenuLabel>
+            <DropdownMenuLabel className="px-0 py-2">{t('users.role')}</DropdownMenuLabel>
             <div className="grid grid-cols-2 gap-1.5 mb-3">
               {(['ALL', 'ADMIN', 'USER'] as const).map((role) => (
                 <DropdownMenuItem
@@ -487,13 +497,13 @@ export default function AdminUserManagementPage() {
                     roleFilter === role && 'bg-primary/10 text-primary font-semibold'
                   )}
                 >
-                  {role === 'ALL' ? 'All' : role === 'ADMIN' ? 'Admins' : 'Users'}
+                  {role === 'ALL' ? t('common.all') : role === 'ADMIN' ? t('users.admins') : t('users.user')}
                 </DropdownMenuItem>
               ))}
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="px-0 py-2 text-sm font-semibold">Division</DropdownMenuLabel>
-            <div className="space-y-1.5 mb-3">
+            <DropdownMenuLabel className="px-0 py-2">{t('users.division')}</DropdownMenuLabel>
+            <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1 mb-3">
               <DropdownMenuItem
                 onClick={() => {
                   setDivisionFilter('');
@@ -503,9 +513,9 @@ export default function AdminUserManagementPage() {
                   'rounded-md',
                   !divisionFilter && 'bg-primary/10 text-primary font-semibold'
                 )}
-              >
-                All divisions
-              </DropdownMenuItem>
+                >
+                  {t('users.allDivisions')}
+                </DropdownMenuItem>
               {divisions.map(d => (
                 <DropdownMenuItem
                   key={d.id}
@@ -525,15 +535,19 @@ export default function AdminUserManagementPage() {
             {hasActiveFilters && (
               <>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => {
-                    handleClearFilters();
-                    setIsFilterDropdownOpen(false);
-                  }}
-                  className="text-primary font-medium justify-center"
-                >
-                  Clear filters
-                </DropdownMenuItem>
+                <div className="pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      handleClearFilters();
+                      setIsFilterDropdownOpen(false);
+                    }}
+                  >
+                    {t('common.clearAllFilters')}
+                  </Button>
+                </div>
               </>
             )}
           </DropdownMenu>
@@ -555,35 +569,35 @@ export default function AdminUserManagementPage() {
               </span>
             )}
             <span className="font-medium text-foreground">
-              Showing {users.length} of {totalCount} user{totalCount === 1 ? '' : 's'}
+              {t('users.showingOf', { count: users.length, total: totalCount })}
             </span>
             <span className="hidden sm:inline" aria-hidden="true">
               ·
             </span>
-            <span>Filters applied — click Clear to reset</span>
+            <span>{t('users.filtersApplied')}</span>
           </div>
         )}
       </div>
 
       {!loading && users.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card">
+        <div className="card">
           <EmptyState
             icon={<Users className="h-5 w-5" />}
-            title={hasFilters ? 'No matching users' : 'No users yet'}
+            title={hasFilters ? t('users.noMatchingUsers') : t('users.noUsersYet')}
             description={
               hasFilters
-                ? 'Try adjusting your filters or search terms to find what you are looking for.'
-                : 'Invite your first user to get started managing access.'
+                ? t('users.noMatchingUsersDesc')
+                : t('users.noUsersDesc')
             }
             action={
               hasFilters ? (
                 <Button variant="outline" size="sm" onClick={handleClearFilters}>
-                  Reset filters
+                  {t('common.resetFilters')}
                 </Button>
               ) : (
                 <Button size="sm" onClick={() => setIsInviteModalOpen(true)}>
                   <Plus className="h-4 w-4" />
-                  Invite user
+                  {t('users.inviteUser')}
                 </Button>
               )
             }
@@ -615,9 +629,9 @@ export default function AdminUserManagementPage() {
       <ConfirmationDialog
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
-        title="Delete User"
-        description="This action cannot be undone. The user will be soft-deleted and can be restored later."
-        confirmLabel="Delete"
+        title={t('users.deleteUser')}
+        description={t('users.deleteDesc')}
+        confirmLabel={t('common.delete')}
         destructive
         onConfirm={handleConfirmDelete}
       />
@@ -625,20 +639,18 @@ export default function AdminUserManagementPage() {
       <ConfirmationDialog
         open={restoreConfirmOpen}
         onOpenChange={setRestoreConfirmOpen}
-        title="Restore User"
-        description="Are you sure you want to restore this deleted user?"
-        confirmLabel="Restore"
+        title={t('users.restoreUser')}
+        description={t('users.restoreDesc')}
+        confirmLabel={t('users.restore')}
         onConfirm={handleConfirmRestore}
       />
 
       <ConfirmationDialog
         open={banConfirmOpen}
         onOpenChange={setBanConfirmOpen}
-        title={userToBan?.status === 'ACTIVE' ? 'Ban User' : 'Unban User'}
-        description={userToBan?.status === 'ACTIVE'
-          ? 'This user will be unable to access the system until unbanned.'
-          : 'This user will regain access to the system.'}
-        confirmLabel={userToBan?.status === 'ACTIVE' ? 'Ban' : 'Unban'}
+        title={userToBan?.status === 'ACTIVE' ? t('users.banUser') : t('users.unbanUser')}
+        description={userToBan?.status === 'ACTIVE' ? t('users.banDesc') : t('users.unbanDesc')}
+        confirmLabel={userToBan?.status === 'ACTIVE' ? t('users.banned') : t('users.unban')}
         destructive={userToBan?.status === 'ACTIVE'}
         onConfirm={handleConfirmBan}
       />
@@ -646,19 +658,19 @@ export default function AdminUserManagementPage() {
       <ConfirmationDialog
         open={resetConfirmOpen}
         onOpenChange={setResetConfirmOpen}
-        title="Reset Password"
-        description="A password reset email will be sent to this user."
-        confirmLabel="Send Reset"
+        title={t('users.resetPassword')}
+        description={t('users.resetPasswordDesc')}
+        confirmLabel={t('users.sendReset')}
         onConfirm={handleConfirmResetPassword}
       />
 
       <Dialog open={isInviteModalOpen} onOpenChange={setIsInviteModalOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Invite user</DialogTitle>
-            <DialogDescription>Send an invitation to a new user</DialogDescription>
+            <DialogTitle>{t('users.inviteUser')}</DialogTitle>
+            <DialogDescription>{t('users.sendInvitation')}</DialogDescription>
           </DialogHeader>
-          <InviteUserForm onSubmit={handleInvite} divisions={divisions} />
+          <InviteUserForm onSubmit={handleInvite} divisions={divisions} t={t} />
         </DialogContent>
       </Dialog>
 
@@ -669,9 +681,9 @@ export default function AdminUserManagementPage() {
         }}
       >
         <AdminUserEditDialogHeader>
-          <AdminUserEditDialogTitle>Edit User</AdminUserEditDialogTitle>
+          <AdminUserEditDialogTitle>{t('users.editUser')}</AdminUserEditDialogTitle>
           <AdminUserEditDialogDescription>
-            Update user details, role, and account status
+            {t('users.editUserDesc')}
           </AdminUserEditDialogDescription>
         </AdminUserEditDialogHeader>
         <AdminUserEditDialogBody>
@@ -679,7 +691,12 @@ export default function AdminUserManagementPage() {
             <EditUserForm
               user={editUser}
               divisions={divisions}
-              onSubmit={(updated) => {
+              t={t}
+              onRequestPasswordReset={() => {
+                setUserToReset({ ...editUser, division_id: editUser.division_id ?? undefined });
+                setResetConfirmOpen(true);
+              }}
+              onSubmit={(_updated) => {
                 loadUsers();
                 setEditUser(null);
                 addNotification('Success', 'User updated successfully', 'success');
@@ -697,30 +714,27 @@ function PageHeader({
   onInvite,
   onRefresh,
   totalCount,
+  t,
 }: {
   onInvite: () => void;
   onRefresh?: () => void;
   totalCount?: number;
+  t: (key: string, params?: Record<string, string | number>) => string;
 }) {
   return (
-    <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          USER MANAGEMENT
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          User management
-        </h1>
-        <p className="max-w-xl text-sm text-muted-foreground">
-          Manage user access, roles, and account status across the helpdesk.
+    <section className="page-header">
+      <div>
+        <p className="eyebrow">{t('users.title')}</p>
+        <h1>{t('users.title')}</h1>
+        <p>
+          {t('users.subtitle')}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+      <div className="flex flex-wrap items-center gap-3">
         {typeof totalCount === 'number' && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--border-main)] bg-[var(--surface-elevated)] px-3 py-2">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Total
+              {t('users.total')}
             </span>
             <span className="text-base font-semibold tabular-nums text-foreground">
               {totalCount}
@@ -730,21 +744,22 @@ function PageHeader({
         {onRefresh && (
           <Button variant="outline" size="sm" onClick={onRefresh}>
             <RefreshCw className="h-4 w-4" />
-            Refresh
+            {t('common.refresh')}
           </Button>
         )}
         <Button size="sm" onClick={onInvite}>
           <Plus className="h-4 w-4" />
-          Invite user
+          {t('users.inviteUser')}
         </Button>
       </div>
     </section>
   );
 }
 
-function InviteUserForm({ onSubmit, divisions }: {
+function InviteUserForm({ onSubmit, divisions, t }: {
   onSubmit: (email: string, role: 'ADMIN' | 'USER', divisionId?: string) => void;
   divisions: Division[];
+  t: (key: string, params?: Record<string, string | number>) => string;
 }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'ADMIN' | 'USER'>('USER');
@@ -766,7 +781,7 @@ function InviteUserForm({ onSubmit, divisions }: {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
         <label htmlFor="invite-email" className="text-sm font-medium text-foreground">
-          Email
+          {t('users.email')}
         </label>
         <Input
           id="invite-email"
@@ -779,29 +794,29 @@ function InviteUserForm({ onSubmit, divisions }: {
       </div>
       <div className="space-y-1.5">
         <label htmlFor="invite-role" className="text-sm font-medium text-foreground">
-          Role
+          {t('users.role')}
         </label>
         <Select value={role} onValueChange={(value) => setRole(value as 'ADMIN' | 'USER')}>
           <SelectTrigger id="invite-role">
-            <SelectValue placeholder="Select role" />
+            <SelectValue placeholder={t('users.role')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="USER">User</SelectItem>
-            <SelectItem value="ADMIN">Admin</SelectItem>
+            <SelectItem value="USER">{t('users.user')}</SelectItem>
+            <SelectItem value="ADMIN">{t('users.admin')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       {divisions.length > 0 && (
         <div className="space-y-1.5">
           <label htmlFor="invite-division" className="text-sm font-medium text-foreground">
-            Division <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+            {t('users.division')} <span className="text-xs font-normal text-muted-foreground">(optional)</span>
           </label>
           <Select value={divisionId || 'none'} onValueChange={(value) => setDivisionId(value === 'none' ? '' : value)}>
             <SelectTrigger id="invite-division">
-              <SelectValue placeholder="No division" />
+              <SelectValue placeholder={t('users.noDivision')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">No division</SelectItem>
+              <SelectItem value="none">{t('users.noDivision')}</SelectItem>
               {divisions.map(d => (
                 <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
               ))}
@@ -811,7 +826,7 @@ function InviteUserForm({ onSubmit, divisions }: {
       )}
       <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
         <Button type="submit" disabled={submitting} loading={submitting}>
-          {submitting ? 'Sending...' : 'Send invitation'}
+          {submitting ? t('users.sending') : t('users.sendInvitation')}
         </Button>
       </div>
     </form>
@@ -823,9 +838,11 @@ interface EditUserFormProps {
   divisions: Division[];
   onSubmit: (updatedUser: UserForEdit) => void;
   onCancel: () => void;
+  onRequestPasswordReset?: () => void;
+  t: (key: string, params?: Record<string, string | number>) => string;
 }
 
-function EditUserForm({ user, divisions, onSubmit, onCancel }: EditUserFormProps) {
+function EditUserForm({ user, divisions, onSubmit, onCancel, onRequestPasswordReset, t }: EditUserFormProps) {
   const { addNotification } = useNotification();
   const [fullName, setFullName] = useState(user.full_name || '');
   const [role, setRole] = useState<'ADMIN' | 'USER'>(user.role || 'USER');
@@ -869,14 +886,14 @@ function EditUserForm({ user, divisions, onSubmit, onCancel }: EditUserFormProps
   };
 
   if (submitting) {
-    return <LoadingState message="Saving..." />;
+    return <LoadingState message={t('common.loading')} />;
   }
 
   return (
     <>
       <div className="space-y-5">
         <div>
-          <label className="text-sm font-medium">Full Name</label>
+          <label className="text-sm font-medium">{t('users.fullName')}</label>
           <Input
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -885,55 +902,55 @@ function EditUserForm({ user, divisions, onSubmit, onCancel }: EditUserFormProps
           />
         </div>
         <div>
-          <label className="text-sm font-medium">Email</label>
+          <label className="text-sm font-medium">{t('users.email')}</label>
           <Input type="email" value={user.email} disabled />
         </div>
         <div>
-          <label className="text-sm font-medium">Role</label>
+          <label className="text-sm font-medium">{t('users.role')}</label>
           <Select value={role} onValueChange={(value) => setRole(value as 'ADMIN' | 'USER')}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="USER">User</SelectItem>
-              <SelectItem value="ADMIN">Admin</SelectItem>
+              <SelectItem value="USER">{t('users.user')}</SelectItem>
+              <SelectItem value="ADMIN">{t('users.admin')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div>
-          <label className="text-sm font-medium">Status</label>
+          <label className="text-sm font-medium">{t('users.status')}</label>
           <Select value={statusValue} onValueChange={(value) => setStatusValue(value as typeof statusValue)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="BANNED">Banned</SelectItem>
-              <SelectItem value="PENDING_INVITATION">Pending Invitation</SelectItem>
-              <SelectItem value="DELETED">Deleted</SelectItem>
+              <SelectItem value="ACTIVE">{t('users.active')}</SelectItem>
+              <SelectItem value="BANNED">{t('users.banned')}</SelectItem>
+              <SelectItem value="PENDING_INVITATION">{t('users.pending')}</SelectItem>
+              <SelectItem value="DELETED">{t('users.deleted')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div>
-          <label className="text-sm font-medium">Division</label>
+          <label className="text-sm font-medium">{t('users.division')}</label>
           {divisions.length > 0 ? (
             <Select value={divisionId || 'none'} onValueChange={(value) => setDivisionId(value === 'none' ? '' : value)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">No Division</SelectItem>
+                <SelectItem value="none">{t('users.noDivision')}</SelectItem>
                 {divisions.map((d) => (
                   <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           ) : (
-            <p className="text-sm text-muted-foreground">No divisions configured</p>
+            <p className="text-sm text-muted-foreground">{t('users.noDivisionsConfigured')}</p>
           )}
         </div>
         <div>
-          <label className="text-sm font-medium">Created</label>
+          <label className="text-sm font-medium">{t('users.created')}</label>
           <p className="text-sm text-muted-foreground">
             {new Date(user.created_at).toLocaleDateString()}
           </p>
@@ -942,22 +959,22 @@ function EditUserForm({ user, divisions, onSubmit, onCancel }: EditUserFormProps
 
       <AdminUserEditDialogFooter>
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {t('common.cancel')}
         </Button>
-        <Button variant="outline" onClick={() => {}}>
-          Reset Password
+        <Button variant="outline" onClick={() => onRequestPasswordReset?.()}>
+          {t('users.resetPassword')}
         </Button>
         <Button onClick={handleSave} disabled={submitting}>
-          {submitting ? 'Saving...' : 'Save Changes'}
+          {submitting ? t('common.save') : t('users.saveChanges')}
         </Button>
       </AdminUserEditDialogFooter>
 
       <ConfirmationDialog
         open={saveConfirm}
         onOpenChange={setSaveConfirm}
-        title="Save Changes"
+        title={t('users.saveChanges')}
         description="Are you sure you want to save changes to this user?"
-        confirmLabel="Save"
+        confirmLabel={t('common.save')}
         onConfirm={handleConfirmSave}
       />
     </>

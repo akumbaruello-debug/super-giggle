@@ -26,14 +26,15 @@ export const adminNavSections: NavSection[] = [
     items: [
       { title: 'Dashboard', href: '/dashboard', icon: 'LayoutDashboard', exactMatch: true },
       { title: 'My Tickets', href: '/dashboard/tickets', icon: 'Ticket' },
-      { title: 'Admin Overview', href: '/admin/dashboard', icon: 'LayoutDashboard', exactMatch: true },
     ],
   },
   {
     label: 'ADMIN',
     items: [
+      { title: 'Admin Overview', href: '/admin/dashboard', icon: 'LayoutDashboard', exactMatch: true },
       { title: 'Users', href: '/admin/users', icon: 'Users', adminOnly: true },
       { title: 'Divisions', href: '/admin/divisions', icon: 'Layers', adminOnly: true },
+      { title: 'Tickets', href: '/admin/tickets', icon: 'Ticket', adminOnly: true },
     ],
   },
   {

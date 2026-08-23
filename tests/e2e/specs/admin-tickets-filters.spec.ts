@@ -35,7 +35,7 @@ test.describe('Admin Tickets — Filter & Category Verification', () => {
     await page.goto('/admin/tickets');
     await page.waitForTimeout(1000);
 
-    const updateHeader = page.locator('th', { hasText: 'Update / Process' });
+    const updateHeader = page.locator('th', { hasText: 'Last update' });
     await expect(updateHeader).toBeVisible();
   });
 

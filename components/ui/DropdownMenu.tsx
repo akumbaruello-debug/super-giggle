@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 
@@ -35,9 +35,9 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     else setInternalOpen(next);
   }, [controlled, onOpenChange]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen) {
-      requestAnimationFrame(() => setPosition(null));
+      setPosition(null);
       return;
     }
     const node = triggerRef.current;
@@ -48,8 +48,8 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
     const margin = 8;
-    const contentWidth = contentRef.current?.offsetWidth || Math.max(node.offsetWidth, 120);
-    const contentHeight = contentRef.current?.offsetHeight || 0;
+    const contentWidth = contentRef.current?.offsetWidth || Math.max(node.offsetWidth, 160);
+    const contentHeight = contentRef.current?.offsetHeight || 120;
 
     const desiredTop = rect.bottom + offset;
     const overflowsBottom = desiredTop + contentHeight > viewportHeight - margin;
@@ -76,9 +76,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     const topWithScroll = top + window.scrollY;
     const leftWithScroll = left + window.scrollX;
 
-    requestAnimationFrame(() => {
-      setPosition({ top: topWithScroll, left: leftWithScroll });
-    });
+    setPosition({ top: topWithScroll, left: leftWithScroll });
   }, [isOpen, sideOffset, align]);
 
   useEffect(() => {

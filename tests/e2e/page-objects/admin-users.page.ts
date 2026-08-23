@@ -6,14 +6,7 @@ export class AdminUsersPage {
   readonly inviteButton: string;
   readonly refreshButton: string;
   readonly searchInput: string;
-  readonly filterAllStatusButton: string;
-  readonly filterAllRolesButton: string;
-  readonly filterActiveButton: string;
-  readonly filterBannedButton: string;
-  readonly filterPendingButton: string;
-  readonly filterDeletedButton: string;
-  readonly filterAdminButton: string;
-  readonly filterUserButton: string;
+  readonly filterTrigger: string;
   readonly clearFiltersButton: string;
   readonly divisionSelect: string;
   readonly userTable: string;
@@ -22,9 +15,9 @@ export class AdminUsersPage {
   readonly paginationPrev: string;
   readonly inviteModal: string;
   readonly inviteEmailInput: string;
-  readonly inviteRoleSelect: string;
-  readonly inviteDivisionSelect: string;
+  readonly inviteRoleTrigger: string;
   readonly inviteSubmitButton: string;
+  lastInviteStatus = 0;
 
   constructor(page: Page) {
     this.page = page;
@@ -32,15 +25,8 @@ export class AdminUsersPage {
     this.inviteButton = 'button:has-text("Invite User")';
     this.refreshButton = 'button:has-text("Refresh")';
     this.searchInput = 'input[placeholder*="Search"]';
-    this.filterAllStatusButton = 'button:has-text("All statuses")';
-    this.filterAllRolesButton = 'button:has-text("All roles")';
-    this.filterActiveButton = 'button:has-text("Active")';
-    this.filterBannedButton = 'button:has-text("Banned")';
-    this.filterPendingButton = 'button:has-text("Pending")';
-    this.filterDeletedButton = 'button:has-text("Deleted")';
-    this.filterAdminButton = 'button:has-text("Admins")';
-    this.filterUserButton = 'button:has-text("Users")';
-    this.clearFiltersButton = 'button:has-text("Clear")';
+    this.filterTrigger = '[aria-label="Open filters"]';
+    this.clearFiltersButton = 'button:has-text("Clear all filters")';
     this.divisionSelect = 'select[name="division_id"], [role="combobox"]';
     this.userTable = 'table';
     this.userTableRow = 'tbody tr';
@@ -48,8 +34,7 @@ export class AdminUsersPage {
     this.paginationPrev = 'button:has-text("Previous")';
     this.inviteModal = '[role="dialog"]';
     this.inviteEmailInput = 'input[type="email"]';
-    this.inviteRoleSelect = 'select:near(:text("Role"))';
-    this.inviteDivisionSelect = 'select:near(:text("Division"))';
+    this.inviteRoleTrigger = '#invite-role';
     this.inviteSubmitButton = 'button[type="submit"]:has-text("Send Invitation")';
   }
 
@@ -68,15 +53,53 @@ export class AdminUsersPage {
     await expect(this.page.locator(this.inviteModal)).toBeVisible();
   }
 
-  async inviteUser(email: string, role: 'ADMIN' | 'USER', divisionId?: string): Promise<void> {
+  async inviteUser(email: string, role: 'ADMIN' | 'USER', divisionId?: string): Promise<number> {
     await this.clickInviteUser();
     await this.page.fill(this.inviteEmailInput, email);
-    await this.page.selectOption(this.inviteRoleSelect, role);
-    if (divisionId) {
-      await this.page.selectOption(this.inviteDivisionSelect, divisionId);
-    }
+    // Role is a Radix Select (combobox), not a native <select>.
+    await this.page.click(this.inviteRoleTrigger);
+    await this.page.getByRole('option', { name: role === 'ADMIN' ? 'Admin' : 'User' }).click();
+    void divisionId;
+    this.lastInviteStatus = 0;
+    const responsePromise = this.page.waitForResponse(
+      (r) => r.url().includes('/api/users/invite') && r.request().method() === 'POST',
+      { timeout: 15000 }
+    );
     await this.page.click(this.inviteSubmitButton);
-    await this.page.waitForTimeout(1000);
+    let status = 0;
+    try {
+      status = (await responsePromise).status();
+    } catch {
+      status = 0;
+    }
+    this.lastInviteStatus = status;
+    if (status === 201) {
+      await expect(this.page.locator(this.inviteModal)).toBeHidden({ timeout: 10000 });
+    } else {
+      // Failed invite (429 rate limit, 5xx, timeout): close the dialog so
+      // subsequent actions in the test are not blocked by the overlay.
+      await this.page.keyboard.press('Escape').catch(() => {});
+      await this.page
+        .locator(this.inviteModal)
+        .waitFor({ state: 'hidden', timeout: 5000 })
+        .catch(() => {});
+    }
+    return status;
+  }
+
+  /**
+   * The filter popover rendered through the DropdownMenu portal. Scoped by its
+   * unique "Status" group heading so it never clashes with the header
+   * user-menu, which also uses role="menu" (kept mounted while hidden).
+   */
+  private filterMenu() {
+    return this.page.locator('[role="menu"]').filter({ hasText: 'Status' });
+  }
+
+  /** Opens the filter dropdown popover. */
+  async openFilters(): Promise<void> {
+    await this.page.click(this.filterTrigger);
+    await this.filterMenu().waitFor({ state: 'visible' });
   }
 
   async searchUsers(searchTerm: string): Promise<void> {
@@ -86,34 +109,33 @@ export class AdminUsersPage {
   }
 
   async filterByRole(role: 'ALL' | 'ADMIN' | 'USER'): Promise<void> {
-    const filterMap = {
-      'ALL': this.filterAllRolesButton,
-      'ADMIN': this.filterAdminButton,
-      'USER': this.filterUserButton,
-    };
-    await this.page.click(filterMap[role]);
-    await this.page.waitForTimeout(500);
+    const labelMap = { ALL: 'All', ADMIN: 'Admins', USER: 'Users' } as const;
+    await this.openFilters();
+    await this.filterMenu().getByRole('menuitem', { name: labelMap[role] }).first().click();
   }
 
   async filterByStatus(status: 'ALL' | 'ACTIVE' | 'BANNED' | 'PENDING' | 'DELETED'): Promise<void> {
-    const filterMap = {
-      'ALL': this.filterAllStatusButton,
-      'ACTIVE': this.filterActiveButton,
-      'BANNED': this.filterBannedButton,
-      'PENDING': this.filterPendingButton,
-      'DELETED': this.filterDeletedButton,
-    };
-    await this.page.click(filterMap[status]);
-    await this.page.waitForTimeout(500);
+    const labelMap = {
+      ALL: 'All',
+      ACTIVE: 'Active',
+      BANNED: 'Banned',
+      PENDING: 'Pending',
+      DELETED: 'Deleted',
+    } as const;
+    await this.openFilters();
+    await this.filterMenu().getByRole('menuitem', { name: labelMap[status] }).first().click();
   }
 
   async clearFilters(): Promise<void> {
-    await this.page.click(this.clearFiltersButton);
-    await this.page.waitForTimeout(500);
+    await this.openFilters();
+    await this.filterMenu().locator(this.clearFiltersButton).click();
   }
 
   async getUserRowByEmail(email: string) {
-    return this.page.locator(this.userTableRow, { hasText: email });
+    return this.page
+      .locator(this.userTableRow)
+      .filter({ hasText: email })
+      .first();
   }
 
   async getUserRowCount(): Promise<number> {
@@ -169,7 +191,7 @@ export class AdminUsersPage {
   }
 
   async assertEmptyState(): Promise<void> {
-    await expect(this.page.locator('text=No users found')).toBeVisible();
+    await expect(this.page.locator('text=No matching users')).toBeVisible();
   }
 
   async assertNotificationAppeared(message: string): Promise<void> {

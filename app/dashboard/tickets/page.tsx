@@ -1,6 +1,6 @@
 import { auth, getCurrentUser } from '@/lib/auth';
 import { getUserTickets } from '@/lib/services/ticketService';
-import { Card, CardContent } from '@/components/ui/Card';
+import { getServerT } from '@/lib/i18n/server';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { UserTicketQueue } from '@/components/UserTicketQueue';
 import { CreateTicketButton } from '@/components/CreateTicketButton';
@@ -10,6 +10,8 @@ export const dynamic = 'force-dynamic';
 export default async function UserTicketsPage() {
   const session = await auth();
   if (!session) return null;
+
+  const { t } = await getServerT();
 
   const currentUser = await getCurrentUser();
   const profileId = currentUser?.id ?? session.user.id;
@@ -25,30 +27,27 @@ export default async function UserTicketsPage() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
-          <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            IT Service Desk
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            My Tickets
+      <section className="page-header">
+        <div>
+          <p className="eyebrow">{t('dashboard.eyebrow')}</p>
+          <h1>
+            {t('tickets.title')}
           </h1>
-          <p className="max-w-xl text-sm text-muted-foreground">
-            Track, review, and manage your submitted IT support requests.
+          <p>
+            {t('tickets.subtitle')}
           </p>
         </div>
-        <div className="sm:shrink-0">
+        <div>
           <CreateTicketButton size="sm" />
         </div>
-      </div>
+      </section>
 
       {loadError ? (
-        <Card>
-          <CardContent>
-            <ErrorState title="Couldn't load tickets" message={loadError} />
-          </CardContent>
-        </Card>
+        <div className="card">
+          <div className="card-content">
+            <ErrorState title={t('dashboard.couldntLoad')} message={loadError} />
+          </div>
+        </div>
       ) : (
         <UserTicketQueue tickets={tickets} />
       )}

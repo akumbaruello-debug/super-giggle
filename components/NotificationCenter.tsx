@@ -6,7 +6,7 @@ import { NotificationItem } from '@/components/NotificationItem';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { Button } from '@/components/ui/Button';
-import { CheckCheck } from 'lucide-react';
+import { CheckCheck, Inbox } from 'lucide-react';
 
 interface NotificationCenterProps {
   userId: string;
@@ -39,11 +39,7 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-muted p-8">
-        <div className="max-w-4xl mx-auto">
-          <LoadingState />
-        </div>
-      </div>
+      <LoadingState message="Loading notifications..." />
     );
   }
 
@@ -83,13 +79,12 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
   };
 
   return (
-    <div className="min-h-screen surface-canvas p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-card rounded-xl shadow-sm border border-border-strong">
-          <div className="border-b border-border-strong bg-blue-50/30 p-6">
-            <div className="flex items-center justify-between mb-4">
+    <div className="space-y-6">
+        <div className="card">
+          <div className="card-header">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
+                <h2 className="text-xl font-semibold text-foreground">Notifications</h2>
                 {unreadCount > 0 && (
                   <p className="text-sm text-muted-foreground mt-1">
                     {unreadCount} unread notification{unreadCount !== 1 ? 's' : ''}
@@ -109,7 +104,7 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
               )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-4">
               <Button
                 onClick={() => setFilter('all')}
                 variant={filter === 'all' ? 'default' : 'outline'}
@@ -127,16 +122,22 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
             </div>
           </div>
 
-          <div className="divide-y">
+          <div className="divide-y divide-border-strong">
             {filteredNotifications.length === 0 ? (
               <div className="p-8">
                 <EmptyState
+                  icon={<Inbox className="h-6 w-6" />}
                   title={filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
+                  description={
+                    filter === 'unread'
+                      ? 'All caught up! New updates will appear here.'
+                      : "You haven't received any notifications yet."
+                  }
                 />
               </div>
             ) : (
               filteredNotifications.map((notification) => (
-                <div key={notification.id} className="p-4 hover:bg-blue-50/30 transition-colors">
+                <div key={notification.id} className="p-3">
                   <NotificationItem
                     notification={notification}
                     onMarkAsRead={handleMarkAsRead}
@@ -148,6 +149,5 @@ export default function NotificationCenter({ userId }: NotificationCenterProps) 
           </div>
         </div>
       </div>
-    </div>
   );
 }

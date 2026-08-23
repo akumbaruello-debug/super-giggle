@@ -1,219 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
+    <script>
+      // Apply persisted theme as early as possible to avoid flash
+      (function() {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Users - Ticketing System</title>
-    <style id="theme-vars">
-/* Design tokens from ticketing system */
-:root {
-  --color-primary: rgb(29, 78, 220);
-  --color-primary-hover: rgb(30, 64, 175);
-  --color-primary-light: rgb(219, 233, 254);
-  --color-gray-50: rgb(249, 250, 251);
-  --color-gray-100: rgb(243, 244, 246);
-  --color-gray-200: rgb(229, 231, 235);
-  --color-gray-300: rgb(209, 213, 219);
-  --color-gray-500: rgb(107, 115, 128);
-  --color-gray-600: rgb(75, 85, 99);
-  --color-gray-700: rgb(55, 65, 81);
-  --color-gray-800: rgb(31, 41, 55);
-  --color-gray-900: rgb(17, 24, 39);
-  --surface-main: rgb(255, 255, 255);
-  --card-bg: var(--surface-main);
-  --border-main: var(--color-gray-200);
-  --text-primary: var(--color-gray-900);
-  /* Semantic aliases required by head contract */
-  --color-background: rgb(255, 255, 255);
-  --color-foreground: rgb(17, 24, 39);
-  --color-card: rgb(255, 255, 255);
-  --color-border: rgb(229, 231, 235);
-  --color-muted: rgb(107, 114, 128);
-  --color-muted-foreground: rgb(75, 85, 99);
-  --color-destructive: rgb(220, 38, 38);
-  --color-radius-sm: 0.375rem;
-  --color-radius-md: 0.5rem;
-  --color-radius-lg: 0.75rem;
-}
-
-/* Base styles */
-* { box-sizing: border-box; }
-body { 
-  margin: 0; 
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
-  background: var(--surface-main);
-  color: var(--text-primary);
-}
-
-/* Utility classes from Tailwind patterns */
-.flex { display: flex; }
-.grid { display: grid; }
-.items-center { align-items: center; }
-.justify-between { justify-content: space-between; }
-.justify-center { justify-content: center; }
-.gap-2 { gap: 0.5rem; }
-.gap-3 { gap: 0.75rem; }
-.gap-4 { gap: 1rem; }
-.gap-5 { gap: 1.25rem; }
-.gap-6 { gap: 1.5rem; }
-.gap-8 { gap: 2rem; }
-.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
-.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
-.space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
-.space-y-8 > :not([hidden]) ~ :not([hidden]) { margin-top: 2rem; }
-.rounded-lg { border-radius: 0.5rem; }
-.rounded-md { border-radius: 0.375rem; }
-.rounded-full { border-radius: 9999px; }
-.shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-.shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
-.bg-card { background: var(--card-bg); }
-.bg-muted { background: var(--color-gray-50); }
-.bg-muted-foreground { color: var(--color-gray-600); }
-.bg-primary { background: var(--color-primary); }
-.bg-primary/10 { background: rgba(29, 78, 220, 0.1); }
-.bg-success-bg { background: rgba(16, 185, 129, 0.05); }
-.bg-warning-bg { background: rgba(245, 158, 11, 0.05); }
-.border { border: 1px solid var(--border-main); }
-.border-border { border-color: var(--border-main); }
-.border-border-strong { border-color: var(--color-gray-300); }
-.border-input { border-color: var(--color-gray-300); }
-.border-success { border-color: rgb(22, 163, 91); }
-.border-warning { border-color: rgb(202, 138, 4); }
-.border-primary/40 { border-color: rgba(59, 130, 246, 0.4); }
-.text-foreground { color: var(--text-primary); }
-.text-muted-foreground { color: var(--color-gray-600); }
-.text-primary { color: var(--color-primary); }
-.text-destructive { color: rgb(220, 38, 38); }
-.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-.text-base { font-size: 1rem; line-height: 1.5rem; }
-.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-.text-xl { font-size: 1.25rem; line-height: 1.75rem; }
-.text-2xl { font-size: 1.5rem; line-height: 2rem; }
-.font-semibold { font-weight: 600; }
-.font-medium { font-weight: 500; }
-.uppercase { text-transform: uppercase; }
-.tracking-tight { letter-spacing: -0.025em; }
-.tracking-wide { letter-spacing: 0.05em; }
-.p-2 { padding: 0.5rem; }
-.p-3 { padding: 0.75rem; }
-.p-4 { padding: 1rem; }
-.p-5 { padding: 1.25rem; }
-.p-6 { padding: 1.5rem; }
-.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
-.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-.px-4 { padding-left: 1rem; padding-right: 1rem; }
-.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.py-4 { padding-top: 1rem; padding-bottom: 1rem; }
-.py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
-.mb-1 { margin-bottom: 0.25rem; }
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-3 { margin-bottom: 0.75rem; }
-.mb-4 { margin-bottom: 1rem; }
-.mb-6 { margin-bottom: 1.5rem; }
-.mt-1 { margin-top: 0.25rem; }
-.mt-2 { margin-top: 0.5rem; }
-.mt-3 { margin-top: 0.75rem; }
-.mt-4 { margin-top: 1rem; }
-.mt-6 { margin-top: 1.5rem; }
-.mt-8 { margin-top: 2rem; }
-.mx-auto { margin-left: auto; margin-right: auto; }
-.w-full { width: 100%; }
-.w-4 { width: 1rem; }
-.w-5 { width: 1.25rem; }
-.w-6 { width: 1.5rem; }
-.h-4 { height: 1rem; }
-.h-5 { height: 1.25rem; }
-.h-6 { height: 1.5rem; }
-.min-w-0 { min-width: 0; }
-.max-w-md { max-width: 28rem; }
-.max-w-xl { max-width: 36rem; }
-.h-screen { height: 100vh; }
-.top-0 { top: 0; }
-.left-0 { left: 0; }
-.absolute { position: absolute; }
-.fixed { position: fixed; }
-.relative { position: relative; }
-.invisible { visibility: hidden; }
-.pointer-events-none { pointer-events: none; }
-.pointer-events-auto { pointer-events: auto; }
-.transition-colors { transition-property: color, background-color, border-color, fill, stroke; }
-.hover\:bg-primary\/10:hover { background-color: rgba(29, 78, 220, 0.1); }
-.z-[1] { z-index: 1; }
-.z-[10] { z-index: 10; }
-.tabular-nums { font-variant-numeric: tabular-nums; }
-
-/* Button styles */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  transition: background-color 150ms, color 150ms;
-  cursor: pointer;
-}
-.btn-primary { background: var(--color-primary); color: white; border: 1px solid var(--color-primary); }
-.btn-primary:hover { background: var(--color-primary-hover); }
-.btn-outline { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
-.btn-outline:hover { background: var(--color-primary); color: white; }
-.btn-ghost { background: transparent; color: var(--text-primary); border: 1px solid var(--border-main); }
-.btn-ghost:hover { background: var(--color-gray-100); }
-.btn-sm { padding: 0.25rem 0.75rem; font-size: 0.875rem; }
-.btn-md { padding: 0.5rem 1rem; font-size: 1rem; }
-.btn-lg { padding: 0.75rem 1.5rem; font-size: 1.125rem; }
-
-/* Card styles */
-.card { background: var(--card-bg); border: 1px solid var(--border-main); border-radius: 0.5rem; }
-
-/* Badge styles */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem 0.375rem;
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-.badge-open { background: rgba(59, 130, 246, 0.1); color: rgb(37, 99, 235); }
-.badge-in-progress { background: rgba(245, 158, 11, 0.1); color: rgb(245, 158, 11); }
-.badge-resolved { background: rgba(16, 185, 129, 0.1); color: rgb(16, 185, 129); }
-.badge-closed { background: rgba(239, 68, 68, 0.1); color: rgb(239, 68, 68); }
-
-/* Input styles */
-.input {
-  display: block;
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  font-size: 1rem;
-  color: var(--text-primary);
-  background: var(--surface-main);
-  border: 1px solid var(--color-gray-300);
-  border-radius: 0.375rem;
-}
-.input:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-
-/* Table styles */
-.table { width: 100%; border-collapse: collapse; }
-.table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--color-gray-200); }
-.table th { font-weight: 600; color: var(--text-primary); }
-
-/* Dialog/Modal */
-.dialog { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); }
-.dialog-content { background: var(--surface-main); border-radius: 0.5rem; max-width: 90vw; max-height: 90vh; overflow-y: auto; }
-
-/* Loading spinner */
-.animate-spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Icons */
-.lucide { display: inline-block; width: 1em; height: 1em; stroke: currentColor; stroke-width: 1.5; fill: none; }
-
-/* Empty state */
-.empty-state { text-align: center; padding: 2rem; }
-.empty-state-icon { opacity: 0.5; }
-    </style>
+    <title>User management · IT Helpdesk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="theme-shared.css">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
     <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
     <style type="text/tailwindcss">
@@ -224,7 +30,6 @@ body {
     --color-primary: var(--color-primary);
     --color-muted: var(--color-muted);
     --color-muted-foreground: var(--color-muted-foreground);
-    --color-destructive: var(--color-destructive);
     --color-border: var(--color-border);
     --radius-sm: var(--color-radius-sm);
     --radius-md: var(--color-radius-md);
@@ -261,10 +66,6 @@ body {
       .text-muted-foreground { color: var(--color-muted-foreground); }
       .border-muted-foreground { border-color: var(--color-muted-foreground); }
       .ring-muted-foreground { --tw-ring-color: var(--color-muted-foreground); }
-      .bg-destructive { background-color: var(--color-destructive); }
-      .text-destructive { color: var(--color-destructive); }
-      .border-destructive { border-color: var(--color-destructive); }
-      .ring-destructive { --tw-ring-color: var(--color-destructive); }
       .bg-border { background-color: var(--color-border); }
       .text-border { color: var(--color-border); }
       .border-border { border-color: var(--color-border); }
@@ -288,228 +89,289 @@ body {
     </style>
 </head>
 <body>
-  <div class="flex min-h-screen">
-    <!-- Sidebar -->
-    <aside class="w-56 border-r border-border bg-card p-4">
-      <div class="mb-6">
-        <div class="flex items-center gap-2">
-          <span class="h-6 w-6 rounded bg-primary"></span>
-          <span class="font-semibold text-foreground">IT Service Desk</span>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line>
+            <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"></line>
+            <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"></line>
+            <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"></line>
+          </svg>
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <span class="brand-title">IT Helpdesk</span>
+          <p class="brand-subtitle">Perikanan Indonesia</p>
+          <span class="admin-pill" style="margin-top: 6px;">ADMIN</span>
         </div>
       </div>
-      <nav class="space-y-1">
-        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
-          <svg class="lucide" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-          Dashboard
-        </a>
-        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
-          <svg class="lucide" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/></svg>
-          Tickets
-        </a>
-        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-primary bg-primary/10">
-          <svg class="lucide" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Users
-        </a>
-        <a href="#" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">
-          <svg class="lucide" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          Divisions
-        </a>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            Dashboard
+          </a>
+          <a href="ticket-list.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+              <path d="M13 5v2"></path>
+              <path d="M13 17v2"></path>
+              <path d="M13 11v2"></path>
+            </svg>
+            My Tickets
+          </a>
+          <a href="admin-dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            Admin Overview
+          </a>
+        </div>
+        <div class="nav-section">
+          <p class="nav-section-label">ADMIN</p>
+          <a href="admin-users.html" class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Users
+          </a>
+          <a href="#" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            Divisions
+          </a>
+        </div>
+        <div class="nav-section">
+          <a href="login.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Logout
+          </a>
+        </div>
       </nav>
-      <div class="mt-8 border-t border-border pt-4">
-        <div class="flex items-center gap-2">
-          <span class="h-6 w-6 rounded-full bg-primary-light text-primary flex items-center justify-center text-xs font-bold">AM</span>
-          <div>
-            <p class="text-sm font-medium text-foreground">Admin User</p>
-            <p class="text-xs text-muted-foreground">admin@example.com</p>
-          </div>
-        </div>
-      </div>
+      <div class="sidebar-footer">v1.0 · Internal use only</div>
     </aside>
 
-    <!-- Main content -->
-    <main class="flex-1 p-6 space-y-6">
-      <header class="flex items-end justify-between gap-4">
-        <div class="space-y-1.5">
-          <p class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-            <span class="inline-block h-1.5 w-1.5 rounded-full bg-primary"></span>
-            ADMIN
-          </p>
-          <h1 class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Users</h1>
-          <p class="max-w-xl text-sm text-muted-foreground">Manage user accounts, roles, divisions, and access status.</p>
+    <div class="main-col">
+      <header class="app-header">
+        <div class="header-brand">
+          <p class="header-eyebrow">Internal Helpdesk</p>
+          <p class="header-title">Welcome back</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button class="btn btn-outline btn-sm">
-            <svg class="lucide h-4 w-4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            Invite user
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+          <button class="icon-btn" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+            </svg>
+            <span class="bell-badge">5</span>
+          </button>
+          <button class="user-menu">
+            <span class="avatar avatar-sm" style="background: rgb(238 242 255); color: rgb(30 64 175);">SA</span>
+            <span class="user-name">Sarah Admin</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.5;"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
         </div>
       </header>
 
-      <!-- Filters -->
-      <section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative">
-            <svg class="lucide absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg>
-            <input type="text" placeholder="Search users..." class="input pl-9 w-64" />
+      <main class="app-main">
+        <section class="page-header">
+          <div>
+            <p class="eyebrow">USER MANAGEMENT</p>
+            <h1>User management</h1>
+            <p>Manage user access, roles, and account status across the helpdesk.</p>
           </div>
-          <select class="input w-auto">
-            <option>All roles</option>
-            <option>Admin</option>
-            <option>Support</option>
-            <option>User</option>
-          </select>
-          <select class="input w-auto">
-            <option>All divisions</option>
-            <option>Engineering</option>
-            <option>HR</option>
-            <option>Finance</option>
-          </select>
-          <select class="input w-auto">
-            <option>All statuses</option>
-            <option>Active</option>
-            <option>Invited</option>
-            <option>Suspended</option>
-          </select>
-          <button class="btn btn-ghost btn-sm">Reset</button>
-        </div>
-        <p class="text-xs text-muted-foreground">18 users</p>
-      </section>
+          <div style="display: flex; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border-main); background: white; border-radius: 8px;">
+              <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Total</span>
+              <span style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;">18</span>
+            </div>
+            <button class="btn btn-outline btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              Refresh
+            </button>
+            <button class="btn btn-primary btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Invite user
+            </button>
+          </div>
+        </section>
 
-      <!-- Table -->
-      <section class="card overflow-hidden">
-        <table class="table">
-          <thead>
-            <tr class="border-b border-border-strong">
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">User</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Role</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Division</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Joined</th>
-              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-200">
-            <tr class="hover:bg-gray-50">
-              <td class="px-5 py-3">
-                <div class="flex items-center gap-3">
-                  <span class="h-8 w-8 rounded-full bg-primary-light text-primary flex items-center justify-center text-xs font-bold">SC</span>
-                  <div>
-                    <p class="text-sm font-medium text-foreground">Sarah Chen</p>
-                    <p class="text-xs text-muted-foreground">sarah.chen@example.com</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-5 py-3"><span class="badge badge-open">Admin</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground">Engineering</td>
-              <td class="px-5 py-3"><span class="badge badge-resolved">Active</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">Jan 2026</td>
-              <td class="px-5 py-3">
-                <div class="flex gap-1">
-                  <button class="btn btn-ghost btn-sm">Edit</button>
-                  <button class="btn btn-ghost btn-sm text-destructive">Ban</button>
-                </div>
-              </td>
-            </tr>
-            <tr class="hover:bg-gray-50">
-              <td class="px-5 py-3">
-                <div class="flex items-center gap-3">
-                  <span class="h-8 w-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold">MB</span>
-                  <div>
-                    <p class="text-sm font-medium text-foreground">Michael Brown</p>
-                    <p class="text-xs text-muted-foreground">michael.brown@example.com</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-5 py-3"><span class="badge badge-in-progress">Support</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground">Engineering</td>
-              <td class="px-5 py-3"><span class="badge badge-resolved">Active</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">Dec 2025</td>
-              <td class="px-5 py-3">
-                <div class="flex gap-1">
-                  <button class="btn btn-ghost btn-sm">Edit</button>
-                  <button class="btn btn-ghost btn-sm text-destructive">Ban</button>
-                </div>
-              </td>
-            </tr>
-            <tr class="hover:bg-gray-50">
-              <td class="px-5 py-3">
-                <div class="flex items-center gap-3">
-                  <span class="h-8 w-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold">EW</span>
-                  <div>
-                    <p class="text-sm font-medium text-foreground">Emma Wilson</p>
-                    <p class="text-xs text-muted-foreground">emma.wilson@example.com</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-5 py-3"><span class="badge badge-open">User</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground">HR</td>
-              <td class="px-5 py-3"><span class="badge badge-closed">Suspended</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">Nov 2025</td>
-              <td class="px-5 py-3">
-                <div class="flex gap-1">
-                  <button class="btn btn-ghost btn-sm">Edit</button>
-                  <button class="btn btn-ghost btn-sm">Restore</button>
-                </div>
-              </td>
-            </tr>
-            <tr class="hover:bg-gray-50">
-              <td class="px-5 py-3">
-                <div class="flex items-center gap-3">
-                  <span class="h-8 w-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold">JL</span>
-                  <div>
-                    <p class="text-sm font-medium text-foreground">James Lee</p>
-                    <p class="text-xs text-muted-foreground">james.lee@example.com</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-5 py-3"><span class="badge badge-open">User</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground">Finance</td>
-              <td class="px-5 py-3"><span class="badge badge-in-progress">Invited</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">—</td>
-              <td class="px-5 py-3">
-                <div class="flex gap-1">
-                  <button class="btn btn-ghost btn-sm">Edit</button>
-                  <button class="btn btn-ghost btn-sm text-destructive">Delete</button>
-                </div>
-              </td>
-            </tr>
-            <tr class="hover:bg-gray-50">
-              <td class="px-5 py-3">
-                <div class="flex items-center gap-3">
-                  <span class="h-8 w-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold">MG</span>
-                  <div>
-                    <p class="text-sm font-medium text-foreground">Maria Garcia</p>
-                    <p class="text-xs text-muted-foreground">maria.garcia@example.com</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-5 py-3"><span class="badge badge-open">User</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground">Marketing</td>
-              <td class="px-5 py-3"><span class="badge badge-resolved">Active</span></td>
-              <td class="px-5 py-3 text-xs text-muted-foreground whitespace-nowrap">Oct 2025</td>
-              <td class="px-5 py-3">
-                <div class="flex gap-1">
-                  <button class="btn btn-ghost btn-sm">Edit</button>
-                  <button class="btn btn-ghost btn-sm text-destructive">Ban</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <!-- Pagination -->
-        <div class="flex items-center justify-between border-t border-border px-5 py-3">
-          <p class="text-xs text-muted-foreground">Showing 1-5 of 18</p>
-          <div class="flex gap-1">
-            <button class="btn btn-ghost btn-sm disabled:opacity-50" disabled>‹ Prev</button>
-            <button class="btn btn-primary btn-sm">1</button>
-            <button class="btn btn-ghost btn-sm">2</button>
-            <button class="btn btn-ghost btn-sm">3</button>
-            <button class="btn btn-ghost btn-sm">4</button>
-            <button class="btn btn-ghost btn-sm">Next ›</button>
+        <div class="toolbar" style="margin-bottom: 20px;">
+          <div class="toolbar-row">
+            <div class="search-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" class="input" placeholder="Search users" />
+            </div>
+            <button class="btn btn-outline btn-sm" style="height: 40px; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+              <span>Filter</span>
+              <span style="display: inline-flex; min-width: 20px; height: 20px; padding: 0 6px; align-items: center; justify-content: center; border-radius: 9999px; background: rgba(29, 78, 220, 0.15); color: var(--color-primary); font-size: 10px; font-weight: 600;">2</span>
+            </button>
           </div>
         </div>
-      </section>
-    </main>
+
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th style="width: 110px;">Role</th>
+                <th style="width: 130px;">Status</th>
+                <th style="width: 130px;">Division</th>
+                <th style="width: 120px;">Created</th>
+                <th style="width: 60px; text-align: right;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="avatar avatar-sm" style="background: rgb(238 242 255); color: rgb(30 64 175);">SA</span>
+                    <span style="font-weight: 500;">Sarah Admin</span>
+                  </div>
+                </td>
+                <td style="font-size: 13px; color: var(--text-secondary);">sarah.admin@perikanan.id</td>
+                <td><span class="badge role-admin">Admin</span></td>
+                <td><span class="badge user-active">Active</span></td>
+                <td style="font-size: 13px;">IT Operations</td>
+                <td style="font-size: 12px; color: var(--text-secondary);">May 02, 2026</td>
+                <td>
+                  <button class="icon-btn" aria-label="More" style="width: 32px; height: 32px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="avatar avatar-sm">AT</span>
+                    <span style="font-weight: 500;">Alex Tan</span>
+                  </div>
+                </td>
+                <td style="font-size: 13px; color: var(--text-secondary);">alex.tan@perikanan.id</td>
+                <td><span class="badge role-user">User</span></td>
+                <td><span class="badge user-active">Active</span></td>
+                <td style="font-size: 13px;">IT Operations</td>
+                <td style="font-size: 12px; color: var(--text-secondary);">Jun 11, 2026</td>
+                <td>
+                  <button class="icon-btn" aria-label="More" style="width: 32px; height: 32px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="avatar avatar-sm" style="background: rgb(255 251 235); color: rgb(180 87 0);">DL</span>
+                    <span style="font-weight: 500;">Dewi Lestari</span>
+                  </div>
+                </td>
+                <td style="font-size: 13px; color: var(--text-secondary);">dewi.lestari@perikanan.id</td>
+                <td><span class="badge role-user">User</span></td>
+                <td><span class="badge user-active">Active</span></td>
+                <td style="font-size: 13px;">Finance</td>
+                <td style="font-size: 12px; color: var(--text-secondary);">Jul 04, 2026</td>
+                <td>
+                  <button class="icon-btn" aria-label="More" style="width: 32px; height: 32px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="avatar avatar-sm">MS</span>
+                    <span style="font-weight: 500;">Maya Sari</span>
+                  </div>
+                </td>
+                <td style="font-size: 13px; color: var(--text-secondary);">maya.sari@perikanan.id</td>
+                <td><span class="badge role-user">User</span></td>
+                <td><span class="badge user-pending">Pending</span></td>
+                <td style="font-size: 13px; color: var(--text-secondary);">—</td>
+                <td style="font-size: 12px; color: var(--text-secondary);">Aug 12, 2026</td>
+                <td>
+                  <button class="icon-btn" aria-label="More" style="width: 32px; height: 32px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <span class="avatar avatar-sm" style="background: rgb(254 241 241); color: rgb(185 27 27);">JD</span>
+                    <span style="font-weight: 500;">John Doe</span>
+                  </div>
+                </td>
+                <td style="font-size: 13px; color: var(--text-secondary);">john.doe@perikanan.id</td>
+                <td><span class="badge role-user">User</span></td>
+                <td><span class="badge user-banned">Banned</span></td>
+                <td style="font-size: 13px;">Operations</td>
+                <td style="font-size: 12px; color: var(--text-secondary);">Apr 18, 2026</td>
+                <td>
+                  <button class="icon-btn" aria-label="More" style="width: 32px; height: 32px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-strong); font-size: 12px; color: var(--text-secondary);">
+          <span>Showing <strong style="color: var(--text-primary);">1</strong> – <strong style="color: var(--text-primary);">5</strong> of <strong style="color: var(--text-primary);">18</strong> users</span>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button class="btn btn-outline btn-sm" style="height: 32px;" disabled>Previous</button>
+            <span style="padding: 0 8px;">Page 1 of 2</span>
+            <button class="btn btn-outline btn-sm" style="height: 32px;">Next</button>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
+  <script>
+    (function() {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncIcon() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+        btn.innerHTML = isDark
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      }
+      syncIcon();
+      btn.addEventListener('click', function() {
+        var root = document.documentElement;
+        var isDark = root.classList.toggle('dark');
+        if (isDark) root.classList.remove('light');
+        else root.classList.add('light');
+        try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        syncIcon();
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -5,9 +5,10 @@ import { redirect } from 'next/navigation';
 
 import { auth, getCurrentUser } from '@/lib/auth';
 import { getUserTickets } from '@/lib/services/ticketService';
+import { getServerT } from '@/lib/i18n/server';
+import { createTranslator } from '@/lib/i18n/dictionaries';
 import StatisticCard from '@/components/ui/StatisticCard';
 import { Button } from '@/components/ui/Button';
-import { Card, CardContent } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StatusBadge, PriorityBadge } from '@/components/ui/Badge';
@@ -68,7 +69,8 @@ export default async function DashboardHomePage() {
   );
 }
 
-function DashboardShell({ tickets, error }: { tickets: Ticket[]; error: boolean }) {
+async function DashboardShell({ tickets, error }: { tickets: Ticket[]; error: boolean }) {
+  const { t } = await getServerT();
   const total = tickets.length;
   const openCount = tickets.filter((t) => t.status === 'OPEN').length;
   const inProgressCount = tickets.filter((t) => t.status === 'PROCESS').length;
@@ -79,36 +81,32 @@ function DashboardShell({ tickets, error }: { tickets: Ticket[]; error: boolean 
 
   return (
     <div className="space-y-6 md:space-y-8">
-      <DashboardHeader />
+      <DashboardHeader t={t} />
 
       <StatsSection
         total={total}
         open={openCount}
         inProgress={inProgressCount}
         resolved={resolvedCount}
+        t={t}
       />
 
-      <RecentTicketsSection tickets={tickets} recent={recent} error={error} />
+      <RecentTicketsSection tickets={tickets} recent={recent} error={error} t={t} />
     </div>
   );
 }
 
-function DashboardHeader() {
+type TFn = ReturnType<typeof createTranslator>;
+
+function DashboardHeader({ t }: { t: TFn }) {
   return (
-    <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          IT Service Desk
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Dashboard
-        </h1>
-        <p className="max-w-xl text-sm text-muted-foreground">
-          View your ticket workload and get to your most recent requests quickly.
-        </p>
+    <section className="page-header">
+      <div>
+        <p className="eyebrow">{t('dashboard.eyebrow')}</p>
+        <h1>{t('dashboard.title')}</h1>
+        <p>{t('dashboard.subtitle')}</p>
       </div>
-      <div className="sm:shrink-0">
+      <div>
         <CreateTicketButton size="sm" />
       </div>
     </section>
@@ -120,22 +118,25 @@ function StatsSection({
   open,
   inProgress,
   resolved,
+  t,
 }: {
   total: number;
   open: number;
   inProgress: number;
   resolved: number;
+  t: TFn;
 }) {
   const cards: {
     label: string;
     value: number;
+    description: string;
     icon: ReactNode;
     accent: 'primary' | 'info' | 'warning' | 'success';
   }[] = [
-    { label: 'Total', value: total, icon: <LayoutGrid className="h-4 w-4" />, accent: 'primary' },
-    { label: 'Open', value: open, icon: <TicketIcon className="h-4 w-4" />, accent: 'info' },
-    { label: 'In progress', value: inProgress, icon: <Clock className="h-4 w-4" />, accent: 'warning' },
-    { label: 'Resolved', value: resolved, icon: <CheckCircle2 className="h-4 w-4" />, accent: 'success' },
+    { label: t('dashboard.total'), value: total, description: t('dashboard.allRequests'), icon: <LayoutGrid className="h-4 w-4" />, accent: 'primary' },
+    { label: t('dashboard.open'), value: open, description: t('dashboard.awaitingPickup'), icon: <TicketIcon className="h-4 w-4" />, accent: 'info' },
+    { label: t('dashboard.inProgress'), value: inProgress, description: t('dashboard.currentlyWorked'), icon: <Clock className="h-4 w-4" />, accent: 'warning' },
+    { label: t('dashboard.resolved'), value: resolved, description: t('dashboard.completedOrClosed'), icon: <CheckCircle2 className="h-4 w-4" />, accent: 'success' },
   ];
 
   return (
@@ -143,12 +144,13 @@ function StatsSection({
       <h2 id="overview-heading" className="sr-only">
         Ticket overview statistics
       </h2>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="kpi-grid">
         {cards.map((c) => (
           <StatisticCard
             key={c.label}
             title={c.label}
             value={c.value}
+            description={c.description}
             icon={c.icon}
             accent={c.accent}
           />
@@ -162,73 +164,78 @@ function RecentTicketsSection({
   tickets,
   recent,
   error,
+  t,
 }: {
   tickets: Ticket[];
   recent: Ticket[];
   error: boolean;
+  t: TFn;
 }) {
   return (
-    <section aria-labelledby="recent-heading" className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 id="recent-heading" className="text-lg font-semibold text-foreground">
-          Recent tickets
-        </h2>
-        <Button asChild variant="ghost" size="sm" className="text-primary hover:text-primary">
+    <section className="section">
+      <div className="section-head">
+        <div className="left">
+          <h2 className="section-title">{t('dashboard.recentTickets')}</h2>
+        </div>
+        <Button asChild variant="ghost" size="sm" className="text-primary">
           <Link href="/dashboard/tickets">
-            View all
+            {t('common.viewAll')}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </Button>
       </div>
 
-      <Card className="border-border-strong shadow-sm">
-        <CardContent className="p-2 sm:p-3">
+      <div className="card">
+        <div className="card-content">
           {error ? (
-            <ErrorState title="Couldn't load tickets" message="Please try again in a moment." />
+            <ErrorState title={t('dashboard.couldntLoad')} message={t('dashboard.tryAgain')} />
           ) : tickets.length === 0 ? (
             <EmptyState
               icon={<FileText className="h-5 w-5" />}
-              title="You don't have any tickets yet"
-              description="When you create a ticket, it will appear here for quick access."
+              title={t('dashboard.noTicketsYet')}
+              description={t('dashboard.noTicketsDesc')}
               action={
                 <CreateTicketButton size="sm" />
               }
               className="py-8"
             />
           ) : (
-            <ul className="divide-y divide-border-strong">
+            <ul className="divide">
               {recent.map((ticket) => (
                 <li key={ticket.id}>
                   <Link
                     href={`/dashboard/tickets/${ticket.id}`}
-                    className="group flex items-center gap-3 rounded-md px-3 py-3 text-left transition-colors hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                    className="recent-link"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-muted-foreground">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {ticket.title}
+                      </p>
+                      <div className="mt-1 flex items-center gap-2 flex-wrap">
+                        <span className="recent-meta">
                           {ticket.ticket_number}
                         </span>
-                        <span className="text-muted-foreground" aria-hidden="true">
+                        <span className="dot-sep" aria-hidden="true">
                           ·
                         </span>
                         <StatusBadge status={statusToBadge[ticket.status as TicketStatus]} />
                         <PriorityBadge priority={priorityToBadge[ticket.priority as TicketPriority]} />
+                        <span className="dot-sep" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {t('tickets.updated')} {relativeTime(ticket.updated_at)}
+                        </span>
                       </div>
-                      <p className="mt-1 truncate text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                        {ticket.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        Updated {relativeTime(ticket.updated_at)}
-                      </p>
                     </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/60 group-hover:text-primary transition-colors" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </section>
   );
 }

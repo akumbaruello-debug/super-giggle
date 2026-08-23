@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+﻿import { test, expect } from '@playwright/test';
 import { LoginPage } from '../page-objects/login.page';
 import { getTestUser } from '../fixtures/test-users';
 import { createTestUser, deleteTestUserByEmail } from '../helpers/database.helper';
@@ -21,14 +21,14 @@ test.describe('Admin Overview E2E', () => {
   test('should display KPI stat cards', async ({ page }) => {
     await page.goto('/admin/dashboard');
 
-    const kpiCards = page.locator('div.grid.grid-cols-2');
+    const kpiCards = page.locator('.kpi-grid');
     await expect(kpiCards).toContainText('Total Tickets');
     await expect(kpiCards).toContainText('Open Tickets');
     await expect(kpiCards).toContainText('In Progress');
     await expect(kpiCards).toContainText('Resolved');
-    await expect(kpiCards).toContainText('Total Users');
-    await expect(kpiCards).toContainText('Active Users');
-    await expect(kpiCards).toContainText('Banned Users');
+    // User stats are rendered in the separate User overview card, not in the KPI grid.
+    await expect(page.getByText('User overview').first()).toBeVisible();
+    await expect(page.locator('text=/\\d+ total/').first()).toBeVisible();
   });
 
   test('should show ticket analytics charts section', async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe('Admin Overview E2E', () => {
   test('should show recent tickets section with view all link', async ({ page }) => {
     await page.goto('/admin/dashboard');
 
-    await expect(page.getByText('Latest ticket activity').first()).toBeVisible();
+    await expect(page.getByText('Recent tickets').first()).toBeVisible();
     await expect(
       page.locator('a[href="/admin/tickets"]').last(),
     ).toBeVisible();
@@ -82,7 +82,9 @@ test.describe('Admin Overview E2E', () => {
   test('should prevent regular user from accessing admin dashboard', async ({ page }) => {
     const regularUser = getTestUser('regularUser');
     await createTestUser(regularUser);
-    await loginPage.login(regularUser.email, regularUser.password);
+    await page.goto('/logout');
+    await page.waitForURL('/login', { timeout: 15000 }).catch(() => {});
+    await loginPage.loginWithTestUser(regularUser);
     await page.waitForTimeout(1000);
 
     await page.goto('/admin/dashboard');

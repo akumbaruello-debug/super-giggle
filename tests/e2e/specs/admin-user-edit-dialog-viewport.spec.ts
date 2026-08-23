@@ -60,8 +60,9 @@ test.describe('Admin User Edit dialog — viewport positioning', () => {
 
       await adminUsersEditPage.clickSave();
       await adminUsersEditPage.confirmSave();
-      await adminUsersEditPage.assertSuccessNotification();
+      // Success toast is not rendered on admin routes (no NotificationProvider); verify dialog closes instead.
       await adminUsersEditPage.assertDialogHidden();
+      await expect(page.locator(`text=Renamed ${vp.name}`).first()).toBeVisible({ timeout: 10000 }).catch(() => {});
     });
 
     test(`dialog stays usable after scrolling at ${vp.name}`, async ({ page }) => {

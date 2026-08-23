@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Card, CardHeader, CardTitle, CardDescription, CardBody } from '@/components/ui/Card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import { LoadingState } from '@/components/common/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -180,106 +182,124 @@ function EditUserPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Edit User</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleBackToDetail}>
-            View Details
-          </Button>
-          <Button variant="outline" onClick={handleBack}>
-            Back
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="text-sm font-medium">Full Name</label>
-          <Input
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="John Doe"
-            required
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium">Email</label>
-          <Input
-            type="email"
-            value={email}
-            disabled
-          />
-        </div>
-
-        <div>
-          <label className="text-sm font-medium">Role</label>
-          <Select value={role} onValueChange={(value) => setRole(value as 'ADMIN' | 'USER')}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="USER">User</SelectItem>
-              <SelectItem value="ADMIN">Admin</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <label className="text-sm font-medium">Status</label>
-          <Select
-            value={statusValue}
-            onValueChange={(value) => setStatusValue(value as 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION')}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ACTIVE">Active</SelectItem>
-              <SelectItem value="BANNED">Banned</SelectItem>
-              <SelectItem value="PENDING_INVITATION">Pending Invitation</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <label className="text-sm font-medium">Division</label>
-          {divisions.length > 0 ? (
-            <Select value={divisionId || 'none'} onValueChange={(value) => setDivisionId(value === 'none' ? '' : value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="No Division" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">No Division</SelectItem>
-                {divisions.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <p className="text-sm text-muted-foreground">No divisions configured</p>
-          )}
-        </div>
-
-        <div>
-          <label className="text-sm font-medium">Created</label>
-          <p className="text-sm text-muted-foreground">
-            {new Date(user.created_at).toLocaleDateString()}
+      <header className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" size="sm" onClick={handleBack} className="w-fit shrink-0">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          All users
+        </Button>
+        <Button variant="outline" size="sm" onClick={handleBackToDetail} className="w-fit shrink-0">
+          View details
+        </Button>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+            {user.full_name}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Edit user account information and permissions
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="flex gap-4 pt-4 border-t">
-        <Button onClick={handleSave} disabled={submitting}>
-          {submitting ? 'Saving...' : 'Save Changes'}
-        </Button>
-        <Button variant="outline" onClick={handleResetPassword}>
-          Reset Password
-        </Button>
-        <Button variant={statusValue === 'BANNED' ? 'default' : 'destructive'} onClick={handleBan}>
-          {statusValue === 'BANNED' ? 'Unban User' : 'Ban User'}
-        </Button>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>User information</CardTitle>
+          <CardDescription>Update user profile details and access permissions.</CardDescription>
+        </CardHeader>
+        <CardBody>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+            <div className="space-y-1.5">
+              <label htmlFor="edit-user-full-name" className="text-sm font-medium">Full name</label>
+              <Input
+                id="edit-user-full-name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g. John Smith"
+                maxLength={255}
+                autoComplete="name"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-user-email" className="text-sm font-medium">Email</label>
+              <Input id="edit-user-email" type="email" value={email} disabled readOnly />
+              <p className="text-xs text-muted-foreground">Email cannot be changed from here.</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-user-role" className="text-sm font-medium">Role</label>
+              <Select value={role} onValueChange={(value) => setRole(value as 'ADMIN' | 'USER')}>
+                <SelectTrigger id="edit-user-role">
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ADMIN">Administrator</SelectItem>
+                  <SelectItem value="USER">User</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-user-status" className="text-sm font-medium">Account status</label>
+              <Select
+                value={statusValue}
+                onValueChange={(value) => setStatusValue(value as 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION')}
+              >
+                <SelectTrigger id="edit-user-status">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVE">Active</SelectItem>
+                  <SelectItem value="BANNED">Banned</SelectItem>
+                  <SelectItem value="PENDING_INVITATION">Pending invitation</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-user-division" className="text-sm font-medium">Division</label>
+              {divisions.length > 0 ? (
+                <Select value={divisionId || 'none'} onValueChange={(value) => setDivisionId(value === 'none' ? '' : value)}>
+                  <SelectTrigger id="edit-user-division">
+                    <SelectValue placeholder="Not assigned" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Not assigned</SelectItem>
+                    {divisions.map((d) => (
+                      <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <p className="text-sm text-muted-foreground">No divisions configured</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="edit-user-created" className="text-sm font-medium">Joined date</label>
+              <Input id="edit-user-created" type="text" value={new Date(user.created_at).toLocaleDateString()} disabled readOnly />
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-border-strong pt-5">
+            <Button variant="outline" onClick={handleBack} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button variant="outline" onClick={handleResetPassword}>
+              Reset Password
+            </Button>
+            <Button
+              variant={statusValue === 'BANNED' ? 'default' : 'destructive'}
+              onClick={handleBan}
+            >
+              {statusValue === 'BANNED' ? 'Unban User' : 'Ban User'}
+            </Button>
+            <Button onClick={handleSave} disabled={submitting} loading={submitting}>
+              Save changes
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
 
       <ConfirmationDialog
         open={saveChangesConfirm}

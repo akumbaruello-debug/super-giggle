@@ -29,6 +29,9 @@ export async function GET(request: NextRequest) {
         profiles!tickets_creator_id_fkey (
           email,
           full_name
+        ),
+        divisions!tickets_division_id_fkey (
+          name
         )
       `)
       .order('created_at', { ascending: false });

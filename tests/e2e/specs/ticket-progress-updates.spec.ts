@@ -83,8 +83,8 @@ test.describe('Ticket progress updates', () => {
       const textarea = page.locator('textarea').first();
       await textarea.fill(message1);
 
-      const statusSelect = page.locator('select').filter({ has: page.locator('option', { hasText: 'PROCESS' }) });
-      await statusSelect.first().selectOption('PROCESS');
+      const statusSelect = page.getByLabel('New status');
+      await statusSelect.selectOption('PROCESS');
 
       const submit = page.getByRole('button', { name: /save update/i });
       await submit.click();
@@ -145,7 +145,7 @@ test.describe('Ticket progress updates', () => {
       await page.goto('/admin/dashboard');
       await page.waitForLoadState('networkidle');
 
-      const recentSection = page.locator('section', { hasText: 'Latest ticket activity' });
+      const recentSection = page.locator('section', { hasText: 'Recent tickets' });
       await expect(recentSection.getByText(ticketNumber)).toBeVisible();
     } finally {
       await deleteTicket(ticketId);
@@ -255,6 +255,84 @@ test.describe('Ticket progress updates', () => {
         .eq('type', 'TICKET_UPDATE');
 
       expect(notifications?.length).toBe(1);
+    } finally {
+      await deleteTicket(ticketId);
+    }
+  });
+
+  test('Inline edit from ticket list Last Update column (save, cancel, empty reject)', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.loginWithTestUser(getTestUser('admin'));
+
+    const ticketNumber = `TCK-${String(Date.now()).slice(-4)}-INL`;
+    const ticketId = await createTicketForUser('user@test.com', ticketNumber);
+
+    try {
+      await page.goto('/admin/tickets');
+      await page.waitForLoadState('networkidle');
+
+      const row = () => page.locator('table tbody tr', { hasText: ticketNumber }).first();
+
+      // Entire Last Update cell is clickable, including "No update yet" state
+      const lastUpdateCell = row().getByRole('button', { name: 'Edit last update' });
+      await expect(lastUpdateCell).toContainText('No update yet');
+      await lastUpdateCell.click();
+
+      const editor = row().locator('textarea[placeholder="Enter update note..."]');
+      await expect(editor).toBeVisible();
+
+      // Status dropdown remains available while editing
+      await expect(row().locator('select')).toBeVisible();
+
+      // Empty message cannot be submitted (Save disabled)
+      const saveBtn = row().getByRole('button', { name: 'Save' });
+      const cancelBtn = row().getByRole('button', { name: 'Cancel' });
+      await expect(saveBtn).toBeDisabled();
+
+      // Cancel restores the original state without any request
+      await editor.fill('This draft should be discarded.');
+      await cancelBtn.click();
+      await expect(row().getByText('No update yet')).toBeVisible();
+      await expect(editor).toHaveCount(0);
+
+      const { data: updatesAfterCancel } = await supabaseAdmin
+        .from('ticket_updates')
+        .select('*')
+        .eq('ticket_id', ticketId);
+      expect(updatesAfterCancel?.length ?? 0).toBe(0);
+
+      // Re-open, enter a real update with a status change, and save
+      await lastUpdateCell.click();
+      const inlineMessage = 'Inline update saved from list view.';
+      await editor.fill(inlineMessage);
+      await row().locator('select').selectOption('PROCESS');
+      await expect(saveBtn).toBeEnabled();
+      await saveBtn.click();
+
+      // Authoritative re-fetch displays trigger-maintained values in the list
+      await page.waitForTimeout(2000);
+      await expect(row().getByText(inlineMessage)).toBeVisible();
+
+      const { data: updates, error } = await supabaseAdmin
+        .from('ticket_updates')
+        .select('*')
+        .eq('ticket_id', ticketId);
+      expect(error).toBeNull();
+      expect(updates?.length).toBe(1);
+      expect(updates?.[0]?.message).toBe(inlineMessage);
+
+      const { data: ticketRow } = await supabaseAdmin
+        .from('tickets')
+        .select('last_update_message, status')
+        .eq('id', ticketId)
+        .single();
+      expect(ticketRow?.last_update_message).toBe(inlineMessage);
+      expect(ticketRow?.status).toBe('PROCESS');
+
+      // Editing again pre-fills the latest update text
+      await row().getByRole('button', { name: /Edit last update/ }).click();
+      await expect(editor).toHaveValue(inlineMessage);
+      await cancelBtn.click();
     } finally {
       await deleteTicket(ticketId);
     }

@@ -8,7 +8,19 @@ import { Sheet, SheetTrigger, SheetContent } from '@/components/ui/Sheet';
 import { ScrollArea } from '@/components/ui/ScrollArea';
 import { AppNavItem } from './NavItem';
 import { AppSidebarHeader } from './AppSidebarHeader';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 import type { NavSection } from './nav-config';
+
+// Same mapping as AppSidebar — keep both in sync if nav titles change.
+const NAV_TITLE_KEYS: Record<string, string> = {
+  Dashboard: 'navigation.dashboard',
+  'My Tickets': 'navigation.myTickets',
+  'Admin Overview': 'navigation.adminOverview',
+  Users: 'navigation.users',
+  Divisions: 'navigation.divisions',
+  Tickets: 'navigation.tickets',
+  Logout: 'navigation.logout',
+};
 
 export interface MobileNavProps {
   sections: NavSection[];
@@ -19,6 +31,7 @@ export function MobileNav({ sections, userRole }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const prevPath = useRef(pathname);
+  const { t } = useLocale();
 
   useEffect(() => {
     if (pathname !== prevPath.current) {
@@ -54,17 +67,21 @@ export function MobileNav({ sections, userRole }: MobileNavProps) {
           <div className="flex h-full flex-col">
             <AppSidebarHeader userRole={userRole} />
             <ScrollArea className="flex-1">
-              <nav className="flex flex-col gap-7 px-3 py-5">
+              <nav className="sidebar-nav">
                 {sections.map((section, idx) => (
-                  <div key={idx} className="flex flex-col gap-1">
+                  <div key={idx} className="nav-section">
                     {section.label && (
-                      <span className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">
-                        {section.label}
-                      </span>
+                      <span className="nav-section-label">{section.label}</span>
                     )}
                     {section.items.map((item) => {
                       if (item.adminOnly && userRole !== 'ADMIN') return null;
-                      return <AppNavItem key={item.href} item={item} />;
+                      const key = NAV_TITLE_KEYS[item.title];
+                      return (
+                        <AppNavItem
+                          key={item.href}
+                          item={key ? { ...item, title: t(key) } : item}
+                        />
+                      );
                     })}
                   </div>
                 ))}

@@ -3,6 +3,7 @@
 import React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 
 const badgeVariants = cva(
   cn(
@@ -27,45 +28,35 @@ const badgeVariants = cva(
   },
 );
 
-const statusBadgeVariants = cva(
-  cn(
-    'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium',
-    'transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-  ),
-  {
-    variants: {
-      status: {
-        open: 'status-open',
-        in_progress: 'status-processing',
-        resolved: 'status-done',
-        closed: 'status-rejected',
-      },
-    },
-    defaultVariants: {
-      status: 'open',
+// Canvas .badge base: pill layout, dot via ::before, .no-dot disables it.
+// Semantic color classes (status-*, priority-*) come from globals.css.
+const statusBadgeVariants = cva('badge whitespace-nowrap', {
+  variants: {
+    status: {
+      open: 'status-open',
+      in_progress: 'status-processing',
+      resolved: 'status-done',
+      closed: 'status-rejected',
     },
   },
-);
+  defaultVariants: {
+    status: 'open',
+  },
+});
 
-const priorityBadgeVariants = cva(
-  cn(
-    'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
-    'transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-  ),
-  {
-    variants: {
-      priority: {
-        low: 'priority-low',
-        medium: 'priority-medium',
-        high: 'priority-high',
-        critical: 'priority-urgent',
-      },
-    },
-    defaultVariants: {
-      priority: 'low',
+const priorityBadgeVariants = cva('badge whitespace-nowrap', {
+  variants: {
+    priority: {
+      low: 'priority-low',
+      medium: 'priority-medium',
+      high: 'priority-high',
+      critical: 'priority-urgent',
     },
   },
-);
+  defaultVariants: {
+    priority: 'low',
+  },
+});
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
@@ -74,6 +65,20 @@ export interface BadgeProps
 function Badge({ className, variant, ...props }: BadgeProps) {
   return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
+
+const STATUS_LABEL_KEYS = {
+  open: 'tickets.open',
+  in_progress: 'tickets.inProgress',
+  resolved: 'dashboard.resolved',
+  closed: 'tickets.closed',
+} as const;
+
+const PRIORITY_LABEL_KEYS = {
+  low: 'tickets.low',
+  medium: 'tickets.medium',
+  high: 'tickets.high',
+  critical: 'tickets.urgent',
+} as const;
 
 const StatusBadge = ({
   status,
@@ -84,16 +89,10 @@ const StatusBadge = ({
   className?: string;
   dot?: boolean;
 }) => {
-  const labelMap = {
-    open: 'Open',
-    in_progress: 'In Progress',
-    resolved: 'Resolved',
-    closed: 'Closed',
-  };
-  const label = labelMap[status];
+  const { t } = useLocale();
+  const label = t(STATUS_LABEL_KEYS[status]);
   return (
-    <span className={cn(statusBadgeVariants({ status }), 'whitespace-nowrap', className)}>
-      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
+    <span className={cn(statusBadgeVariants({ status }), !dot && 'no-dot', className)}>
       {label}
     </span>
   );
@@ -102,19 +101,16 @@ const StatusBadge = ({
 const PriorityBadge = ({
   priority,
   className,
+  dot = true,
 }: {
   priority: 'low' | 'medium' | 'high' | 'critical';
   className?: string;
+  dot?: boolean;
 }) => {
-  const labelMap = {
-    low: 'Low',
-    medium: 'Medium',
-    high: 'High',
-    critical: 'Critical',
-  };
-  const label = labelMap[priority];
+  const { t } = useLocale();
+  const label = t(PRIORITY_LABEL_KEYS[priority]);
   return (
-    <span className={cn(priorityBadgeVariants({ priority }), 'whitespace-nowrap', className)}>
+    <span className={cn(priorityBadgeVariants({ priority }), !dot && 'no-dot', className)}>
       {label}
     </span>
   );

@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ExternalLink, ImageOff, Loader2, Paperclip } from 'lucide-react';
+import { Loader2, Paperclip, File } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 type FetchState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'empty' }
-  | { status: 'ready'; url: string; expiresIn: number }
+  | { status: 'ready'; url: string; name: string; size: number; type: string; expiresIn: number }
   | { status: 'error'; message: string };
 
 type ApiResponse =
@@ -15,6 +16,14 @@ type ApiResponse =
   | { data: null; error: string };
 
 const REFRESH_BEFORE_EXPIRY_MS = 15_000;
+
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
 
 export function AttachmentPreview({ ticketId }: { ticketId: string }) {
   const [state, setState] = useState<FetchState>({ status: 'idle' });
@@ -46,8 +55,19 @@ export function AttachmentPreview({ ticketId }: { ticketId: string }) {
           return;
         }
 
+        const fileName = data.attachment_path.split('/').pop() || 'attachment';
         const expiresIn = typeof data.expires_in === 'number' ? data.expires_in : 60;
-        setState({ status: 'ready', url: data.url, expiresIn });
+        
+        // We need to fetch the file size and type - for now use placeholder
+        // The API should ideally return these, but we'll derive from name
+        setState({ 
+          status: 'ready', 
+          url: data.url, 
+          name: fileName, 
+          size: 0, 
+          type: fileName.split('.').pop()?.toLowerCase() || 'file',
+          expiresIn 
+        });
       } catch (err) {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : 'Could not load attachment.';
@@ -64,109 +84,73 @@ export function AttachmentPreview({ ticketId }: { ticketId: string }) {
 
   if (state.status === 'idle' || state.status === 'loading') {
     return (
-      <div className="flex items-center gap-3 rounded-md border border-dashed border-border bg-muted/20 p-4 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        <span>Loading attachment…</span>
+      <div className="dashed-note flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-medium text-foreground">Loading attachment…</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Please wait</p>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (state.status === 'empty') {
     return (
-      <div className="flex items-center gap-3 rounded-md border border-dashed border-border bg-muted/20 p-4 text-sm text-muted-foreground">
-        <Paperclip className="h-4 w-4" aria-hidden="true" />
-        <span>No attachment on this ticket.</span>
+      <div className="dashed-note flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card">
+            <Paperclip className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-medium text-foreground">No attachment</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">No file attached to this ticket</p>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (state.status === 'error') {
     return (
-      <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        <ImageOff className="h-4 w-4" aria-hidden="true" />
-        <span>Could not load attachment preview.</span>
-      </div>
-    );
-  }
-
-  const refreshMs = Math.max(1, state.expiresIn) * 1000 - REFRESH_BEFORE_EXPIRY_MS;
-
-  return (
-    <SignedImage
-      key={state.url}
-      url={state.url}
-      refreshMs={refreshMs}
-      ticketId={ticketId}
-    />
-  );
-}
-
-function SignedImage({
-  url,
-  refreshMs,
-  ticketId,
-}: {
-  url: string;
-  refreshMs: number;
-  ticketId: string;
-}) {
-  const [currentUrl, setCurrentUrl] = useState(url);
-  const [errored, setErrored] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/tickets/${ticketId}/attachment`, {
-          method: 'GET',
-          credentials: 'same-origin',
-        });
-        if (!res.ok) return;
-        const json = (await res.json().catch(() => null)) as ApiResponse | null;
-        const next = json && 'data' in json ? json.data?.url : null;
-        if (typeof next === 'string' && next.length > 0) {
-          setCurrentUrl(next);
-        }
-      } catch {
-      }
-    }, refreshMs);
-    return () => clearTimeout(timer);
-  }, [refreshMs, ticketId, currentUrl]);
-
-  if (errored) {
-    return (
-      <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        <ImageOff className="h-4 w-4" aria-hidden="true" />
-        <span>Preview could not be displayed.</span>
+      <div className="dashed-note flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-destructive/30 bg-destructive/5">
+            <File className="h-4 w-4 text-destructive" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-medium text-foreground">Could not load attachment</p>
+            <p className="mt-0.5 text-xs text-destructive">{state.message}</p>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <figure className="space-y-2">
-      <div className="overflow-hidden rounded-md border bg-muted/30">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={currentUrl}
-          alt="Ticket attachment preview"
-          className="block max-h-[480px] w-full object-contain"
-          onError={() => setErrored(true)}
-        />
-      </div>
-      <figcaption className="flex items-center justify-between text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
-          Signed URL expires in ~{Math.round(refreshMs / 1000)}s
+    <div className="dashed-note flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card">
+          <File className="h-4 w-4 text-primary" aria-hidden="true" />
         </span>
-        <a
-          href={currentUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-primary hover:underline"
-        >
-          Open original
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
-      </figcaption>
-    </figure>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-foreground truncate">{state.name}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {state.type.toUpperCase()} · {state.size > 0 ? formatBytes(state.size) : 'Unknown size'}
+          </p>
+        </div>
+      </div>
+      <a
+        href={state.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn-outline btn-sm"
+      >
+        View
+      </a>
+    </div>
   );
 }

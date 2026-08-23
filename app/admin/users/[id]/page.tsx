@@ -2,10 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, KeyRound, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Card, CardHeader, CardTitle, CardDescription, CardBody } from '@/components/ui/Card';
 import { LoadingState } from '@/components/common/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { Badge } from '@/components/ui/Badge';
+import { formatDate } from '@/lib/ticketPresentation';
 
 type User = {
   id: string;
@@ -16,6 +19,30 @@ type User = {
   status: 'ACTIVE' | 'BANNED' | 'PENDING_INVITATION' | 'DELETED';
   division_name?: string;
   created_at: string;
+};
+
+const ROLE_BADGE: Record<User['role'], string> = {
+  ADMIN: 'role-admin',
+  USER: 'role-user',
+};
+
+const ROLE_LABEL: Record<User['role'], string> = {
+  ADMIN: 'Admin',
+  USER: 'User',
+};
+
+const STATUS_BADGE: Record<User['status'], string> = {
+  ACTIVE: 'user-active',
+  BANNED: 'user-banned',
+  PENDING_INVITATION: 'user-pending',
+  DELETED: 'user-deleted',
+};
+
+const STATUS_LABEL: Record<User['status'], string> = {
+  ACTIVE: 'Active',
+  BANNED: 'Banned',
+  PENDING_INVITATION: 'Pending invitation',
+  DELETED: 'Deleted',
 };
 
 function UserDetailPage() {
@@ -69,61 +96,98 @@ function UserDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">User Details</h1>
-        <Button variant="outline" onClick={handleBack}>
-          Back
+      <header className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" size="sm" onClick={handleBack} className="w-fit shrink-0">
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          All users
         </Button>
-      </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+            {user.full_name}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">User profile and account information</p>
+        </div>
+      </header>
 
-      <div className="grid gap-4">
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium uppercase">Name</span>
-          <p className="text-lg font-semibold">{user.full_name}</p>
+      <div className="detail-grid !gap-5">
+        {/* Main column */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>User information</CardTitle>
+              <CardDescription>Basic profile details.</CardDescription>
+            </CardHeader>
+            <CardBody>
+              <dl className="text-sm">
+                <div className="detail-row">
+                  <dt>Full name</dt>
+                  <dd className="text-right font-medium text-foreground">{user.full_name}</dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Email</dt>
+                  <dd className="text-right text-foreground">{user.email}</dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Role</dt>
+                  <dd>
+                    <span className={`badge ${ROLE_BADGE[user.role] ?? 'role-user'}`}>
+                      {ROLE_LABEL[user.role] ?? user.role}
+                    </span>
+                  </dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Division</dt>
+                  <dd className="text-right font-medium text-foreground">
+                    {user.division_name || (
+                      <span className="font-normal text-muted-foreground">Not assigned</span>
+                    )}
+                  </dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Status</dt>
+                  <dd>
+                    <span className={`badge ${STATUS_BADGE[user.status] ?? 'user-pending'}`}>
+                      {STATUS_LABEL[user.status] ?? user.status}
+                    </span>
+                  </dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Joined</dt>
+                  <dd className="text-right font-medium tabular-nums text-foreground">
+                    {formatDate(user.created_at)}
+                  </dd>
+                </div>
+              </dl>
+            </CardBody>
+          </Card>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium uppercase">Email</span>
-          <p className="text-lg font-semibold">{user.email}</p>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium uppercase">Role</span>
-          <Badge variant="outline" className={`text-xs ${user.role === 'ADMIN' ? 'role-admin' : 'role-user'}`}>{user.role}</Badge>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium uppercase">Status</span>
-          <Badge variant="outline" className={`text-xs ${getStatusColor(user.status)}`}>{user.status}</Badge>
-        </div>
-
-        {user.division_name && (
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium uppercase">Division</span>
-            <p className="text-lg font-semibold">{user.division_name}</p>
-          </div>
-        )}
-
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium uppercase">Created At</span>
-          <p className="text-lg font-semibold">{new Date(user.created_at).toLocaleDateString()}</p>
-        </div>
+        {/* Sidebar */}
+        <aside className="flex min-w-0 flex-col gap-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>Actions</CardTitle>
+              <CardDescription>Manage this user&apos;s account.</CardDescription>
+            </CardHeader>
+            <CardBody className="flex flex-col gap-3">
+              <Button asChild size="sm">
+                <Link href={`/admin/users/${user.id}/edit`}>
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit user
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/admin/users/${user.id}/edit`}>
+                  <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                  Reset password
+                </Link>
+              </Button>
+            </CardBody>
+          </Card>
+        </aside>
       </div>
     </div>
   );
-}
-
-function getStatusColor(status: string) {
-  switch (status) {
-    case 'ACTIVE':
-      return 'user-active';
-    case 'BANNED':
-      return 'user-banned';
-    case 'DELETED':
-      return 'user-deleted';
-    default:
-      return 'user-pending';
-  }
 }
 
 export default UserDetailPage;

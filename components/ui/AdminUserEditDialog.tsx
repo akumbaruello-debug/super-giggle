@@ -17,12 +17,12 @@ const AdminUserEditDialog = React.forwardRef<HTMLDivElement, AdminUserEditDialog
       <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay
-            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 transition-all duration-200"
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 transition-all duration-200"
           />
           <DialogPrimitive.Content
             ref={ref}
             className={cn(
-              'fixed left-1/2 top-1/2 z-[101] w-full transform-gpu',
+              'fixed left-1/2 top-1/2 z-50 w-full transform-gpu',
               'max-h-[85vh] w-full max-w-2xl',
               'border border-border-strong bg-card text-foreground shadow-2xl',
               'rounded-xl',

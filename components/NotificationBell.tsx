@@ -4,12 +4,9 @@ import { useState } from 'react';
 import { useUnreadNotificationCount } from '@/lib/hooks/useNotifications';
 import { markAllAsRead } from '@/lib/services/notificationClientService';
 import { Bell } from 'lucide-react';
-import { Button } from './ui/Button';
-import { Badge } from './ui/Badge';
 import { NotificationDropdown } from './NotificationDropdown';
 
 export const NotificationBell = ({ userId }: { userId: string | null }) => {
-  // Direct supabase.user() bypass removed
   const { count: unreadCount } = useUnreadNotificationCount(userId);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -23,22 +20,16 @@ export const NotificationBell = ({ userId }: { userId: string | null }) => {
 
   return (
     <div className="relative">
-      <Button
-        variant="ghost"
-        size="icon"
+      <button
+        className="bell icon-btn"
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        className="relative"
+        aria-label="Notifications"
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
-          <Badge
-            variant="destructive"
-            className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0"
-          >
-            {unreadCount}
-          </Badge>
+          <span className="bell-badge">{unreadCount}</span>
         )}
-      </Button>
+      </button>
       <NotificationDropdown
         userId={userId}
         isOpen={isDropdownOpen}

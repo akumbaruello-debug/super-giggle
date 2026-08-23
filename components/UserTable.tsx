@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { LoadingState } from '@/components/common/LoadingState';
 import { Avatar, AvatarFallback } from '@/components/ui/Avatar';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 
 type User = {
   id: string;
@@ -62,28 +63,29 @@ type UserTableProps = {
   onSort?: (column: 'name' | 'email' | 'role' | 'status' | 'created_at') => void;
 };
 
+// Canvas tokens (globals.css .role-* / .user-*) keep light/dark consistent.
 const roleBadgeClass: Record<string, string> = {
-  ADMIN: 'bg-primary/10 text-primary border-primary/20',
-  USER: 'bg-muted text-muted-foreground border-border',
+  ADMIN: 'role-admin',
+  USER: 'role-user',
 };
 
-const roleLabel: Record<string, string> = {
-  ADMIN: 'Admin',
-  USER: 'User',
+const ROLE_LABEL_KEYS: Record<string, string> = {
+  ADMIN: 'users.admin',
+  USER: 'users.user',
 };
 
 const statusBadgeClass: Record<string, string> = {
-  ACTIVE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  BANNED: 'bg-red-50 text-red-700 border-red-200',
-  PENDING_INVITATION: 'bg-amber-50 text-amber-700 border-amber-200',
-  DELETED: 'bg-muted text-muted-foreground border-border',
+  ACTIVE: 'user-active',
+  BANNED: 'user-banned',
+  PENDING_INVITATION: 'user-pending',
+  DELETED: 'user-deleted',
 };
 
-const statusLabel: Record<string, string> = {
-  ACTIVE: 'Active',
-  BANNED: 'Banned',
-  PENDING_INVITATION: 'Pending',
-  DELETED: 'Deleted',
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  ACTIVE: 'users.active',
+  BANNED: 'users.banned',
+  PENDING_INVITATION: 'users.pending',
+  DELETED: 'users.deleted',
 };
 
 const statusDotClass: Record<string, string> = {
@@ -146,9 +148,10 @@ export const UserTable: React.FC<UserTableProps> = ({
   onSort,
 }) => {
   const [openActionId, setOpenActionId] = useState<string | null>(null);
+  const { t } = useLocale();
 
   if (loading) {
-    return <LoadingState message="Loading users..." />;
+    return <LoadingState message={t('common.loading')} />;
   }
 
   return (
@@ -159,7 +162,7 @@ export const UserTable: React.FC<UserTableProps> = ({
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-[36%] min-w-[220px]">
                 <SortHeader
-                  label="Name"
+                  label={t('users.name')}
                   active={sortBy === 'name'}
                   order={sortOrder}
                   onClick={() => onSort?.('name')}
@@ -167,7 +170,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               </TableHead>
               <TableHead className="w-[24%] min-w-[180px]">
                 <SortHeader
-                  label="Email"
+                  label={t('users.email')}
                   active={sortBy === 'email'}
                   order={sortOrder}
                   onClick={() => onSort?.('email')}
@@ -175,16 +178,16 @@ export const UserTable: React.FC<UserTableProps> = ({
               </TableHead>
               <TableHead className="w-[10%]">
                 <SortHeader
-                  label="Role"
+                  label={t('users.role')}
                   active={sortBy === 'role'}
                   order={sortOrder}
                   onClick={() => onSort?.('role')}
                 />
               </TableHead>
-              <TableHead className="w-[12%]">Division</TableHead>
+              <TableHead className="w-[12%]">{t('users.division')}</TableHead>
               <TableHead className="w-[12%]">
                 <SortHeader
-                  label="Status"
+                  label={t('users.status')}
                   active={sortBy === 'status'}
                   order={sortOrder}
                   onClick={() => onSort?.('status')}
@@ -192,20 +195,20 @@ export const UserTable: React.FC<UserTableProps> = ({
               </TableHead>
               <TableHead className="w-[120px]">
                 <SortHeader
-                  label="Created"
+                  label={t('users.created')}
                   active={sortBy === 'created_at'}
                   order={sortOrder}
                   onClick={() => onSort?.('created_at')}
                 />
               </TableHead>
-              <TableHead className="w-[64px] text-right">Actions</TableHead>
+              <TableHead className="w-[64px] text-right">{t('common.actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
-                  No users found
+                  {t('common.noResults')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -223,35 +226,39 @@ export const UserTable: React.FC<UserTableProps> = ({
                         </AvatarFallback>
                       </Avatar>
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                        <span title={user.full_name || undefined} className="truncate text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                           {user.full_name || '—'}
                         </span>
-                        <span className="truncate text-xs text-muted-foreground sm:hidden">
+                        <span title={user.email} className="truncate text-xs text-muted-foreground sm:hidden">
                           {user.email}
                         </span>
                       </span>
                     </button>
                   </TableCell>
                   <TableCell className="py-3.5">
-                    <span className="truncate text-sm text-muted-foreground">{user.email}</span>
+                    <span title={user.email} className="block truncate text-sm text-muted-foreground">
+                      {user.email}
+                    </span>
                   </TableCell>
                   <TableCell className="py-3.5">
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+                        'inline-flex items-center gap-1.5 rounded-md border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                         roleBadgeClass[user.role] || roleBadgeClass.USER,
                       )}
                     >
-                      {roleLabel[user.role] || user.role}
+                      {t(ROLE_LABEL_KEYS[user.role]) || user.role}
                     </span>
                   </TableCell>
                   <TableCell className="py-3.5 text-sm text-muted-foreground">
-                    {user.division_name || '—'}
+                    <span title={user.division_name || undefined} className="block truncate">
+                      {user.division_name || '—'}
+                    </span>
                   </TableCell>
                   <TableCell className="py-3.5">
                     <span
                       className={cn(
-                        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+                        'inline-flex items-center gap-1.5 rounded-md border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                         statusBadgeClass[user.status] || statusBadgeClass.PENDING_INVITATION,
                       )}
                     >
@@ -262,7 +269,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                         )}
                         aria-hidden="true"
                       />
-                      {statusLabel[user.status] || user.status}
+                      {t(STATUS_LABEL_KEYS[user.status]) || user.status}
                     </span>
                   </TableCell>
                   <TableCell className="py-3.5 text-xs text-muted-foreground whitespace-nowrap tabular-nums">
@@ -295,9 +302,8 @@ export const UserTable: React.FC<UserTableProps> = ({
 
       {onPageChange && totalPages > 0 && (
         <div className="mt-4 flex flex-col-reverse items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground sm:flex-row">
-          <span>
-            Page <span className="font-medium text-foreground tabular-nums">{page}</span> of{' '}
-            <span className="font-medium text-foreground tabular-nums">{totalPages}</span>
+          <span className="tabular-nums">
+            {t('common.pageOf', { page, total: totalPages })}
           </span>
           <div className="flex items-center gap-1.5">
             <Button
@@ -308,7 +314,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               className="h-9"
             >
               <ChevronLeft className="h-4 w-4" />
-              Previous
+              {t('common.previous')}
             </Button>
             <Button
               variant="outline"
@@ -317,7 +323,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               onClick={() => onPageChange(page + 1)}
               className="h-9"
             >
-              Next
+              {t('common.next')}
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -360,6 +366,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
     action();
     onToggle(false);
   };
+  const { t } = useLocale();
 
   const hasAnyAction =
     (onEdit && !isCurrentUser) ||
@@ -391,7 +398,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
     >
       {!hasAnyAction && (
         <DropdownMenuItem disabled>
-          <span className="text-xs text-muted-foreground">No actions available</span>
+          <span className="text-xs text-muted-foreground">{t('users.noActionsAvailable')}</span>
         </DropdownMenuItem>
       )}
 
@@ -399,7 +406,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
         <DropdownMenuItem
           onClick={() => handleAction(() => onView(user.id))}
         >
-          View details
+          {t('users.viewDetails')}
         </DropdownMenuItem>
       )}
 
@@ -410,7 +417,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
             icon={<Edit className="h-4 w-4" />}
             onClick={() => handleAction(() => onEdit(user.id))}
           >
-            Edit
+            {t('common.edit')}
           </DropdownMenuItem>
         </>
       )}
@@ -420,7 +427,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
           icon={<KeyRound className="h-4 w-4" />}
           onClick={() => handleAction(() => onResetPassword(user.id))}
         >
-          Reset password
+          {t('users.resetPasswordAction')}
         </DropdownMenuItem>
       )}
 
@@ -429,7 +436,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
           icon={<Ban className="h-4 w-4" />}
           onClick={() => handleAction(() => onBan(user.id))}
         >
-          Ban user
+          {t('users.ban')}
         </DropdownMenuItem>
       )}
 
@@ -438,7 +445,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
           icon={<RefreshCw className="h-4 w-4" />}
           onClick={() => handleAction(() => onUnban(user.id))}
         >
-          Unban
+          {t('users.unban')}
         </DropdownMenuItem>
       )}
 
@@ -450,7 +457,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
             destructive
             onClick={() => handleAction(() => onDelete(user.id))}
           >
-            Delete
+            {t('users.delete')}
           </DropdownMenuItem>
         </>
       )}
@@ -460,7 +467,7 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
           icon={<RefreshCw className="h-4 w-4" />}
           onClick={() => handleAction(() => onRestore(user.id))}
         >
-          Restore
+          {t('users.restore')}
         </DropdownMenuItem>
       )}
 
@@ -468,17 +475,17 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
         <>
           <DropdownMenuSeparator />
           <div className="px-2 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Change role
+            {t('users.changeRole')}
           </div>
           <DropdownMenuItem
             disabled={user.role === 'USER'}
             onClick={() => handleAction(() => onRoleChange(user.id, 'USER'))}
           >
             <span className="flex w-full items-center justify-between">
-              <span>User</span>
+              <span>{t('users.user')}</span>
               {user.role === 'USER' && (
                 <span className="text-[10px] font-medium uppercase tracking-wide text-primary">
-                  Current
+                  {t('users.current')}
                 </span>
               )}
             </span>
@@ -488,10 +495,10 @@ const UserActionsMenu: React.FC<UserActionsMenuProps> = ({
             onClick={() => handleAction(() => onRoleChange(user.id, 'ADMIN'))}
           >
             <span className="flex w-full items-center justify-between">
-              <span>Admin</span>
+              <span>{t('users.admin')}</span>
               {user.role === 'ADMIN' && (
                 <span className="text-[10px] font-medium uppercase tracking-wide text-primary">
-                  Current
+                  {t('users.current')}
                 </span>
               )}
             </span>

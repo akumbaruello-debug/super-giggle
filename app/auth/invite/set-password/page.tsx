@@ -1,10 +1,12 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export default function SetPasswordPage() {
   const router = useRouter();
@@ -83,28 +85,41 @@ export default function SetPasswordPage() {
           });
         }
       }
+
+      // Password created successfully — enter the application directly.
+      router.replace('/dashboard');
     } catch {
       setError('An unexpected error occurred');
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-muted">
-      <form onSubmit={handleSubmit} className="w-full max-w-md bg-card p-8 rounded-lg shadow-md border">
-        <h2 className="text-2xl font-semibold mb-6 text-foreground text-center">
+    <div className="auth-page flex-col gap-6">
+      <ThemeToggle variant="floating" />
+      <a href="/" aria-label="Perikanan Indonesia — home" className="block">
+        <Image
+          src="/company-logo.png"
+          alt="Perikanan Indonesia — member of ID FOOD"
+          width={200}
+          height={104}
+          priority
+          className="h-auto w-[200px] rounded-xl shadow-sm ring-1 ring-border-strong"
+        />
+      </a>
+      <form onSubmit={handleSubmit} className="auth-card">
+        <h2 className="mb-4 text-center text-2xl font-semibold text-foreground">
           Set Your Password
         </h2>
 
         <div className="mb-6 text-center">
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Please create a password to complete your account setup.
           </p>
         </div>
 
-        <div className="mb-4">
-          <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1">
+        <div className="mb-5">
+          <label htmlFor="password" className="mb-1 block text-sm font-medium text-foreground">
             Password
           </label>
           <Input
@@ -119,11 +134,11 @@ export default function SetPasswordPage() {
             placeholder="Enter your password"
           />
           {passwordStrength && (
-            <div className="mt-1 text-xs">
+            <div className="mt-1.5 text-xs">
               <span className={
                 passwordStrength === 'weak' ? 'text-destructive' :
                 passwordStrength === 'medium' ? 'text-muted-foreground' :
-                'text-green-600'
+                'text-success'
               }>
                 Password strength: {passwordStrength.charAt(0).toUpperCase() + passwordStrength.slice(1)}
               </span>
@@ -132,7 +147,7 @@ export default function SetPasswordPage() {
         </div>
 
         <div className="mb-6">
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-1">
+          <label htmlFor="confirmPassword" className="mb-1 block text-sm font-medium text-foreground">
             Confirm Password
           </label>
           <Input
@@ -145,9 +160,9 @@ export default function SetPasswordPage() {
           />
         </div>
 
-        {error && <p className="text-sm text-destructive mb-2">{error}</p>}
+        {error && <p role="alert" className="mb-3 rounded-md border border-destructive-border bg-destructive-bg px-3 py-2 text-sm text-destructive">{error}</p>}
 
-        <Button type="submit" disabled={loading} className="w-full">
+        <Button type="submit" disabled={loading} loading={loading} className="w-full">
           {loading ? 'Setting password...' : 'Continue'}
         </Button>
       </form>

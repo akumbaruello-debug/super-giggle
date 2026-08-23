@@ -22,19 +22,13 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       role="status"
-      className={cn(
-        'flex flex-col items-center justify-center px-6 py-10 text-center sm:py-12',
-        className,
-      )}
+      // Canvas .empty: centered column, padding, h3/p/actions typography
+      className={cn('empty', className)}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
-        {icon ?? <Inbox className="h-5 w-5" />}
-      </div>
-      <h3 className="text-sm font-semibold text-foreground sm:text-base">{title}</h3>
-      {description && (
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
-      )}
-      {action && <div className="mt-4">{action}</div>}
+      <div className="empty-icon">{icon ?? <Inbox className="h-5 w-5" />}</div>
+      <h3>{title}</h3>
+      {description && <p>{description}</p>}
+      {action && <div className="actions">{action}</div>}
     </div>
   );
 };

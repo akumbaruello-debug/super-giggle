@@ -28,10 +28,11 @@ const fetchTickets = async (divisionId?: string): Promise<Ticket[]> => {
   if (!res.ok) return [];
   const data = await res.json();
   const tickets = data.tickets || [];
-  return tickets.map((t: Ticket & { profiles?: { full_name?: string; email?: string } }) => ({
+  return tickets.map((t: Ticket & { profiles?: { full_name?: string; email?: string }; divisions?: { name?: string } }) => ({
     ...t,
     creator_name: t.creator_name ?? t.profiles?.full_name ?? undefined,
     creator_email: t.creator_email ?? t.profiles?.email ?? undefined,
+    division_name: t.division_name ?? t.divisions?.name ?? undefined,
   }));
 };
 
@@ -62,6 +63,7 @@ type Ticket = {
   completed_at?: string;
   creator_name?: string;
   creator_email?: string;
+  division_name?: string;
 };
 
 const PAGE_SIZE = 10;
@@ -141,6 +143,21 @@ export default function AdminTicketManagementPage() {
     if (res.ok) {
       setRefreshTrigger((prev) => prev + 1);
     }
+  };
+
+  // Persists an inline progress update, then re-fetches authoritative rows so
+  // trigger-maintained last_update_* fields are displayed.
+  const handleProgressUpdate = async (ticketId: string, message: string, status: string) => {
+    const res = await fetch(`/api/tickets/${ticketId}/progress-update`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, new_status: status }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to save update');
+    }
+    setRefreshTrigger((prev) => prev + 1);
   };
 
   const handleViewDetails = (ticketId: string) => {
@@ -255,6 +272,7 @@ export default function AdminTicketManagementPage() {
             tickets={pagedTickets}
             onStatusChange={handleStatusChange}
             onViewDetails={handleViewDetails}
+            onProgressUpdate={handleProgressUpdate}
             hasFilters={hasFilters}
             onClearFilters={clearFilters}
           />
@@ -283,16 +301,11 @@ interface PageHeaderProps {
 
 function PageHeader({ stats, onRefresh, loading, divisionLabel, onClearDivision }: PageHeaderProps) {
   return (
-    <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          ADMIN · TICKETS
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {divisionLabel ?? 'Ticket management'}
-        </h1>
-        <p className="max-w-xl text-sm text-muted-foreground">
+    <section className="page-header">
+      <div>
+        <p className="eyebrow">Admin · Tickets</p>
+        <h1>{divisionLabel ?? 'Ticket management'}</h1>
+        <p>
           Review, triage, and update tickets raised by users across the organization.
         </p>
         {onClearDivision && (
@@ -301,17 +314,17 @@ function PageHeader({ stats, onRefresh, loading, divisionLabel, onClearDivision 
             variant="ghost"
             size="sm"
             onClick={onClearDivision}
-            className="mt-1 h-7 px-2 text-xs text-primary hover:bg-primary/10"
+            className="mt-2 h-7 px-2 text-xs text-primary hover:bg-primary/10"
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             Clear division filter
           </Button>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
-          <TicketIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--border-main)] bg-[var(--surface-elevated)] px-3 py-1.5">
+          <TicketIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
             Total
           </span>
           <span className="text-base font-semibold tabular-nums text-foreground">
@@ -325,7 +338,7 @@ function PageHeader({ stats, onRefresh, loading, divisionLabel, onClearDivision 
           disabled={loading}
           aria-label="Refresh tickets"
         >
-          <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
+          <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} aria-hidden="true" />
           Refresh
         </Button>
       </div>
@@ -367,9 +380,9 @@ function Toolbar({
     Boolean(divisionLabel);
 
   return (
-    <div className="border border-border bg-muted/50">
-      <div className="flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-4">
-        <div className="relative flex-1 min-w-0">
+    <div className="toolbar mb-5">
+      <div className="toolbar-row">
+        <div className="search-input">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -378,7 +391,7 @@ function Toolbar({
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by title, ticket number, or creator"
-            className="h-10 rounded-lg border-input bg-background pl-9 pr-9 text-sm shadow-none focus-visible:border-primary/40"
+            className="pr-9 pl-9"
             aria-label="Search tickets"
           />
           {searchTerm && (
@@ -386,46 +399,44 @@ function Toolbar({
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5 lg:flex-nowrap lg:justify-end">
-          <div className="hidden items-center gap-1.5 self-start pr-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:flex">
+        <div className="toolbar-filters">
+          <div className="hidden items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground sm:flex">
             <Filter className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Filters</span>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
-            <FilterSelect
-              label="Status"
-              value={statusFilter}
-              onChange={(v) => onStatusChange(v as TicketStatusFilter)}
-              options={[
-                { value: 'all', label: 'All statuses' },
-                { value: 'OPEN', label: 'Open' },
-                { value: 'PROCESS', label: 'In progress' },
-                { value: 'DONE', label: 'Resolved' },
-                { value: 'REJECTED', label: 'Closed' },
-              ]}
-              className="h-9 w-full sm:min-w-[8.5rem]"
-            />
-            <FilterSelect
-              label="Priority"
-              value={priorityFilter}
-              onChange={(v) => onPriorityChange(v as TicketPriorityFilter)}
-              options={[
-                { value: 'all', label: 'All priorities' },
-                { value: 'URGENT', label: 'Urgent' },
-                { value: 'HIGH', label: 'High' },
-                { value: 'MEDIUM', label: 'Medium' },
-                { value: 'LOW', label: 'Low' },
-              ]}
-              className="h-9 w-full sm:min-w-[8.5rem]"
-            />
-          </div>
+          <FilterSelect
+            label="Status"
+            value={statusFilter}
+            onChange={(v) => onStatusChange(v as TicketStatusFilter)}
+            options={[
+              { value: 'all', label: 'All statuses' },
+              { value: 'OPEN', label: 'Open' },
+              { value: 'PROCESS', label: 'In progress' },
+              { value: 'DONE', label: 'Resolved' },
+              { value: 'REJECTED', label: 'Closed' },
+            ]}
+            className="w-full min-w-[140px] sm:w-auto sm:min-w-[150px]"
+          />
+          <FilterSelect
+            label="Priority"
+            value={priorityFilter}
+            onChange={(v) => onPriorityChange(v as TicketPriorityFilter)}
+            options={[
+              { value: 'all', label: 'All priorities' },
+              { value: 'URGENT', label: 'Urgent' },
+              { value: 'HIGH', label: 'High' },
+              { value: 'MEDIUM', label: 'Medium' },
+              { value: 'LOW', label: 'Low' },
+            ]}
+            className="w-full min-w-[140px] sm:w-auto sm:min-w-[150px]"
+          />
           {hasFilters && (
             <Button
               variant="ghost"
@@ -441,7 +452,7 @@ function Toolbar({
       </div>
 
       {hasFilters && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/30 px-3 py-2 sm:px-4 text-xs text-muted-foreground">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/30 px-3 py-2 sm:px-4 text-xs text-muted-foreground">
           {divisionLabel && onClearDivision && (
             <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 font-medium text-foreground">
               <Layers className="h-3 w-3" aria-hidden="true" />
@@ -485,15 +496,12 @@ function FilterSelect<T extends string>({
   className,
 }: FilterSelectProps<T>) {
   return (
-    <label className={cn('relative block', className)}>
+    <div className={cn('filter-select-wrap', className)}>
       <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className={cn(
-          'h-9 w-full appearance-none rounded-lg border border-input bg-background pl-3 pr-9 text-sm font-medium text-foreground transition-colors',
-          'hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-        )}
+        className="filter-select w-full"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -501,24 +509,9 @@ function FilterSelect<T extends string>({
           </option>
         ))}
       </select>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 20 20"
-        fill="none"
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-      >
-        <path
-          d="m6 8 4 4 4-4"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </label>
+    </div>
   );
 }
-
 interface PaginationFooterProps {
   page: number;
   totalPages: number;
@@ -541,7 +534,7 @@ function PaginationFooter({
   const canNext = page < totalPages;
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-border-strong pt-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <span>
         Showing <span className="font-medium text-foreground">{pageStart}</span>
         {' – '}

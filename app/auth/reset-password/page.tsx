@@ -1,4 +1,6 @@
-'use client';
+﻿'use client';
+
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -99,29 +101,26 @@ export default function ResetPasswordCallback() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen bg-muted">
-        <div className="w-full max-w-md bg-card p-8 rounded-lg shadow-md border">
-          <h2 className="text-2xl font-semibold mb-4 text-foreground">Password Reset Error</h2>
+      <div className="auth-page">
+      <ThemeToggle variant="floating" />
+        <div className="auth-card">
+          <h2 className="mb-4 text-2xl font-semibold text-foreground">Password Reset Error</h2>
           <p className="text-destructive mb-4">{error}</p>
-          <p className="text-sm text-muted-foreground mb-4">
+          <p className="mb-4 text-sm text-muted-foreground">
             Please request a new password reset from the login page.
           </p>
-          <a
-            href="/login"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-          >
-            Back to Login
-          </a>
+          <a href="/login" className="btn btn-outline btn-sm">Back to Login</a>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center justify-center h-screen bg-muted">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
-        <p className="text-foreground">Processing password reset...</p>
+    <div className="auth-page">
+      <ThemeToggle variant="floating" />
+      <div className="loading">
+        <div className="spinner" aria-hidden="true" />
+        <p className="mt-4 text-sm text-muted-foreground">Processing password reset...</p>
       </div>
     </div>
   );

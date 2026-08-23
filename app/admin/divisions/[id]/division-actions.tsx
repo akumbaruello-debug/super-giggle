@@ -78,7 +78,7 @@ export function DivisionActions({
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+    <div className="flex flex-wrap items-center justify-end gap-3 sm:shrink-0">
       <Button asChild variant="outline" size="sm">
         <Link href="/admin/divisions">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

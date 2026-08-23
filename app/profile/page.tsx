@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import { User2 } from 'lucide-react';
 import { getCurrentProfile, type CurrentProfile } from '@/lib/profile';
 import { ProfileOverviewCard } from '@/components/profile/ProfileOverviewCard';
 import { PersonalInfoForm } from '@/components/profile/PersonalInfoForm';
@@ -42,20 +41,12 @@ function ProfileView({ profile }: { profile: CurrentProfile }) {
 
 function PageHeader() {
   return (
-    <section className="flex flex-col gap-1.5">
-      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-        Account
-      </p>
-      <div className="flex items-center gap-2.5">
-        <User2 className="h-6 w-6 text-foreground" aria-hidden="true" />
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Profile
-        </h1>
+    <section className="page-header">
+      <div>
+        <p className="eyebrow">Account</p>
+        <h1>Profile</h1>
+        <p>Manage your personal information and account details.</p>
       </div>
-      <p className="max-w-xl text-sm text-muted-foreground">
-        Manage your personal information and account details.
-      </p>
     </section>
   );
 }

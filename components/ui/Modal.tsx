@@ -43,7 +43,8 @@ const ModalContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('rounded-lg border bg-background p-6', className)}
+      // Canvas .dialog parity: same surface/radius/shadow/padding as Dialog.
+      className={cn('dialog', className)}
       {...props}
     />
   ),
@@ -54,7 +55,7 @@ const ModalHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex flex-col space-y-2 text-center sm:text-left', className)}
+      className={cn('dialog-header', className)}
       {...props}
     />
   ),
@@ -65,7 +66,7 @@ const ModalTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTM
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-lg font-semibold leading-none tracking-tight', className)}
+      className={cn('dialog-title', className)}
       {...props}
     />
   ),
@@ -74,7 +75,7 @@ ModalTitle.displayName = 'ModalTitle';
 
 const ModalDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn('text-sm text-muted-foreground', className)} {...props} />
+    <p ref={ref} className={cn('dialog-description', className)} {...props} />
   ),
 );
 ModalDescription.displayName = 'ModalDescription';
@@ -83,7 +84,7 @@ const ModalFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2', className)}
+      className={cn('dialog-footer', className)}
       {...props}
     />
   ),

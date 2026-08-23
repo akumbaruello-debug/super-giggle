@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/Select';
 import { VALID_PRIORITIES, type TicketPriority } from '@/lib/ticketTypes';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const PNG_MAX_BYTES = 5 * 1024 * 1024;
@@ -48,18 +49,11 @@ type CreatedTicket = {
   title: string;
 };
 
-const PRIORITY_LABELS: Record<TicketPriority, string> = {
-  LOW: 'Low',
-  MEDIUM: 'Medium',
-  HIGH: 'High',
-  URGENT: 'Urgent',
-};
-
-const PRIORITY_HELPER: Record<TicketPriority, string> = {
-  LOW: 'Minor inconvenience. No immediate impact.',
-  MEDIUM: 'Affects daily work but has a workaround.',
-  HIGH: 'Significant impact on productivity.',
-  URGENT: 'Critical. Work is blocked.',
+const PRIORITY_HELPER_KEYS: Record<TicketPriority, string> = {
+  LOW: 'createTicket.priorityHelper',
+  MEDIUM: 'createTicket.priorityHelperMedium',
+  HIGH: 'createTicket.priorityHelperHigh',
+  URGENT: 'createTicket.priorityHelperUrgent',
 };
 
 const isPngBuffer = (bytes: Uint8Array): boolean => {
@@ -78,6 +72,7 @@ const formatBytes = (bytes: number): string => {
 
 export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const [name, setName] = React.useState('');
   const [namePrefilled, setNamePrefilled] = React.useState(false);
   const [subject, setSubject] = React.useState('');
@@ -163,12 +158,12 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
     const next: FieldErrors = {};
     const trimmedName = name.trim();
     const trimmedSubject = subject.trim();
-    if (!trimmedName) next.name = 'Your name is required';
-    else if (trimmedName.length > 255) next.name = 'Name must be 255 characters or fewer';
-    if (!trimmedSubject) next.subject = 'Subject is required';
-    else if (trimmedSubject.length > 255) next.subject = 'Subject must be 255 characters or fewer';
-    if (!description.trim()) next.description = 'Description is required';
-    if (!priority) next.priority = 'Please choose a priority';
+    if (!trimmedName) next.name = t('createTicket.nameRequired');
+    else if (trimmedName.length > 255) next.name = t('createTicket.nameTooLong');
+    if (!trimmedSubject) next.subject = t('createTicket.subjectRequired');
+    else if (trimmedSubject.length > 255) next.subject = t('createTicket.subjectTooLong');
+    if (!description.trim()) next.description = t('createTicket.descriptionRequired');
+    if (!priority) next.priority = t('createTicket.priorityRequired');
     return next;
   };
 
@@ -262,28 +257,28 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-xl flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0">
         {created ? (
-          <SuccessPanel ticket={created} onView={handleViewTicket} onClose={handleClose} />
+          <SuccessPanel ticket={created} onView={handleViewTicket} onClose={handleClose} t={t} />
         ) : (
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
-            <DialogHeader className="space-y-2 border-b border-border-strong bg-blue-50/20 px-6 py-4">
+            <DialogHeader className="space-y-2 border-b border-border-strong bg-[var(--surface-dialog-header)] px-6 py-4">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-                NEW REQUEST
+                {t('createTicket.newRequest')}
               </p>
-              <DialogTitle className="text-xl text-foreground">Create ticket</DialogTitle>
+              <DialogTitle className="text-xl text-foreground">{t('createTicket.title')}</DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                Tell us what you need help with and the IT support team will get back to you.
+                {t('createTicket.description')}
               </DialogDescription>
             </DialogHeader>
 
             <div className="flex-1 overflow-y-auto px-6 py-5">
               <div className="space-y-5">
                 <Field
-                  label="Name"
+                  label={t('createTicket.name')}
                   required
                   htmlFor="ticket-name"
                   error={errors.name}
-                  helper="The person reporting this issue. Your division is set automatically from your account."
+                  helper={t('createTicket.nameHelper')}
                 >
                   <Input
                     id="ticket-name"
@@ -299,11 +294,11 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
                 </Field>
 
                 <Field
-                  label="Subject"
+                  label={t('createTicket.subject')}
                   required
                   htmlFor="ticket-subject"
                   error={errors.subject}
-                  helper="A short, clear summary of the IT problem."
+                  helper={t('createTicket.subjectHelper')}
                 >
                   <Input
                     id="ticket-subject"
@@ -317,11 +312,11 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
                 </Field>
 
                 <Field
-                  label="Priority"
+                  label={t('createTicket.priority')}
                   required
                   htmlFor="ticket-priority"
                   error={errors.priority}
-                  helper={PRIORITY_HELPER[priority]}
+                  helper={t(PRIORITY_HELPER_KEYS[priority])}
                 >
                   <Select
                     value={priority}
@@ -338,7 +333,7 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
                     <SelectContent>
                       {VALID_PRIORITIES.map((p) => (
                         <SelectItem key={p} value={p}>
-                          {PRIORITY_LABELS[p]}
+                          {t(`tickets.${p.toLowerCase()}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -346,11 +341,11 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
                 </Field>
 
                 <Field
-                  label="Description"
+                  label={t('createTicket.descriptionField')}
                   required
                   htmlFor="ticket-description"
                   error={errors.description}
-                  helper="Describe what happened, what you expected, and any steps to reproduce."
+                  helper={t('createTicket.descriptionHelper')}
                 >
                   <Textarea
                     id="ticket-description"
@@ -365,10 +360,10 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
                 </Field>
 
                 <Field
-                  label="Screenshot (optional)"
+                  label={t('createTicket.screenshot')}
                   htmlFor="ticket-attachment"
                   error={errors.attachment}
-                  helper={`Attach a PNG if it helps explain the problem. Up to ${PNG_MAX_LABEL}.`}
+                  helper={t('createTicket.screenshotHelper')}
                 >
                   <AttachmentPicker
                     attachment={attachment}
@@ -379,6 +374,7 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
                     onClear={() => handleFile(null)}
                     inputRef={fileInputRef}
                     onChange={(f) => handleFile(f)}
+                    t={t}
                   />
                 </Field>
 
@@ -394,18 +390,18 @@ export function CreateTicketDialog({ open, onOpenChange }: CreateTicketDialogPro
               </div>
             </div>
 
-            <DialogFooter className="gap-2 border-t border-border-strong bg-white px-6 py-3 sm:gap-2">
+            <DialogFooter className="gap-2 border-t border-border-strong bg-[var(--surface-dialog-footer)] px-6 py-3 sm:gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleClose}
                 disabled={submitting}
               >
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" loading={submitting} disabled={submitting}>
                 <Plus className="h-4 w-4" />
-                Submit ticket
+                {t('createTicket.submitTicket')}
               </Button>
             </DialogFooter>
           </form>
@@ -424,6 +420,7 @@ function AttachmentPicker({
   onClear,
   onChange,
   inputRef,
+  t,
 }: {
   attachment: File | null;
   previewUrl: string | null;
@@ -433,6 +430,7 @@ function AttachmentPicker({
   onClear: () => void;
   onChange: (file: File | null) => void;
   inputRef: React.MutableRefObject<HTMLInputElement | null>;
+  t: (key: string, params?: Record<string, string | number>) => string;
 }) {
   return (
     <div className="space-y-2">
@@ -447,39 +445,27 @@ function AttachmentPicker({
       />
       <div
         className={cn(
-          'flex items-center justify-between gap-3 rounded-md border border-dashed border-primary/30 bg-blue-50/30 px-3 py-3',
+          'flex items-center justify-between gap-3 rounded-md border border-dashed border-primary/30 bg-primary/5 px-3 py-3',
           error && 'border-destructive',
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-primary ring-1 ring-primary/20">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-card text-primary ring-1 ring-primary/20">
             <UploadCloud className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-foreground">
-              {attachment ? attachment.name : 'No file selected'}
+              {attachment ? attachment.name : t('createTicket.noFileSelected')}
             </p>
             <p className="text-xs text-muted-foreground">
               {attachment
                 ? `${attachment.type || 'image/png'} · ${formatBytes(attachment.size)}`
-                : 'PNG only, up to 5 MB'}
+                : t('createTicket.pngOnly')}
             </p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {!attachment ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onPick}
-              disabled={disabled}
-            >
-              <ImageIcon className="h-4 w-4" />
-              Upload PNG
-            </Button>
-          ) : (
-            <>
               <Button
                 type="button"
                 variant="outline"
@@ -487,16 +473,28 @@ function AttachmentPicker({
                 onClick={onPick}
                 disabled={disabled}
               >
-                Replace
+                <ImageIcon className="h-4 w-4" />
+                {t('createTicket.uploadPng')}
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={onClear}
-                disabled={disabled}
-                aria-label="Remove attachment"
-              >
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onPick}
+                  disabled={disabled}
+                >
+                  {t('createTicket.replace')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={onClear}
+                  disabled={disabled}
+                  aria-label={t('createTicket.removeAttachment')}
+                >
                 <X className="h-4 w-4" />
               </Button>
             </>
@@ -559,10 +557,12 @@ function SuccessPanel({
   ticket,
   onView,
   onClose,
+  t,
 }: {
   ticket: CreatedTicket;
   onView: () => void;
   onClose: () => void;
+  t: (key: string, params?: Record<string, string | number>) => string;
 }) {
   return (
     <div className="space-y-5">
@@ -571,16 +571,16 @@ function SuccessPanel({
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="space-y-1">
-          <DialogTitle className="text-xl">Ticket submitted</DialogTitle>
+          <DialogTitle className="text-xl">{t('createTicket.ticketSubmitted')}</DialogTitle>
           <DialogDescription>
-            Your request has been received. The support team has been notified.
+            {t('createTicket.ticketSubmittedDesc')}
           </DialogDescription>
         </div>
       </div>
 
-      <div className="rounded-lg border border-border-strong bg-blue-50/30 p-4">
+      <div className="rounded-lg border border-border-strong bg-primary/5 p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Reference number
+          {t('createTicket.referenceNumber')}
         </p>
         <p className="mt-1 font-mono text-sm font-medium text-foreground">
           {ticket.ticket_number}
@@ -590,10 +590,10 @@ function SuccessPanel({
 
       <DialogFooter className="gap-2 sm:gap-2">
         <Button type="button" variant="outline" onClick={onClose}>
-          Close
+          {t('common.close')}
         </Button>
         <Button type="button" onClick={onView}>
-          View ticket
+          {t('common.viewDetails')}
         </Button>
       </DialogFooter>
     </div>

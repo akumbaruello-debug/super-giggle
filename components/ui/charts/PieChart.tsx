@@ -12,9 +12,8 @@ interface ChartDataPoint {
 interface Segment {
   label: string;
   key?: string;
-  index: number;
-  startAngle: number;
-  endAngle: number;
+  dashLength: number;
+  dashOffset: number;
   percentage: number;
   count: number;
 }
@@ -27,44 +26,52 @@ interface PieChartProps {
 
 const DEFAULT_STATUS_COLOR = 'var(--color-primary)';
 
-const STATUS_COLORS: Record<string, string> = {
+// Segment colors keyed by status or priority enum value.
+const SEGMENT_COLORS: Record<string, string> = {
   OPEN: 'var(--color-info)',
   PROCESS: 'var(--color-warning)',
   DONE: 'var(--color-success)',
   REJECTED: 'var(--color-destructive)',
+  LOW: 'var(--color-success)',
+  MEDIUM: 'var(--color-info)',
+  HIGH: 'var(--color-warning)',
+  URGENT: 'var(--color-destructive)',
 };
 
 function getStatusColor(key?: string): string {
   if (!key) return DEFAULT_STATUS_COLOR;
-  return STATUS_COLORS[key] ?? DEFAULT_STATUS_COLOR;
+  return SEGMENT_COLORS[key] ?? DEFAULT_STATUS_COLOR;
 }
 
-const PieChart: React.FC<PieChartProps> = ({ data, className, title }) => {
+// Donut geometry — matches the reference design (Admin dashboard.html)
+const RADIUS = 48;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+const PieChart: React.FC<PieChartProps> = ({ data, className }) => {
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
   const segments: Segment[] = useMemo(() => {
-    if (!data || data.length === 0) return [];
+    if (!data || data.length === 0 || total === 0) return [];
 
     const result: Segment[] = [];
-    let cumulative = 0;
+    let accumulated = 0;
 
-    for (let i = 0; i < data.length; i++) {
-      const count = data[i].count;
-      const percentage = total > 0 ? (count / total) * 100 : 0;
-      const startAngle = cumulative * 3.6;
-      const endAngle = (cumulative + percentage) * 3.6;
+    for (const point of data) {
+      if (point.count <= 0) continue;
+      const fraction = point.count / total;
+      const dashLength = fraction * CIRCUMFERENCE;
 
       result.push({
-        label: data[i].label,
-        key: data[i].key,
-        index: i,
-        startAngle,
-        endAngle,
-        percentage,
-        count,
+        label: point.label,
+        key: point.key,
+        dashLength,
+        // Negative offset advances clockwise from the top of the circle
+        dashOffset: -accumulated,
+        percentage: fraction * 100,
+        count: point.count,
       });
 
-      cumulative += percentage;
+      accumulated += dashLength;
     }
 
     return result;
@@ -78,42 +85,44 @@ const PieChart: React.FC<PieChartProps> = ({ data, className, title }) => {
     );
   }
 
-  const segmentPaths = segments.map((seg) => {
-    const x1 = 50 + 40 * Math.cos((Math.PI * seg.startAngle) / 180);
-    const y1 = 50 + 40 * Math.sin((Math.PI * seg.startAngle) / 180);
-    const x2 = 50 + 40 * Math.cos((Math.PI * seg.endAngle) / 180);
-    const y2 = 50 + 40 * Math.sin((Math.PI * seg.endAngle) / 180);
-
-    const largeArcFlag = seg.percentage > 50 ? 1 : 0;
-
-    const pathData = `M 50 50 L ${x1} ${y1} A 40 40 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
-
-    const fillColor = getStatusColor(seg.key);
-
-    return (
-      <path
-        key={seg.key ?? seg.label}
-        d={pathData}
-        fill={fillColor}
-        stroke="white"
-        strokeWidth="2"
-        className="transition-all duration-300"
-      />
-    );
-  });
-
   return (
-    <div className={cn('p-5', className)}>
-      <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
+    <div className={cn('', className)}>
+      <div className="flex flex-col items-center gap-6 md:flex-row">
         <div className="relative h-32 w-32 shrink-0">
-          <svg viewBox="0 0 100 100" className="transform -rotate-90 w-full h-full">
-            {segmentPaths}
+          <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
+            {/* Background track */}
+            <circle
+              cx="64"
+              cy="64"
+              r={RADIUS}
+              fill="none"
+              stroke="rgb(var(--muted))"
+              strokeWidth="18"
+            />
+            {/* Status segments */}
+            {segments.map((seg) => (
+              <circle
+                key={seg.key ?? seg.label}
+                cx="64"
+                cy="64"
+                r={RADIUS}
+                fill="none"
+                stroke={getStatusColor(seg.key)}
+                strokeWidth="18"
+                strokeLinecap="butt"
+                strokeDasharray={`${seg.dashLength} ${CIRCUMFERENCE - seg.dashLength}`}
+                strokeDashoffset={seg.dashOffset}
+                className="transition-all duration-300 ease-in-out"
+              />
+            ))}
           </svg>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-2xl font-semibold tabular-nums text-foreground">{total}</span>
+            <span className="text-[22px] font-semibold tabular-nums text-foreground">
+              {total}
+            </span>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 max-h-48 w-full overflow-y-auto">
+        <div className="pie-legend grid w-full max-w-xs grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 md:max-w-none">
           {segments.map((seg) => {
             const color = getStatusColor(seg.key);
             return (
@@ -121,9 +130,12 @@ const PieChart: React.FC<PieChartProps> = ({ data, className, title }) => {
                 <span
                   className="h-2.5 w-2.5 shrink-0 rounded-sm"
                   style={{ backgroundColor: color }}
+                  aria-hidden="true"
                 />
                 <span className="flex-1 truncate text-foreground">{seg.label}</span>
-                <span className="font-medium tabular-nums text-muted-foreground">{seg.count}</span>
+                <span className="font-medium tabular-nums text-muted-foreground">
+                  {seg.count}
+                </span>
               </div>
             );
           })}

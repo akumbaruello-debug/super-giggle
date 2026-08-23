@@ -13,13 +13,11 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <textarea
         className={cn(
-          'flex min-h-[80px] w-full rounded-md border border-input bg-white text-foreground px-3 py-2 text-sm shadow-sm',
+          // Canvas .textarea: min-height 140px, vertical resize, input styling
+          'textarea',
           'placeholder:text-muted-foreground placeholder:font-normal',
-          'hover:border-primary/40',
-          'focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-1',
           'disabled:cursor-not-allowed disabled:opacity-50',
-          'resize-y',
-          error && 'border-destructive focus-visible:ring-destructive',
+          error && 'error',
           className,
         )}
         ref={ref}

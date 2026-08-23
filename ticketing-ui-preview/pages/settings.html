@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <script>
+      // Apply persisted theme as early as possible to avoid flash
+      (function() {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings · Ticketing System</title>
+    <link rel="stylesheet" href="theme-shared.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--surface-main);
+    --color-foreground: var(--text-primary);
+    --color-card: var(--surface-main);
+    --color-primary: var(--color-primary);
+    --color-muted: var(--surface-light);
+    --color-muted-foreground: var(--text-secondary);
+    --color-border: var(--border-main);
+  }
+  @layer base { body { background: var(--color-background); color: var(--color-foreground); } }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <span class="brand-title">IT Helpdesk</span>
+          <p class="brand-subtitle">Perikanan Indonesia</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-label">USER</div>
+          <a href="dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>Dashboard</a>
+          <a href="ticket-list.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path></svg>My Tickets</a>
+          <a href="profile.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M8 8c0 2.2 2 4 4 4s4-1.8 4-4-2-4-4-4-4 1.8-4 4z"></path><path d="M12 13a5 5 0 0 0-5 5v2h10v-2a5 5 0 0 0-5-5z"></path></svg>Profile</a>
+          <a href="settings.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="16"></circle><path d="M12 12v4"></path><path d="M12 2v4"></path></svg>Settings</a>
+        </div>
+        <div class="nav-section">
+          <a href="login.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Logout</a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">v1.0 · Internal use only</div>
+    </aside>
+
+    <div class="main-col">
+      <header class="app-header">
+        <div class="header-brand">
+          <p class="header-eyebrow">SETTINGS</p>
+          <p class="header-title">Settings</p>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+          <button class="icon-btn" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          </button>
+          <button class="user-menu">
+            <span class="avatar avatar-sm" style="background:rgb(238 242 255);color:rgb(30 64 175);">SC</span>
+            <span class="user-name">Sarah Chen</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <section class="page-header" style="margin-bottom:24px;">
+          <div>
+            <p class="eyebrow">SETTINGS</p>
+            <h1>Settings</h1>
+            <p>Manage your sign-in session and appearance preferences.</p>
+          </div>
+        </section>
+
+        <!-- Current Session Card -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <h3>Current session</h3>
+            <p>Information about your active sign-in.</p>
+          </div>
+          <div class="card-body">
+            <dl style="font-size:14px;">
+              <div class="detail-row">
+                <dt>Signed in as</dt>
+                <dd style="text-align:right;margin:0;">
+                  <span style="display:block;font-weight:500;color:var(--text-primary);">Sarah Chen</span>
+                  <span style="display:block;font-size:12px;font-weight:400;color:var(--text-secondary);">sarah.chen@perikanan.id</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Account quick actions -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Account</h3>
+            <p>Quick actions for your current session. To update personal information, visit your profile.</p>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <!-- Profile -->
+            <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-light);">
+              <div style="display:flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;border:1px solid var(--border-main);border-radius:6px;background:white;color:var(--color-primary);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16a4 4 0 100-8 4 4 0 000 8z"></path></svg>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0;">Profile</p>
+                <p style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Update your name and review your account details.</p>
+              </div>
+              <a href="profile.html" style="display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid var(--color-gray-300);background:white;padding:0 12px;height:32px;font-size:12px;font-weight:500;color:var(--text-primary);text-decoration:none;transition:color,background-color,border-color,box-shadow 150ms cubic-bezier(.4,0,.2,1);">Open profile</a>
+            </div>
+
+            <!-- Sign Out -->
+            <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid rgba(239,68,68,.3);border-radius:8px;background:rgba(239,68,68,.05);">
+              <div style="display:flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;border:1px solid rgba(239,68,68,.3);border-radius:6px;background:white;color:rgb(220,38,38);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              </div>
+              <div style="min-width:0;flex:1;">
+                <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0;">Sign out</p>
+                <p style="font-size:11px;color:var(--text-secondary);margin-top:4px;">End your session on this device.</p>
+              </div>
+              <button class="btn btn-sm" style="background:rgb(239,68,68);color:#fff;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncIcon() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+        btn.innerHTML = isDark
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      }
+      syncIcon();
+      btn.addEventListener('click', function() {
+        var root = document.documentElement;
+        var isDark = root.classList.toggle('dark');
+        if (isDark) root.classList.remove('light');
+        else root.classList.add('light');
+        try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        syncIcon();
+      });
+    })();
+  </script>
+</body>
+</html>

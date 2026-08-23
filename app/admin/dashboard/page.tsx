@@ -8,16 +8,20 @@ import {
   Ticket,
   Clock,
   CheckCircle2,
-  AlertCircle,
+  Timer,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { getServerT } from '@/lib/i18n/server';
+import type { Translator } from '@/lib/i18n/dictionaries';
 
 import DashboardCards from '@/components/ui/DashboardCards';
+import DashboardFilters from '@/components/admin/DashboardFilters';
 import { BarChart, PieChart, LineChart } from '@/components/ui/charts';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/Card';
 import { RecentTicketsSection } from '@/components/RecentTicketsSection';
-import { relativeTime } from '@/lib/ticketPresentation';
+import { ExportButton } from '@/components/ExportButton';
 import type { TicketStatus, TicketPriority } from '@/lib/ticketTypes';
 
 interface DashboardStats {
@@ -29,10 +33,46 @@ interface DashboardStats {
   closedTickets: number;
 }
 
+interface StatusDataPoint {
+  key: string;
+  label: string;
+  count: number;
+}
+
+interface DivisionDataPoint {
+  label: string;
+  count: number;
+}
+
+interface TrendDataPoint {
+  month: string;
+  count: number;
+}
+
+interface WeeklyDataPoint {
+  week: string;
+  label: string;
+  count: number;
+}
+
+interface DivisionStatusRow {
+  division: string;
+  OPEN: number;
+  PROCESS: number;
+  DONE: number;
+  REJECTED: number;
+  total: number;
+}
+
 interface DashboardCharts {
-  ticketsByStatus: Array<{ key: string; label: string; count: number }>;
-  ticketsByDivision: Array<{ label: string; count: number }>;
-  monthlyTrend: Array<{ month: string; count: number }>;
+  ticketsByStatus: StatusDataPoint[];
+  ticketsByPriority: StatusDataPoint[];
+  ticketsByDivision: DivisionDataPoint[];
+  divisionByStatus: DivisionStatusRow[];
+  monthlyTrend: TrendDataPoint[];
+  weeklyTrend: WeeklyDataPoint[];
+  avgResolutionHours: number | null;
+  resolvedCount: number;
 }
 
 interface RecentTicket {
@@ -82,8 +122,13 @@ const EMPTY_STATS: DashboardStats = {
 
 const EMPTY_CHARTS: DashboardCharts = {
   ticketsByStatus: [],
+  ticketsByPriority: [],
   ticketsByDivision: [],
+  divisionByStatus: [],
   monthlyTrend: [],
+  weeklyTrend: [],
+  avgResolutionHours: null,
+  resolvedCount: 0,
 };
 
 const EMPTY_RECENT: DashboardRecent = {
@@ -92,7 +137,85 @@ const EMPTY_RECENT: DashboardRecent = {
   latestAuditLogs: [],
 };
 
-async function getData(): Promise<DashboardData> {
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+type SearchParamsInput = Record<string, string | string[] | undefined>;
+
+interface DashboardRange {
+  query: string;
+  from: string | null;
+  to: string | null;
+}
+
+function asDateString(value: string | string[] | undefined): string | null {
+  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return null;
+  return value;
+}
+
+function toIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+// Resolves the reporting window. Default: last 30 days.
+function resolveDashboardRange(searchParams: SearchParamsInput): DashboardRange {
+  if (searchParams.range === 'all') {
+    return { query: 'all=1', from: null, to: null };
+  }
+
+  const from = asDateString(searchParams.from);
+  const to = asDateString(searchParams.to);
+  if (from && to && from <= to) {
+    return { query: `date_from=${from}&date_to=${to}`, from, to };
+  }
+
+  const today = new Date();
+  const start = new Date();
+  start.setDate(today.getDate() - 29);
+  const defaultFrom = toIsoDate(start);
+  const defaultTo = toIsoDate(today);
+  return { query: `date_from=${defaultFrom}&date_to=${defaultTo}`, from: defaultFrom, to: defaultTo };
+}
+
+function formatHumanDate(value: string | null): string {
+  if (!value || !DATE_PATTERN.test(value)) return '';
+  const [, y, m, d] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) ?? [];
+  return `${Number(d)} ${MONTH_SHORT[Number(m) - 1]} ${y}`;
+}
+
+function formatPeriodLabel(range: DashboardRange, t: Translator): string {
+  if (!range.from && !range.to) return t('adminDashboard.allTime');
+  const from = formatHumanDate(range.from);
+  const to = formatHumanDate(range.to);
+  if (from && to) return `${from} – ${to}`;
+  return from || to || t('adminDashboard.allTime');
+}
+
+function formatDuration(hours: number): string {
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}m`;
+  if (hours < 48) return `${Math.round(hours * 10) / 10}h`;
+  const days = Math.floor(hours / 24);
+  const remHours = Math.round(hours % 24);
+  return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+}
+
+async function getData(range: DashboardRange): Promise<DashboardData> {
   const cookieStore = await cookies();
   const headerStore = await headers();
   const cookieHeader = cookieStore
@@ -110,8 +233,8 @@ async function getData(): Promise<DashboardData> {
 
   try {
     const [statsRes, chartsRes, recentRes] = await Promise.all([
-      fetch(`${origin}/api/admin/dashboard/stats`, fetchOpts),
-      fetch(`${origin}/api/admin/dashboard/charts`, fetchOpts),
+      fetch(`${origin}/api/admin/dashboard/stats?${range.query}`, fetchOpts),
+      fetch(`${origin}/api/admin/dashboard/charts?${range.query}`, fetchOpts),
       fetch(`${origin}/api/admin/dashboard/recent`, fetchOpts),
     ]);
 
@@ -136,69 +259,121 @@ async function refreshDashboard() {
   revalidatePath('/admin/dashboard');
 }
 
-async function DashboardPage() {
-  const data = await getData();
+interface DashboardPageProps {
+  searchParams?: Promise<SearchParamsInput>;
+}
+
+async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const resolvedParams = (await searchParams) ?? {};
+  const range = resolveDashboardRange(resolvedParams);
+  const [{ t }, data] = await Promise.all([getServerT(), getData(range)]);
   const stats = data.stats;
 
   const totalTickets = stats.openTickets + stats.inProgressTickets + stats.closedTickets;
+  const period = formatPeriodLabel(range, t);
 
   const cards = [
     {
-      title: 'Total Tickets',
+      title: t('adminDashboard.totalTickets'),
       value: totalTickets,
-      description: 'All tickets in the system',
+      description: t('adminDashboard.ticketsInPeriod'),
       accent: 'primary' as const,
       icon: <Ticket className="h-4 w-4" />,
     },
     {
-      title: 'Open Tickets',
+      title: t('adminDashboard.openTickets'),
       value: stats.openTickets,
-      description: 'New tickets awaiting review',
+      description: t('adminDashboard.awaitingReview'),
       accent: 'info' as const,
       icon: <Ticket className="h-4 w-4" />,
     },
     {
-      title: 'In Progress',
+      title: t('adminDashboard.inProgress'),
       value: stats.inProgressTickets,
-      description: 'Tickets being worked on',
+      description: t('adminDashboard.beingWorked'),
       accent: 'warning' as const,
       icon: <Clock className="h-4 w-4" />,
     },
     {
-      title: 'Resolved',
+      title: t('adminDashboard.resolved'),
       value: stats.closedTickets,
-      description: 'Tickets marked done',
+      description: t('adminDashboard.markedDone'),
       accent: 'success' as const,
       icon: <CheckCircle2 className="h-4 w-4" />,
     },
   ];
 
-  const needsAttention = stats.openTickets + stats.inProgressTickets;
   const recentTickets = data.recent.latestTickets.slice(0, 6);
 
   return (
-    <div className="space-y-8 md:space-y-10">
-      <PageHeader refreshAction={refreshDashboard} needsAttention={needsAttention} />
+    <div className="space-y-6">
+      <PageHeader refreshAction={refreshDashboard} range={range} t={t} period={period} />
+
+      <div className="flex justify-start lg:justify-end">
+        <DashboardFilters />
+      </div>
 
       <KpiSection cards={cards} />
 
-      <NeedsAttentionBanner count={needsAttention} />
-
       <section aria-labelledby="admin-charts-heading" className="space-y-4">
         <SectionHeader
-          eyebrow="TICKET OVERVIEW"
-          title="Ticket analytics"
-          description="Distribution of tickets across statuses, divisions, and time."
+          eyebrow={t('adminDashboard.ticketOverview')}
+          title={t('adminDashboard.ticketAnalytics')}
+          description={t('adminDashboard.distributionDesc', { period })}
         />
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <ChartCard title="Tickets by status" empty={isEmpty(data.charts.ticketsByStatus)}>
-            <PieChart data={data.charts.ticketsByStatus} title="Tickets by status" />
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <ChartCard t={t} title={t('adminDashboard.ticketsByStatus')} empty={isEmpty(data.charts.ticketsByStatus)}>
+            <PieChart data={data.charts.ticketsByStatus} title={t('adminDashboard.ticketsByStatus')} />
           </ChartCard>
-          <ChartCard title="Tickets by division" empty={isEmpty(data.charts.ticketsByDivision)}>
-            <BarChart data={data.charts.ticketsByDivision} title="Tickets by division" />
+          <ChartCard t={t} title={t('adminDashboard.ticketsByDivision')} empty={isEmpty(data.charts.ticketsByDivision)}>
+            <BarChart data={data.charts.ticketsByDivision} title={t('adminDashboard.ticketsByDivision')} />
           </ChartCard>
-          <ChartCard title="Monthly ticket trend" empty={isEmpty(data.charts.monthlyTrend)}>
-            <LineChart data={data.charts.monthlyTrend} title="Monthly ticket trend" />
+          <ChartCard t={t} title={t('adminDashboard.monthlyTrend')} empty={isEmpty(data.charts.monthlyTrend)} className="lg:col-span-2">
+            <LineChart data={data.charts.monthlyTrend} title={t('adminDashboard.monthlyTrend')} />
+          </ChartCard>
+        </div>
+      </section>
+
+      <section aria-labelledby="reporting-insights-heading" className="space-y-4">
+        <SectionHeader
+          eyebrow={t('adminDashboard.reportingInsights')}
+          title={t('adminDashboard.servicePerformance')}
+          description={t('adminDashboard.serviceDesc')}
+        />
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <ChartCard t={t} title={t('adminDashboard.priorityBreakdown')} empty={isEmpty(data.charts.ticketsByPriority)}>
+            <PieChart data={data.charts.ticketsByPriority} title={t('adminDashboard.priorityBreakdown')} />
+          </ChartCard>
+          <ChartCard
+            t={t}
+            title={t('adminDashboard.avgResolution')}
+            empty={data.charts.resolvedCount === 0 || data.charts.avgResolutionHours === null}
+          >
+            <AvgResolutionContent
+              avgHours={data.charts.avgResolutionHours}
+              resolvedCount={data.charts.resolvedCount}
+              t={t}
+            />
+          </ChartCard>
+          <ChartCard
+            t={t}
+            title={t('adminDashboard.divisionStatus')}
+            empty={
+              data.charts.divisionByStatus.length === 0 ||
+              data.charts.divisionByStatus.every((row) => row.total === 0)
+            }
+            className="lg:col-span-2"
+          >
+            <DivisionStatusTable rows={data.charts.divisionByStatus} t={t} />
+          </ChartCard>
+          <ChartCard t={t} title={t('adminDashboard.weeklyTrend')} empty={isEmpty(data.charts.weeklyTrend)} className="lg:col-span-2">
+            <LineChart
+              data={data.charts.weeklyTrend.map((week) => ({
+                month: week.label,
+                count: week.count,
+              }))}
+              title={t('adminDashboard.weeklyTrend')}
+            />
           </ChartCard>
         </div>
       </section>
@@ -206,12 +381,13 @@ async function DashboardPage() {
       <RecentTicketsSection tickets={recentTickets} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <UserOverviewCard stats={stats} latestUsers={data.recent.latestUsers} />
-        <QuickActionsCard />
+        <UserOverviewCard stats={stats} latestUsers={data.recent.latestUsers} t={t} />
+        <QuickActionsCard t={t} />
         <StatusBreakdownCard
           open={stats.openTickets}
           inProgress={stats.inProgressTickets}
           closed={stats.closedTickets}
+          t={t}
         />
       </div>
     </div>
@@ -220,40 +396,132 @@ async function DashboardPage() {
 
 export default DashboardPage;
 
-function PageHeader({
-  refreshAction,
-  needsAttention,
+function AvgResolutionContent({
+  avgHours,
+  resolvedCount,
+  t,
 }: {
-  refreshAction: () => Promise<void>;
-  needsAttention: number;
+  avgHours: number | null;
+  resolvedCount: number;
+  t: Translator;
 }) {
   return (
-    <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col items-center gap-1 py-4 text-center">
+      <Timer className="mb-2 h-6 w-6 text-primary" aria-hidden="true" />
+      <p className="text-3xl font-semibold tabular-nums text-foreground">
+        {avgHours !== null ? formatDuration(avgHours) : '—'}
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {t('adminDashboard.avgResolutionDesc')}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {t('adminDashboard.basedOnResolved', { count: resolvedCount })}
+      </p>
+    </div>
+  );
+}
+
+const STATUS_TONES: Record<string, string> = {
+  OPEN: 'bg-status-open',
+  PROCESS: 'bg-status-processing',
+  DONE: 'bg-status-done',
+  REJECTED: 'bg-status-rejected',
+};
+
+function DivisionStatusTable({ rows, t }: { rows: DivisionStatusRow[]; t: Translator }) {
+  const columns: { key: 'OPEN' | 'PROCESS' | 'DONE' | 'REJECTED'; label: string }[] = [
+    { key: 'OPEN', label: t('tickets.open') },
+    { key: 'PROCESS', label: t('adminDashboard.inProgress') },
+    { key: 'DONE', label: t('dashboard.resolved') },
+    { key: 'REJECTED', label: t('tickets.rejected') },
+  ];
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[520px] text-sm">
+        <thead>
+          <tr className="border-b border-border-strong text-left">
+            <th scope="col" className="py-2 pr-4 font-medium text-muted-foreground">
+              {t('users.division')}
+            </th>
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                scope="col"
+                className="px-3 py-2 text-right font-medium text-muted-foreground"
+              >
+                <span className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                  <span
+                    className={cn('h-2 w-2 rounded-full', STATUS_TONES[column.key])}
+                    aria-hidden="true"
+                  />
+                  {column.label}
+                </span>
+              </th>
+            ))}
+            <th scope="col" className="py-2 pl-4 text-right font-medium text-muted-foreground">
+              {t('dashboard.total')}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border-strong/70">
+          {rows.map((row) => (
+            <tr key={row.division} className="transition-colors hover:bg-[var(--table-row-hover-bg)]">
+              <td className="max-w-[200px] truncate py-2.5 pr-4 font-medium text-foreground">
+                {row.division}
+              </td>
+              {columns.map((column) => (
+                <td key={column.key} className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
+                  {row[column.key]}
+                </td>
+              ))}
+              <td className="py-2.5 pl-4 text-right font-semibold tabular-nums text-foreground">
+                {row.total}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PageHeader({
+  refreshAction,
+  range,
+  t,
+  period,
+}: {
+  refreshAction: () => Promise<void>;
+  range: DashboardRange;
+  t: Translator;
+  period: string;
+}) {
+  return (
+    <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1.5">
         <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          ADMIN OVERVIEW
+          {t('adminDashboard.eyebrow')}
         </p>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Admin overview
+          {t('adminDashboard.title')}
         </h1>
         <p className="max-w-xl text-sm text-muted-foreground">
-          Operational snapshot of tickets, users, and platform health.
-          {needsAttention > 0
-            ? ` ${needsAttention} ticket${needsAttention === 1 ? '' : 's'} need attention.`
-            : ''}
+          {t('adminDashboard.subtitle', { period })}
         </p>
       </div>
       <div className="flex flex-wrap gap-2 sm:shrink-0">
         <form action={refreshAction}>
           <Button type="submit" variant="outline" size="sm">
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Refresh
+            {t('common.refresh')}
           </Button>
         </form>
+        <ExportButton initialDateFrom={range.from ?? ''} initialDateTo={range.to ?? ''} />
         <Button asChild variant="default" size="sm">
           <Link href="/admin/tickets">
-            View tickets
+            {t('navigation.tickets')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>
@@ -277,45 +545,6 @@ function KpiSection({ cards }: { cards: KpiCard[] }) {
         Platform statistics
       </h2>
       <DashboardCards cards={cards} />
-    </section>
-  );
-}
-
-function NeedsAttentionBanner({ count }: { count: number }) {
-  if (count === 0) {
-    return (
-      <section className="flex items-start gap-3 rounded-xl border border-success-border bg-success-bg px-4 py-3.5">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/15 text-success">
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground">All clear</p>
-          <p className="text-xs text-muted-foreground">No open or in-progress tickets right now.</p>
-        </div>
-      </section>
-    );
-  }
-  return (
-    <section className="flex flex-col gap-3 rounded-xl border border-warning-border bg-warning-bg px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/15 text-warning-fg">
-          <AlertCircle className="h-4 w-4" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground">
-            {count} ticket{count === 1 ? '' : 's'} need{count === 1 ? 's' : ''} attention
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Open and in-progress tickets that may require review or assignment.
-          </p>
-        </div>
-      </div>
-      <Button asChild variant="outline" size="sm" className="sm:shrink-0">
-        <Link href="/admin/tickets?status=OPEN">
-          Review now
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </Button>
     </section>
   );
 }
@@ -351,22 +580,26 @@ function SectionHeader({
 function ChartCard({
   title,
   empty,
+  className,
   children,
+  t,
 }: {
   title: string;
   empty: boolean;
+  className?: string;
   children: React.ReactNode;
+  t?: Translator;
 }) {
   return (
-    <Card className="overflow-hidden">
+    <Card className={cn("overflow-hidden", className)}>
       <div className="border-b border-border-strong px-5 py-4">
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       </div>
-      <div className="p-4 sm:p-5">
+      <div className="p-5">
         {empty ? (
           <EmptyState
-            title="No data yet"
-            description="There are no tickets to chart yet."
+            title={t ? t('adminDashboard.noData') : 'No data yet'}
+            description={t ? t('adminDashboard.noDataChart') : 'There are no tickets to chart yet.'}
             className="py-6"
           />
         ) : (
@@ -380,46 +613,52 @@ function ChartCard({
 function UserOverviewCard({
   stats,
   latestUsers,
+  t,
 }: {
   stats: DashboardStats;
   latestUsers: RecentUser[];
+  t: Translator;
 }) {
   const recent = latestUsers.slice(0, 4);
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-border-strong px-5 py-4">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">User overview</h3>
+          <h3 className="text-sm font-semibold text-foreground">{t('adminDashboard.userOverview')}</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {stats.totalUsers} total · {stats.activeUsers} active · {stats.bannedUsers} banned
+            {t('adminDashboard.userOverviewDesc', {
+              total: stats.totalUsers,
+              active: stats.activeUsers,
+              banned: stats.bannedUsers,
+            })}
           </p>
         </div>
         <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-primary hover:bg-primary/10">
           <Link href="/admin/users">
-            Manage
+            {t('adminDashboard.manage')}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>
-      <div className="px-2 py-2">
+      <div className="p-5">
         {recent.length === 0 ? (
           <EmptyState
-            title="No users yet"
-            description="New users will appear here once invited."
+            title={t('adminDashboard.noUsersYet')}
+            description={t('adminDashboard.noUsersYetDesc')}
             className="px-4 py-8"
           />
         ) : (
           <ul className="divide-y divide-border-strong/70">
             {recent.map((user) => (
               <li key={user.id}>
-                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-blue-50/30">
+                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-[var(--table-row-hover-bg)]">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">
                       {user.full_name || user.email}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">{user.email}</p>
                   </div>
-                  <UserStatusPill status={user.status} />
+                  <UserStatusPill status={user.status} t={t} />
                 </div>
               </li>
             ))}
@@ -430,55 +669,55 @@ function UserOverviewCard({
   );
 }
 
-function UserStatusPill({ status }: { status: RecentUser['status'] }) {
+function UserStatusPill({ status, t }: { status: RecentUser['status']; t: Translator }) {
   const map: Record<
     RecentUser['status'],
-    { label: string; className: string }
+    { labelKey: string; className: string }
   > = {
-    ACTIVE: { label: 'Active', className: 'user-active' },
-    BANNED: { label: 'Banned', className: 'user-banned' },
-    PENDING_INVITATION: { label: 'Pending', className: 'user-pending' },
-    DELETED: { label: 'Deleted', className: 'user-deleted' },
+    ACTIVE: { labelKey: 'users.active', className: 'user-active' },
+    BANNED: { labelKey: 'users.banned', className: 'user-banned' },
+    PENDING_INVITATION: { labelKey: 'users.pending', className: 'user-pending' },
+    DELETED: { labelKey: 'users.deleted', className: 'user-deleted' },
   };
   const entry = map[status] ?? map.ACTIVE;
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${entry.className}`}
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap mt-1.5 ${entry.className}`}
     >
-      {entry.label}
+      {t(entry.labelKey)}
     </span>
   );
 }
 
-function QuickActionsCard() {
+function QuickActionsCard({ t }: { t: Translator }) {
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-border-strong px-5 py-4">
-        <h3 className="text-sm font-semibold text-foreground">Quick actions</h3>
+        <h3 className="text-sm font-semibold text-foreground">{t('adminDashboard.quickActions')}</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Jump straight to common admin tasks.
+          {t('adminDashboard.quickActionsDesc')}
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-2 p-3">
+      <div className="grid grid-cols-1 gap-2 p-5">
         <QuickActionLink
           href="/admin/tickets"
-          label="Manage tickets"
-          sub="Review and update ticket queue"
+          label={t('adminDashboard.manageTickets')}
+          sub={t('adminDashboard.reviewUpdateQueue')}
         />
         <QuickActionLink
           href="/admin/users"
-          label="Manage users"
-          sub="Invite, edit, or change access"
+          label={t('adminDashboard.manageUsers')}
+          sub={t('adminDashboard.inviteEditAccess')}
         />
         <QuickActionLink
           href="/admin/tickets?status=OPEN"
-          label="Open ticket queue"
-          sub="Tickets awaiting review"
+          label={t('adminDashboard.openQueue')}
+          sub={t('adminDashboard.awaitingReviewQueue')}
         />
         <QuickActionLink
           href="/admin/tickets?status=PROCESS"
-          label="In-progress queue"
-          sub="Tickets currently being worked on"
+          label={t('adminDashboard.inProgressQueue')}
+          sub={t('adminDashboard.currentlyWorkedQueue')}
         />
       </div>
     </Card>
@@ -515,28 +754,30 @@ function StatusBreakdownCard({
   open,
   inProgress,
   closed,
+  t,
 }: {
   open: number;
   inProgress: number;
   closed: number;
+  t: Translator;
 }) {
   const total = open + inProgress + closed;
   const segments = [
-    { label: 'Open', value: open, tone: 'bg-status-open' },
-    { label: 'In Progress', value: inProgress, tone: 'bg-status-processing' },
-    { label: 'Resolved', value: closed, tone: 'bg-status-done' },
+    { label: t('tickets.open'), value: open, tone: 'bg-status-open' },
+    { label: t('adminDashboard.inProgress'), value: inProgress, tone: 'bg-status-processing' },
+    { label: t('dashboard.resolved'), value: closed, tone: 'bg-status-done' },
   ];
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-border-strong px-5 py-4">
-        <h3 className="text-sm font-semibold text-foreground">Status breakdown</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">Share of tickets by status.</p>
+        <h3 className="text-sm font-semibold text-foreground">{t('adminDashboard.statusBreakdown')}</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t('adminDashboard.statusBreakdownDesc')}</p>
       </div>
       <div className="space-y-4 p-5">
         {total === 0 ? (
           <EmptyState
-            title="No tickets"
-            description="No ticket data to display."
+            title={t('adminDashboard.noTickets')}
+            description={t('adminDashboard.noTicketsDesc')}
             className="py-6"
           />
         ) : (

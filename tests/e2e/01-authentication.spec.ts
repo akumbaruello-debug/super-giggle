@@ -20,8 +20,8 @@ test.describe('Authentication', () => {
     await loginPage.goto();
     await loginPage.login(user.email, user.password);
     
-    await page.waitForURL('/dashboard/tickets');
-    await expect(page).toHaveURL('/dashboard/tickets');
+    await page.waitForURL('**/dashboard');
+    await expect(page).toHaveURL(/\/dashboard/);
   });
 
   test('should login successfully with valid user credentials', async ({ page }) => {
@@ -30,8 +30,8 @@ test.describe('Authentication', () => {
     await loginPage.goto();
     await loginPage.login(user.email, user.password);
     
-    await page.waitForURL('/dashboard/tickets');
-    await expect(page).toHaveURL('/dashboard/tickets');
+    await page.waitForURL('**/dashboard');
+    await expect(page).toHaveURL(/\/dashboard/);
   });
 
   test('should show error for invalid password', async ({ page: _page }) => {
@@ -91,7 +91,7 @@ test.describe('Authentication', () => {
     await loginPage.loginWithTestUser(user);
     await page.reload();
     
-    await expect(page).toHaveURL('/dashboard/tickets');
+    await expect(page).toHaveURL(/\/dashboard/);
   });
 
   test('should logout successfully', async ({ page }) => {

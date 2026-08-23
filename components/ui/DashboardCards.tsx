@@ -18,7 +18,7 @@ interface DashboardCardsProps {
 
 const DashboardCards: React.FC<DashboardCardsProps> = ({ cards }) => {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+    <div className="kpi-grid">
       {cards.map((card, index) => (
         <StatisticCard
           key={`${card.title}-${index}`}

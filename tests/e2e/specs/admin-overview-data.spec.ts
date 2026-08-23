@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+﻿import { test, expect } from '@playwright/test';
 import { LoginPage } from '../page-objects/login.page';
 import { getTestUser } from '../fixtures/test-users';
 
@@ -16,10 +16,13 @@ test.describe('Admin Overview Data Wiring', () => {
     expect(match).not.toBeNull();
     expect(Number(match![1])).toBeGreaterThan(0);
 
-    const userCard = page.locator('div').filter({ hasText: /^Total Users/ }).first();
+    const userOverview = page.getByText('User overview').first();
+    await expect(userOverview).toBeVisible();
+    const userCard = page.locator('.card').filter({ hasText: 'User overview' }).first();
     await expect(userCard).toBeVisible();
     const userCardText = await userCard.textContent();
-    const userMatch = userCardText?.match(/Total Users\s*(\d+)/i);
+    // User overview shows "X total · Y active · Z banned"
+    const userMatch = userCardText?.match(/(\d+)\s+total/i);
     expect(userMatch).not.toBeNull();
     expect(Number(userMatch![1])).toBeGreaterThan(0);
   });
@@ -29,7 +32,9 @@ test.describe('Admin Overview Data Wiring', () => {
     await loginPage.loginWithTestUser(getTestUser('admin'));
     await page.goto('/admin/dashboard');
 
-    await expect(page.getByText('Latest ticket activity')).toBeVisible();
+    await expect(page.getByText('Recent tickets')).toBeVisible();
+    // RecentTicketsSection uses useMediaQuery hydration gate — wait for client render.
+    await expect(page.locator('text=/^TCK-/').first()).toBeVisible({ timeout: 15000 });
 
     const emptyState = page.getByText('No recent tickets');
     const rows = page.locator('text=/^TCK-/');

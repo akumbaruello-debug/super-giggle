@@ -1,9 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 
-import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import {
@@ -39,29 +37,13 @@ export function RecentTicketsSection({ tickets }: { tickets: RecentTicket[] }) {
   const isHydrated = useMediaQuery('(min-width: 0px)');
 
   return (
-    <section className="space-y-4" aria-labelledby="recent-tickets-heading">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
-          <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            RECENT TICKETS
-          </p>
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Latest ticket activity</h2>
-          <p className="max-w-xl text-sm text-muted-foreground">
-            Most recently updated tickets across the helpdesk.
-          </p>
+    <section className="section" aria-labelledby="recent-tickets-heading">
+      <div className="section-head">
+        <div className="left">
+          <h2 id="recent-tickets-heading" className="section-title">Recent tickets</h2>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/admin/tickets">
-            View all tickets
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Button>
       </div>
       <Card className="overflow-hidden">
-        <h2 id="recent-tickets-heading" className="sr-only">
-          Recent tickets
-        </h2>
         {tickets.length === 0 ? (
           <EmptyState
             title="No recent tickets"
@@ -73,23 +55,20 @@ export function RecentTicketsSection({ tickets }: { tickets: RecentTicket[] }) {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-36">Ticket</TableHead>
+                  <TableHead className="w-[120px]">Ticket</TableHead>
                   <TableHead>Title</TableHead>
-                  <TableHead className="w-36">Update / Process</TableHead>
-                  <TableHead className="w-32">Status</TableHead>
-                  <TableHead className="w-28">Priority</TableHead>
-                  <TableHead className="w-32">Updated</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Priority</TableHead>
+                  <TableHead>Updated</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {tickets.map((ticket) => (
                   <TableRow key={ticket.id}>
-                    <TableCell className="py-3">
-                      <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground/80">
-                        {ticket.ticket_number}
-                      </span>
+                    <TableCell>
+                      <span className="ticket-num">{ticket.ticket_number}</span>
                     </TableCell>
-                    <TableCell className="py-3">
+                    <TableCell>
                       <Link
                         href={`/admin/tickets/${ticket.id}`}
                         className="line-clamp-2 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
@@ -102,22 +81,13 @@ export function RecentTicketsSection({ tickets }: { tickets: RecentTicket[] }) {
                         </p>
                       )}
                     </TableCell>
-                    <TableCell className="py-3">
-                      {ticket.last_update_message ? (
-                        <span className="block max-w-[12rem] truncate text-xs text-foreground" title={ticket.last_update_message}>
-                          {ticket.last_update_message}
-                        </span>
-                      ) : (
-                        <span className="text-xs italic text-muted-foreground">No update yet</span>
-                      )}
+                    <TableCell>
+                      <StatusBadge status={toBadgeStatus(ticket.status)} dot={false} />
                     </TableCell>
-                    <TableCell className="py-3">
-                      <StatusBadge status={toBadgeStatus(ticket.status)} />
-                    </TableCell>
-                    <TableCell className="py-3">
+                    <TableCell>
                       <PriorityBadge priority={toBadgePriority(ticket.priority)} />
                     </TableCell>
-                    <TableCell className="py-3 text-xs text-muted-foreground whitespace-nowrap">
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                       {relativeTime(ticket.updated_at)}
                     </TableCell>
                   </TableRow>
@@ -134,7 +104,7 @@ export function RecentTicketsSection({ tickets }: { tickets: RecentTicket[] }) {
                   className="block rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground/80">
+                    <span className="ticket-num">
                       {ticket.ticket_number}
                     </span>
                     <span className="text-[11px] text-muted-foreground">
@@ -154,7 +124,7 @@ export function RecentTicketsSection({ tickets }: { tickets: RecentTicket[] }) {
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <StatusBadge status={toBadgeStatus(ticket.status)} />
+                    <StatusBadge status={toBadgeStatus(ticket.status)} dot={false} />
                     <PriorityBadge priority={toBadgePriority(ticket.priority)} />
                   </div>
                 </Link>

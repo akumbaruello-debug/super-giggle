@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, useCallback } from 'react';
 import { markAllAsRead } from '@/lib/services/notificationClientService';
 import { useNotifications } from '@/lib/hooks/useNotifications';
@@ -46,26 +48,8 @@ export const NotificationDropdown = ({
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen || !userId) return;
-    if (notifications.length === 0) return;
-    const hasUnread = notifications.some((n) => !n.is_read);
-    if (!hasUnread) return;
-    let cancelled = false;
-    void (async () => {
-      try {
-        await markAllAsRead();
-        if (!cancelled) {
-          onMarkAllRead?.();
-        }
-      } catch (error) {
-        console.error('Failed to mark all as read:', error);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, userId, notifications, onMarkAllRead]);
+  // Intentionally no auto mark-all-as-read on open — the user must
+  // explicitly click "Mark all read" to avoid losing unread state.
 
   const handleMarkAsRead = useCallback((_id: string) => {
     void refetch();
@@ -84,9 +68,9 @@ export const NotificationDropdown = ({
       </SheetTrigger>
       <SheetContent
         side="right"
-        className="w-full sm:w-96 flex flex-col gap-0 border-l border-border-strong bg-white text-foreground shadow-xl"
+        className="w-full sm:w-96 flex flex-col gap-0 border-l border-border-strong bg-popover text-foreground shadow-xl"
       >
-        <SheetHeader className="border-b border-border-strong bg-blue-50/30 px-5 py-4">
+        <SheetHeader className="border-b border-border-strong bg-[var(--surface-dialog-header)] px-5 py-4">
           <div className="flex items-center justify-between">
             <SheetTitle className="text-foreground">Notifications</SheetTitle>
             {notifications.some((n) => !n.is_read) && (
@@ -105,11 +89,11 @@ export const NotificationDropdown = ({
           </div>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto bg-white px-3 py-3">
+        <div className="flex-1 overflow-y-auto bg-popover px-3 py-3">
           {isLoading ? (
             <LoadingState />
           ) : notifications.length === 0 ? (
-            <div className="bg-white">
+            <div>
               <EmptyState
                 title="No notifications"
                 description="You're all caught up. New updates from the IT team will appear here."
@@ -122,6 +106,14 @@ export const NotificationDropdown = ({
               onDelete={handleDelete}
             />
           )}
+        </div>
+        <div className="border-t border-border-strong px-4 py-3 text-center">
+          <Button asChild variant="ghost" size="sm" className="w-full justify-center gap-1">
+            <Link href="/dashboard/notifications" onClick={() => onOpenChange(false)}>
+              View all notifications
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

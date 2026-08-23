@@ -28,9 +28,9 @@ export class AdminUsersEditPage {
     this.divisionSelect = '[role="dialog"][aria-labelledby] [role="combobox"]';
     this.saveButton = '[role="dialog"][aria-labelledby] button:has-text("Save Changes")';
     this.cancelButton = '[role="dialog"][aria-labelledby] button:has-text("Cancel")';
-    this.closeButton = '[role="dialog"][aria-labelledby] button[aria-label="Close"]';
-    this.confirmDialog = '[role="dialog"][aria-label="Save Changes"]';
-    this.confirmSaveButton = '[role="dialog"][aria-label="Save Changes"] button:has-text("Save")';
+    this.closeButton = '[role="dialog"][aria-labelledby] button:has(span:text-is("Close"))';
+    this.confirmDialog = '[role="dialog"]:has(h2:text-is("Save Changes"))';
+    this.confirmSaveButton = '[role="dialog"]:has(h2:text-is("Save Changes")) button:has-text("Save")';
     this.successNotification = 'text=User updated successfully';
     this.backdrop = '[data-radix-dialog-overlay], [role="dialog"][aria-labelledby]';
   }
@@ -100,13 +100,13 @@ export class AdminUsersEditPage {
   }
 
   async cancelSave(): Promise<void> {
-    await this.page.click('[role="dialog"][aria-label="Save Changes"] button:has-text("Cancel")');
+    await this.page.click('[role="dialog"]:has(h2:text-is("Save Changes")) button:has-text("Cancel")');
   }
 
   async clickResetPassword(): Promise<void> {
     const dialog = this.page.locator(this.dialog).first();
     await dialog.locator('button:has-text("Reset Password")').click();
-    await this.page.click('[role="dialog"][aria-label="Reset Password"] button:has-text("Send Reset")');
+    await this.page.click('[role="dialog"]:has(h2:text-is("Reset Password")) button:has-text("Send Reset")');
   }
 
   async clickCancel(): Promise<void> {

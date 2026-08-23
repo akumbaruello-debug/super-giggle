@@ -7,10 +7,8 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        'rounded-xl border border-border bg-card text-card-foreground',
-        className
-      )}
+      // Canvas .card: surface, border-strong, card-radius, shadow-sm
+      className={cn('card text-card-foreground', className)}
       {...props}
     />
   )
@@ -21,7 +19,8 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex flex-col space-y-1 p-6', className)}
+      // Canvas .card-header: 16/20 padding + bottom divider
+      className={cn('card-header flex flex-col space-y-1', className)}
       {...props}
     />
   )
@@ -57,22 +56,35 @@ const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('p-6 pt-0', className)}
+      // Canvas .card-content: 16px padding
+      className={cn('card-content', className)}
       {...props}
     />
   )
 );
 CardContent.displayName = 'CardContent';
 
+const CardBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      // Canvas .card-body: 20px padding (alias for denser Canvas layouts)
+      className={cn('card-body', className)}
+      {...props}
+    />
+  )
+);
+CardBody.displayName = 'CardBody';
+
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('flex items-center p-6 pt-0', className)}
+      className={cn('flex items-center p-5 pt-0', className)}
       {...props}
     />
   )
 );
 CardFooter.displayName = 'CardFooter';
 
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };
+export { Card, CardHeader, CardBody, CardFooter, CardTitle, CardDescription, CardContent };

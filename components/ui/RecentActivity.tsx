@@ -134,7 +134,7 @@ const RecentActivity: React.FC<RecentActivityProps> = ({ className }) => {
 const LatestTickets: React.FC<{ tickets: Ticket[] }> = ({ tickets }) => {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="border-b border-border-strong bg-blue-50/20 px-5 py-4">
+      <div className="border-b border-border-strong bg-[var(--surface-dialog-header)] px-5 py-4">
         <h3 className="text-sm font-semibold text-foreground">Latest tickets</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">Most recently created.</p>
       </div>
@@ -145,7 +145,7 @@ const LatestTickets: React.FC<{ tickets: Ticket[] }> = ({ tickets }) => {
           <ul className="divide-y divide-border-strong/70">
             {tickets.map((ticket, index) => (
               <li key={`${ticket.id}-${index}`}>
-                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-blue-50/30">
+                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-[var(--table-row-hover-bg)]">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">
                       {ticket.title || ticket.id}
@@ -170,7 +170,7 @@ const LatestTickets: React.FC<{ tickets: Ticket[] }> = ({ tickets }) => {
 const LatestUsers: React.FC<{ users: User[] }> = ({ users }) => {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="border-b border-border-strong bg-blue-50/20 px-5 py-4">
+      <div className="border-b border-border-strong bg-[var(--surface-dialog-header)] px-5 py-4">
         <h3 className="text-sm font-semibold text-foreground">Latest users</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">Newest registered accounts.</p>
       </div>
@@ -181,7 +181,7 @@ const LatestUsers: React.FC<{ users: User[] }> = ({ users }) => {
           <ul className="divide-y divide-border-strong/70">
             {users.map((user, index) => (
               <li key={`${user.id}-${index}`}>
-                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-blue-50/30">
+                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-[var(--table-row-hover-bg)]">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">
                       {user.name || user.email}
@@ -204,7 +204,7 @@ const LatestUsers: React.FC<{ users: User[] }> = ({ users }) => {
 const LatestAuditLogs: React.FC<{ auditLogs: AuditLog[] }> = ({ auditLogs }) => {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="border-b border-border-strong bg-blue-50/20 px-5 py-4">
+      <div className="border-b border-border-strong bg-[var(--surface-dialog-header)] px-5 py-4">
         <h3 className="text-sm font-semibold text-foreground">Latest audit logs</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">Most recent admin actions.</p>
       </div>
@@ -215,7 +215,7 @@ const LatestAuditLogs: React.FC<{ auditLogs: AuditLog[] }> = ({ auditLogs }) => 
           <ul className="divide-y divide-border-strong/70">
             {auditLogs.map((log, index) => (
               <li key={`${log.id}-${index}`}>
-                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-blue-50/30">
+                <div className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors hover:bg-[var(--table-row-hover-bg)]">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">
                       {log.action_type || log.action}

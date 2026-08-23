@@ -8,7 +8,8 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     <div className="relative w-full overflow-auto">
       <table
         ref={ref}
-        className={cn('w-full caption-bottom text-sm', className)}
+        // Canvas .table: collapse, cell padding, thead treatment, row hover
+        className={cn('table', className)}
         {...props}
       />
     </div>
@@ -20,7 +21,7 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <thead
       ref={ref}
-      className={cn('bg-blue-50/20 [&_tr]:border-b [&_tr]:border-border-strong', className)}
+      className={cn('bg-[var(--table-thead-bg)] [&_tr]:border-b [&_tr]:border-border-strong', className)}
       {...props}
     />
   ),
@@ -55,7 +56,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
       ref={ref}
       className={cn(
         'border-b border-border-strong/70 transition-colors',
-        'hover:bg-blue-50/30',
+        'hover:bg-[var(--table-row-hover-bg)]',
         'data-[state=selected]:bg-accent',
         className,
       )}
@@ -70,7 +71,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        'h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+        'px-5 py-3 text-left align-middle text-xs font-semibold uppercase tracking-wider text-muted-foreground',
         '[&:has([role=checkbox])]:pr-0',
         className,
       )}
@@ -84,8 +85,9 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
   ({ className, ...props }, ref) => (
     <td
       ref={ref}
+      // Breathable row rhythm (py-4) — scannable without becoming tall.
       className={cn(
-        'p-4 align-middle',
+        'px-5 py-4 align-middle',
         '[&:has([role=checkbox])]:pr-0',
         className,
       )}

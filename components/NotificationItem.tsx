@@ -3,16 +3,19 @@
 import { formatDistanceToNow } from 'date-fns';
 import { markNotificationAsRead, deleteNotification as deleteNotif } from '@/lib/services/notificationClientService';
 import type { Notification } from '@/lib/services/notificationClientService';
-import { Button } from './ui/Button';
-import { Badge } from './ui/Badge';
 import { cn } from '@/lib/utils';
-import { Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 
 interface NotificationItemProps {
   notification: Notification;
   onMarkAsRead?: (notificationId: string) => void;
   onDelete?: (notificationId: string) => void;
 }
+
+const typeTagMap: Record<string, string> = {
+  TICKET_CREATED: 'tag ticket-created',
+  STATUS_UPDATED: 'tag status-updated',
+};
 
 export const NotificationItem = ({
   notification,
@@ -35,61 +38,47 @@ export const NotificationItem = ({
       await deleteNotif(notification.id);
       onDelete?.(notification.id);
     } catch (error) {
-      console.error('Failed to delete notification:', error);
+      console.error('Failed to delete:', error);
     }
-  };
-
-  const typeColors: Record<string, string> = {
-    TICKET_CREATED: 'bg-info-bg text-info-fg',
-    STATUS_UPDATED: 'bg-warning-bg text-warning-fg',
   };
 
   return (
     <div
       className={cn(
-        'flex items-start gap-3 p-3 rounded-lg border',
-        notification.is_read
-          ? 'border-border bg-white'
-          : 'border-primary/25 bg-blue-50/30 shadow-sm'
+        'notification-card',
+        notification.is_read ? 'read' : 'unread',
       )}
     >
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <Badge
-            variant="outline"
-            className={cn('text-xs px-2 py-0.5', typeColors[notification.type] || 'bg-muted text-muted-foreground')}
-          >
+        <div className="notification-meta">
+          <span className={cn('type-tag', typeTagMap[notification.type] || 'tag outline')}>
             {notification.type.replace('_', ' ')}
-          </Badge>
-          <span className="text-xs text-muted-foreground">
+          </span>
+          <span className="time">
             {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
           </span>
         </div>
-        <h4 className="font-medium text-sm text-foreground">
-          {notification.title}
-        </h4>
-        <p className="text-sm text-muted-foreground mt-1">
-          {notification.message}
-        </p>
+        <h4>{notification.title}</h4>
+        <p>{notification.message}</p>
       </div>
       {!notification.is_read && (
-        <Button
-          variant="ghost"
-          size="sm"
+        <button
+          type="button"
           onClick={handleMarkAsRead}
-          className="h-8 w-8 p-0"
+          aria-label="Mark as read"
+          className="icon-btn"
         >
-          ✓
-        </Button>
+          <Check className="h-4 w-4" />
+        </button>
       )}
-      <Button
-        variant="ghost"
-        size="sm"
+      <button
+        type="button"
         onClick={handleDelete}
-        className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+        aria-label="Delete"
+        className="icon-btn text-muted-foreground hover:text-destructive"
       >
         <Trash2 className="h-4 w-4" />
-      </Button>
+      </button>
     </div>
   );
 };

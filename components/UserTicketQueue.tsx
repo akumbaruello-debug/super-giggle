@@ -2,19 +2,12 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowUpDown, ChevronDown, ChevronRight, Filter, Inbox, Search, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowUpDown, ArrowDown, ArrowUp, ChevronRight, Filter, Inbox, Search, X } from 'lucide-react';
 
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { PriorityBadge, StatusBadge } from '@/components/ui/Badge';
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from '@/components/ui/Table';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { CreateTicketButton } from '@/components/CreateTicketButton';
 import { cn } from '@/lib/utils';
@@ -78,6 +71,7 @@ const priorityBadgeMap: Record<TicketPriority, 'low' | 'medium' | 'high' | 'crit
 };
 
 export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
+  const router = useRouter();
   const [query, setQuery] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<'ALL' | TicketStatus>('ALL');
   const [priorityFilter, setPriorityFilter] = React.useState<'ALL' | TicketPriority>('ALL');
@@ -122,10 +116,10 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
 
   return (
     <div className="space-y-5">
-      {/* Filter / search toolbar — one cohesive control */}
-      <div className="rounded-xl border border-border-strong bg-card shadow-sm">
-        <div className="flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-4">
-          <div className="relative flex-1 min-w-0">
+      {/* Search + filters — one cohesive control */}
+      <div className="toolbar">
+        <div className="toolbar-row">
+          <div className="search-input">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
@@ -149,8 +143,8 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
             )}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-1.5 lg:flex-nowrap lg:justify-end">
-            <div className="hidden items-center gap-1.5 self-start pr-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:flex">
+          <div className="toolbar-filters">
+            <div className="filter-pill-label hidden sm:inline-flex">
               <Filter className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Filters</span>
             </div>
@@ -165,7 +159,6 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
                 { value: 'DONE', label: 'Resolved' },
                 { value: 'REJECTED', label: 'Closed' },
               ]}
-              className="h-9 w-full sm:min-w-[8rem]"
             />
             <FilterSelect
               label="Priority"
@@ -178,7 +171,6 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
                 { value: 'MEDIUM', label: 'Medium' },
                 { value: 'LOW', label: 'Low' },
               ]}
-              className="h-9 w-full sm:min-w-[8rem]"
             />
             {hasFilters && (
               <Button
@@ -191,11 +183,30 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
                 Clear
               </Button>
             )}
+            {/* Mobile-only sort control — the desktop sort headers are unreachable below md */}
+            <FilterSelect
+              label="Sort tickets by"
+              value={`${sortKey}:${sortDir}`}
+              onChange={(v) => {
+                const [key, dir] = v.split(':');
+                setSortKey(key as SortKey);
+                setSortDir(dir as 'asc' | 'desc');
+              }}
+              options={[
+                { value: 'updated_at:desc', label: 'Recently updated' },
+                { value: 'updated_at:asc', label: 'Oldest updates' },
+                { value: 'created_at:desc', label: 'Newest first' },
+                { value: 'created_at:asc', label: 'Oldest first' },
+                { value: 'priority:asc', label: 'Priority (high → low)' },
+                { value: 'status:asc', label: 'Status' },
+              ]}
+              className="md:hidden sm:min-w-[10rem]"
+            />
           </div>
         </div>
 
         {hasFilters && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-strong bg-muted/30 px-3 py-2 sm:px-4 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-strong bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
             <span className="font-medium text-foreground">
               {filtered.length} of {tickets.length} ticket{tickets.length === 1 ? '' : 's'}
             </span>
@@ -214,7 +225,7 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
           description={
             hasFilters
               ? 'Try adjusting your filters or search terms to find what you are looking for.'
-              : 'You haven\u2019t submitted any IT support requests.'
+              : "You haven't submitted any IT support requests."
           }
           action={
             hasFilters ? (
@@ -225,50 +236,50 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
               <CreateTicketButton size="sm" />
             )
           }
-          className="rounded-xl border border-border-strong bg-card px-6 py-14 shadow-sm sm:py-16"
+          className="card"
         />
       ) : (
         <>
           {/* Desktop table */}
           <div className="hidden md:block">
-            <div className="overflow-hidden rounded-xl border border-border-strong bg-card shadow-sm">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-32">Ticket</TableHead>
-                    <TableHead className="flex-1">Title</TableHead>
-                    <TableHead className="w-32">
+            <div className="card">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th className="w-32">Ticket</th>
+                    <th>Title</th>
+                    <th className="w-36" aria-sort={sortKey === 'status' ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}>
                       <SortHeader
                         label="Status"
                         active={sortKey === 'status'}
                         dir={sortDir}
                         onClick={() => toggleSort('status')}
                       />
-                    </TableHead>
-                    <TableHead className="w-28">
+                    </th>
+                    <th className="w-28" aria-sort={sortKey === 'priority' ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}>
                       <SortHeader
                         label="Priority"
                         active={sortKey === 'priority'}
                         dir={sortDir}
                         onClick={() => toggleSort('priority')}
                       />
-                    </TableHead>
-                    <TableHead className="w-36">
+                    </th>
+                    <th className="w-36" aria-sort={sortKey === 'updated_at' ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}>
                       <SortHeader
                         label="Updated"
                         active={sortKey === 'updated_at'}
                         dir={sortDir}
                         onClick={() => toggleSort('updated_at')}
                       />
-                    </TableHead>
-                    <TableHead className="w-10">
+                    </th>
+                    <th className="w-10">
                       <span className="sr-only">Open</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
                   {filtered.map((t) => (
-                    <TableRow
+                    <tr
                       key={t.id}
                       className="group cursor-pointer"
                       onClick={(e) => {
@@ -278,41 +289,39 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
                         ) {
                           return;
                         }
-                        window.location.href = `/dashboard/tickets/${t.id}`;
+                        router.push(`/dashboard/tickets/${t.id}`);
                       }}
                     >
-                      <TableCell className="py-3.5">
-                        <span className="inline-flex items-center rounded border border-border bg-muted/30 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground/70">
-                          {t.ticket_number}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-3.5">
+                      <td className="py-4">
+                        <span className="ticket-num">{t.ticket_number}</span>
+                      </td>
+                      <td className="py-4">
                         <Link
                           href={`/dashboard/tickets/${t.id}`}
                           className="block font-medium text-foreground transition-colors group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                         >
                           {t.title}
                         </Link>
-                      </TableCell>
-                      <TableCell className="py-3.5">
+                      </td>
+                      <td className="py-4">
                         <StatusBadge status={statusBadgeMap[t.status]} />
-                      </TableCell>
-                      <TableCell className="py-3.5">
+                      </td>
+                      <td className="py-4">
                         <PriorityBadge priority={priorityBadgeMap[t.priority]} />
-                      </TableCell>
-                      <TableCell className="py-3.5 text-xs text-muted-foreground whitespace-nowrap">
+                      </td>
+                      <td className="py-4 text-xs text-muted-foreground whitespace-nowrap">
                         {formatDate(t.updated_at)}
-                      </TableCell>
-                      <TableCell className="py-3.5">
+                      </td>
+                      <td className="py-4">
                         <ChevronRight
                           className="h-4 w-4 text-muted-foreground/50 transition-colors group-hover:text-primary"
                           aria-hidden="true"
                         />
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
+                </tbody>
+              </table>
             </div>
           </div>
 
@@ -322,13 +331,11 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
               <li key={t.id}>
                 <Link
                   href={`/dashboard/tickets/${t.id}`}
-                  className="flex items-start gap-3 rounded-xl border border-border-strong bg-card p-4 shadow-sm transition-colors hover:border-primary/30 hover:bg-blue-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="card p-4 flex items-start gap-3 transition-colors hover:border-primary/30 hover:bg-[var(--table-row-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <div className="min-w-0 flex-1 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center rounded border border-border bg-muted/30 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground/70">
-                        {t.ticket_number}
-                      </span>
+                      <span className="ticket-num">{t.ticket_number}</span>
                       <span className="text-[11px] tabular-nums text-muted-foreground">
                         {relativeTime(t.updated_at)}
                       </span>
@@ -354,7 +361,7 @@ export function UserTicketQueue({ tickets }: UserTicketQueueProps) {
         </>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-strong pt-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           Showing {filtered.length} of {tickets.length} ticket
           {tickets.length === 1 ? '' : 's'}
@@ -373,18 +380,20 @@ interface SortHeaderProps {
 }
 
 function SortHeader({ label, active, dir, onClick }: SortHeaderProps) {
+  const Icon = !active ? ArrowUpDown : dir === 'asc' ? ArrowUp : ArrowDown;
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={`Sort by ${label}`}
       className={cn(
-        'inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide transition-colors',
+        'inline-flex items-center gap-1 rounded text-xs font-semibold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
       )}
     >
       {label}
-      <ArrowUpDown
-        className={cn('h-3 w-3 transition-transform', active && dir === 'asc' && 'rotate-180')}
+      <Icon
+        className={cn('h-3 w-3 transition-transform', active && 'text-primary')}
         aria-hidden="true"
       />
     </button>
@@ -401,16 +410,12 @@ interface FilterSelectProps<T extends string> {
 
 function FilterSelect<T extends string>({ label, value, onChange, options, className }: FilterSelectProps<T>) {
   return (
-    <label className="relative">
+    <label className={cn('filter-select-wrap', 'flex-1 min-w-0 sm:flex-auto sm:min-w-[8rem]', className)}>
       <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className={cn(
-          'appearance-none rounded-md border border-input bg-background pl-3 pr-9 text-sm font-medium text-foreground shadow-sm transition-colors',
-          'hover:border-primary/40 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-1',
-          className,
-        )}
+        className={cn('filter-select', 'w-full')}
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -418,10 +423,6 @@ function FilterSelect<T extends string>({ label, value, onChange, options, class
           </option>
         ))}
       </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
     </label>
   );
 }

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <script>
+      // Apply persisted theme as early as possible to avoid flash
+      (function() {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · Division Detail · Ticketing System</title>
+    <link rel="stylesheet" href="theme-shared.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--surface-main);
+    --color-foreground: var(--text-primary);
+    --color-card: var(--surface-main);
+    --color-primary: var(--color-primary);
+    --color-muted: var(--surface-light);
+    --color-muted-foreground: var(--text-secondary);
+    --color-border: var(--border-main);
+  }
+  @layer base { body { background: var(--color-background); color: var(--color-foreground); } }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <span class="brand-title">IT Helpdesk</span>
+          <p class="brand-subtitle">Perikanan Indonesia</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <a href="dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+            Dashboard
+          </a>
+          <a href="ticket-list.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path></svg>
+            My Tickets
+          </a>
+          <a href="admin-dashboard.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+            Admin Overview
+          </a>
+        </div>
+        <div class="nav-section">
+          <a href="admin-users.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            Users
+          </a>
+          <a href="admin-divisions.html" class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            Divisions
+          </a>
+        </div>
+        <div class="nav-section">
+          <a href="login.html" class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            Logout
+          </a>
+        </div>
+      </nav>
+      <div class="sidebar-footer">v1.0 · Internal use only</div>
+    </aside>
+
+    <div class="main-col">
+      <header class="app-header">
+        <div class="header-brand">
+          <p class="header-eyebrow">ADMINISTRATION</p>
+          <p class="header-title">IT Operations</p>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+          <button class="icon-btn" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          </button>
+          <button class="user-menu">
+            <span class="avatar avatar-sm" style="background:rgb(238 242 255);color:rgb(30 64 175);">SC</span>
+            <span class="user-name">Sarah Chen</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+          <a href="admin-divisions.html" class="btn btn-outline btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="19 12 5 12 12 5"></polyline></svg>
+            All divisions
+          </a>
+          <div>
+            <h1 style="font-size:24px;font-weight:600;margin:0;color:var(--text-primary);">IT Operations</h1>
+            <p style="font-size:14px;color:var(--text-secondary);margin:4px 0 0;">Organizational division details and management</p>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-header">
+                <h3>Division information</h3>
+                <p>Basic details about this division.</p>
+              </div>
+              <div class="card-body">
+                <dl style="font-size:14px;">
+                  <div class="detail-row">
+                    <dt>Name</dt>
+                    <dd style="text-align:right;margin:0;font-weight:500;color:var(--text-primary);">IT Operations</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>Description</dt>
+                    <dd style="text-align:right;margin:0;color:var(--text-primary);">Organizational division for IT infrastructure and support teams.</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>Created</dt>
+                    <dd style="text-align:right;margin:0;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;">Mar 15, 2026</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>Last updated</dt>
+                    <dd style="text-align:right;margin:0;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;">Jun 18, 2026</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Summary stats</h3>
+                <p>Overview of accounts and tickets in this division.</p>
+              </div>
+              <div class="card-body">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+                  <div class="stat-card">
+                    <div class="stat-label">Accounts</div>
+                    <div class="stat-value">12</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">Total tickets</div>
+                    <div class="stat-value">48</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">Open tickets</div>
+                    <div class="stat-value" style="color:rgb(245 158 11);">3</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="card-header">
+                <div class="section-head">
+                  <div class="left">
+                    <h3 style="font-size:14px;font-weight:600;color:var(--text-primary);margin:0;">Members (12)</h3>
+                    <p style="font-size:12px;color:var(--text-secondary);margin:0;">Active accounts in this division.</p>
+                  </div>
+                  <button class="btn btn-primary btn-sm">
+                    <svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+                    Add account
+                  </button>
+                </div>
+              </div>
+              <div class="card-body" style="padding:0;">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div style="width:32px;height:32px;border-radius:9999px;background:rgb(238 242 255);color:rgb(30 64 175);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">JD</div>
+                          <div>
+                            <div style="font-size:13px;font-weight:500;color:var(--text-primary);">John Doe</div>
+                            <div style="font-size:12px;color:var(--text-secondary);">john.doe@perikanan.id</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="badge role-admin">Admin</span></td>
+                      <td><span class="badge user-active">Active</span></td>
+                      <td style="text-align:right;">
+                        <button class="btn btn-outline btn-sm">Remove</button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <div style="width:32px;height:32px;border-radius:9999px;background:rgb(243 244 246);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">MS</div>
+                          <div>
+                            <div style="font-size:13px;font-weight:500;color:var(--text-primary);">Mike Smith</div>
+                            <div style="font-size:12px;color:var(--text-secondary);">mike.smith@perikanan.id</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span class="badge role-user">User</span></td>
+                      <td><span class="badge user-active">Active</span></td>
+                      <td style="text-align:right;">
+                        <button class="btn btn-outline btn-sm">Remove</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="section-head">
+                  <div class="left">
+                    <h3 style="font-size:14px;font-weight:600;color:var(--text-primary);margin:0;">Recent tickets (48)</h3>
+                    <p style="font-size:12px;color:var(--text-secondary);margin:0;">Latest ticket activity for this division.</p>
+                  </div>
+                  <a href="ticket-list.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;">View all</a>
+                </div>
+              </div>
+              <div class="card-body" style="padding:0;">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Ticket</th>
+                      <th>Requester</th>
+                      <th>Status</th>
+                      <th>Priority</th>
+                      <th style="text-align:right;">Created</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div style="font-size:13px;font-weight:500;color:var(--text-primary);">Account access request</div>
+                        <div class="ticket-num">#TK-1047</div>
+                      </td>
+                      <td style="font-size:13px;">Jane Smith</td>
+                      <td><span class="badge status-open">Open</span></td>
+                      <td><span class="badge priority-high">High</span></td>
+                      <td style="font-variant-numeric:tabular-nums;text-align:right;">2h ago</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="font-size:13px;font-weight:500;color:var(--text-primary);">VPN access setup</div>
+                        <div class="ticket-num">#TK-1042</div>
+                      </td>
+                      <td style="font-size:13px;">Mike Johnson</td>
+                      <td><span class="badge status-done">Done</span></td>
+                      <td><span class="badge priority-medium">Medium</span></td>
+                      <td style="font-variant-numeric:tabular-nums;text-align:right;">1d ago</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      function syncIcon() {
+        var isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+        btn.innerHTML = isDark
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      }
+      syncIcon();
+      btn.addEventListener('click', function() {
+        var root = document.documentElement;
+        var isDark = root.classList.toggle('dark');
+        if (isDark) root.classList.remove('light');
+        else root.classList.add('light');
+        try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        syncIcon();
+      });
+    })();
+  </script>
+</body>
+</html>

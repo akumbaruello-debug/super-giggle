@@ -67,7 +67,7 @@ test.describe('General Tests - Protected Routes & Authorization', () => {
     await loginPage.loginWithTestUser(regularUser);
     
     await page.goto('/dashboard');
-    await page.waitForURL('/dashboard/tickets');
+    await page.waitForURL('**/dashboard');
     
     await expect(page).toHaveURL(/\/dashboard/);
   });

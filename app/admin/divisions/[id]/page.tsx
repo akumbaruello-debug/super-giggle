@@ -3,20 +3,16 @@ import Link from 'next/link';
 import {
   Users,
   Ticket,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  ArrowLeft,
-  CircleAlert,
+  ArrowRight,
 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Card, CardHeader, CardTitle, CardDescription, CardBody } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { Badge, StatusBadge, PriorityBadge } from '@/components/ui/Badge';
+import { StatusBadge, PriorityBadge } from '@/components/ui/Badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
 import { Avatar, AvatarFallback } from '@/components/ui/Avatar';
-import { relativeTime } from '@/lib/ticketPresentation';
+import { Button } from '@/components/ui/Button';
+import { relativeTime, formatDate } from '@/lib/ticketPresentation';
 import { getAdminSession } from '@/lib/server-admin';
 import { supabase } from '@/lib/supabase/server';
 import { DivisionActions } from './division-actions';
@@ -80,9 +76,8 @@ export default async function DivisionDetailPage({
   if (!data) {
     return (
       <div className="space-y-6">
-        <BackLink />
         <Card>
-          <CardContent className="py-12">
+          <CardBody className="py-12">
             <ErrorState
               title="Division not found"
               message="The division you are looking for does not exist or has been removed."
@@ -92,304 +87,198 @@ export default async function DivisionDetailPage({
                 </Button>
               }
             />
-          </CardContent>
+          </CardBody>
         </Card>
       </div>
     );
   }
 
   const { division, stats, recent_tickets, accounts } = data;
-  const referenced = stats.total_accounts > 0 || stats.total_tickets > 0;
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <BackLink />
+      <header className="page-header mb-0">
+        <div>
+          <p className="eyebrow">Division management</p>
+          <h1>{division.name}</h1>
+          <p>Organizational division details and management</p>
+        </div>
+        <DivisionActions
+          divisionId={division.id}
+          divisionName={division.name}
+          userCount={stats.total_accounts}
+          ticketCount={stats.total_tickets}
+          referenced={stats.total_accounts > 0 || stats.total_tickets > 0}
+        />
+      </header>
 
-      <DivisionHeader
-        id={division.id}
-        name={division.name}
-        description={division.description}
-        userCount={stats.total_accounts}
-        ticketCount={stats.total_tickets}
-        referenced={referenced}
-      />
+      <div className="detail-grid !gap-6">
+        {/* Left column */}
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Division information</CardTitle>
+              <CardDescription>Basic details about this division.</CardDescription>
+            </CardHeader>
+            <CardBody>
+              <dl className="divide-y divide-border text-sm">
+                <div className="detail-row">
+                  <dt>Name</dt>
+                  <dd className="text-right font-medium text-foreground">{division.name}</dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Description</dt>
+                  <dd className="text-right text-foreground">
+                    {division.description || 'Organizational division'}
+                  </dd>
+                </div>
+              </dl>
+              <hr className="divider" />
+              <dl className="divide-y divide-border text-sm">
+                <div className="detail-row">
+                  <dt>Created</dt>
+                  <dd className="text-right font-medium tabular-nums text-foreground">
+                    {formatDate(division.created_at)}
+                  </dd>
+                </div>
+                <div className="detail-row">
+                  <dt>Last updated</dt>
+                  <dd className="text-right font-medium tabular-nums text-foreground">
+                    {formatDate(division.updated_at)}
+                  </dd>
+                </div>
+              </dl>
+            </CardBody>
+          </Card>
 
-      <SummaryStats stats={stats} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Summary stats</CardTitle>
+              <CardDescription>Overview of accounts and tickets in this division.</CardDescription>
+            </CardHeader>
+            <CardBody>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <StatTile label="Accounts" value={stats.total_accounts} />
+                <StatTile label="Total tickets" value={stats.total_tickets} accent="primary" />
+                <StatTile
+                  label="Open tickets"
+                  value={stats.open_tickets}
+                  valueClass={stats.open_tickets > 0 ? 'text-warning-fg' : undefined}
+                  accent={stats.open_tickets > 0 ? 'warning' : undefined}
+                />
+              </div>
+            </CardBody>
+          </Card>
+        </div>
 
-      <RecentTicketsSection
-        tickets={recent_tickets}
-        divisionId={division.id}
-      />
+        {/* Right column */}
+        <div className="flex min-w-0 flex-col gap-6">
+          <AccountsSection
+            accounts={accounts}
+            divisionId={division.id}
+            divisionName={division.name}
+          />
 
-      <AccountsSection
-        accounts={accounts}
-        divisionId={division.id}
-        divisionName={division.name}
-      />
+          <RecentTicketsSection
+            tickets={recent_tickets}
+            divisionId={division.id}
+            totalTickets={stats.total_tickets}
+          />
+        </div>
+      </div>
     </div>
   );
 }
 
-function BackLink() {
-  return (
-    <Link
-      href="/admin/divisions"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-    >
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      Divisions
-    </Link>
-  );
-}
-
-function DivisionHeader({
-  id,
-  name,
-  description,
-  userCount,
-  ticketCount,
-  referenced,
+function StatTile({
+  label,
+  value,
+  valueClass,
+  accent,
 }: {
-  id: string;
-  name: string;
-  description: string | null;
-  userCount: number;
-  ticketCount: number;
-  referenced: boolean;
+  label: string;
+  value: number;
+  valueClass?: string;
+  accent?: 'primary' | 'warning';
 }) {
-  const initials = buildInitials(name);
-
   return (
-    <section className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex items-start gap-4">
-        <div
-          aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-primary/10 text-lg font-semibold text-primary"
-        >
-          {initials}
-        </div>
-        <div className="min-w-0 space-y-1">
-          <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            DIVISION
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {name}
-          </h1>
-          {description ? (
-            <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>
-          ) : (
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Organizational division
-            </p>
-          )}
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {userCount} {userCount === 1 ? 'account' : 'accounts'} · {ticketCount} {ticketCount === 1 ? 'ticket' : 'tickets'}
-          </p>
-        </div>
-      </div>
-      <DivisionActions
-        divisionId={id}
-        divisionName={name}
-        userCount={userCount}
-        ticketCount={ticketCount}
-        referenced={referenced}
-      />
-    </section>
+    <div className={`stat-card cursor-default ${accent ?? ''}`.trim()}>
+      <p className="stat-label">{label}</p>
+      <p className={`stat-value ${valueClass ?? ''}`.trim()}>{value}</p>
+    </div>
   );
-}
-
-function SummaryStats({ stats }: { stats: DivisionStats }) {
-  const items = [
-    {
-      label: 'Total accounts',
-      value: stats.total_accounts,
-      icon: <Users className="h-4 w-4" />,
-      tone: 'primary' as const,
-    },
-    {
-      label: 'Total tickets',
-      value: stats.total_tickets,
-      icon: <Ticket className="h-4 w-4" />,
-      tone: 'muted' as const,
-    },
-    {
-      label: 'Open',
-      value: stats.open_tickets,
-      icon: <CircleAlert className="h-4 w-4" />,
-      tone: 'warning' as const,
-    },
-    {
-      label: 'In progress',
-      value: stats.in_progress_tickets,
-      icon: <Clock className="h-4 w-4" />,
-      tone: 'info' as const,
-    },
-    {
-      label: 'Resolved',
-      value: stats.done_tickets,
-      icon: <CheckCircle2 className="h-4 w-4" />,
-      tone: 'success' as const,
-    },
-    {
-      label: 'Closed',
-      value: stats.rejected_tickets,
-      icon: <XCircle className="h-4 w-4" />,
-      tone: 'muted' as const,
-    },
-  ];
-
-  return (
-    <section
-      aria-label="Division summary"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
-    >
-      {items.map((item) => (
-        <Card key={item.label} className="overflow-hidden">
-          <div className="flex items-start gap-3 p-4">
-            <div
-              className={cnToneIcon(item.tone)}
-              aria-hidden="true"
-            >
-              {item.icon}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                {item.label}
-              </p>
-              <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
-                {item.value}
-              </p>
-            </div>
-          </div>
-        </Card>
-      ))}
-    </section>
-  );
-}
-
-function cnToneIcon(tone: 'primary' | 'muted' | 'warning' | 'info' | 'success'): string {
-  switch (tone) {
-    case 'primary':
-      return 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary';
-    case 'warning':
-      return 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/15 text-warning-fg';
-    case 'info':
-      return 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/15 text-info';
-    case 'success':
-      return 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/15 text-success';
-    default:
-      return 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground';
-  }
 }
 
 function RecentTicketsSection({
   tickets,
   divisionId,
+  totalTickets,
 }: {
   tickets: TicketRow[];
   divisionId: string;
+  totalTickets: number;
 }) {
   return (
-    <section aria-labelledby="recent-tickets-heading" className="space-y-4">
-      <SectionHeading
-        eyebrow="ACTIVITY"
-        title="Recent tickets"
-        description="Most recently updated tickets in this division."
-        action={
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/admin/tickets?division_id=${divisionId}`}>
-              View all tickets
-            </Link>
-          </Button>
-        }
-      />
-      <Card className="overflow-hidden">
-        {tickets.length === 0 ? (
-          <EmptyState
-            icon={<Ticket className="h-5 w-5" />}
-            title="No tickets yet"
-            description="Tickets raised by accounts in this division will appear here."
-            className="px-6 py-12"
-          />
-        ) : (
-          <>
-            <div className="hidden md:block">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="w-40">Ticket</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead className="w-32">Status</TableHead>
-                    <TableHead className="w-28">Priority</TableHead>
-                    <TableHead className="w-28 text-right">Updated</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {tickets.map((ticket) => (
-                    <TableRow key={ticket.id}>
-                      <TableCell className="py-3">
-                        <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground/80">
-                          {ticket.ticket_number}
-                        </span>
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <Link
-                          href={`/admin/tickets/${ticket.id}`}
-                          className="line-clamp-1 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                        >
-                          {ticket.title}
-                        </Link>
-                        {ticket.profiles?.full_name ? (
-                          <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                            {ticket.profiles.full_name}
-                          </p>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <StatusBadge status={STAT_BADGE_MAP[ticket.status]} />
-                      </TableCell>
-                      <TableCell className="py-3">
-                        <PriorityBadge priority={PRIORITY_BADGE_MAP[ticket.priority]} />
-                      </TableCell>
-                      <TableCell className="py-3 text-right text-xs text-muted-foreground whitespace-nowrap">
-                        {relativeTime(ticket.updated_at)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-            <ul className="space-y-2 p-3 md:hidden">
-              {tickets.map((ticket) => (
-                <li key={ticket.id}>
-                  <Link
-                    href={`/admin/tickets/${ticket.id}`}
-                    className="block rounded-lg border border-border bg-card p-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] font-medium text-foreground/80">
-                        {ticket.ticket_number}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        {relativeTime(ticket.updated_at)}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm font-semibold leading-snug text-foreground line-clamp-2">
+    <Card className="overflow-hidden">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="text-sm">Recent tickets ({totalTickets})</CardTitle>
+          <CardDescription className="text-xs">Latest ticket activity for this division.</CardDescription>
+        </div>
+        <Link
+          href={`/admin/tickets?division_id=${divisionId}`}
+          className="shrink-0 rounded text-xs font-medium text-primary transition-colors hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          View all
+        </Link>
+      </CardHeader>
+      {tickets.length === 0 ? (
+        <EmptyState
+          icon={<Ticket className="h-5 w-5" />}
+          title="No tickets yet"
+          description="Tickets raised by accounts in this division will appear here."
+          className="px-6 py-12"
+        />
+      ) : (
+        <div className="max-h-[520px] overflow-y-auto">
+          <ul className="divide">
+            {tickets.map((ticket) => (
+              <li key={ticket.id}>
+                <Link
+                  href={`/admin/tickets/${ticket.id}`}
+                  className="recent-link"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {ticket.title}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="recent-meta">{ticket.ticket_number}</span>
+                      <span className="dot-sep" aria-hidden="true">
+                        ·
+                      </span>
                       <StatusBadge status={STAT_BADGE_MAP[ticket.status]} />
                       <PriorityBadge priority={PRIORITY_BADGE_MAP[ticket.priority]} />
+                      <span className="dot-sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-muted-foreground">
+                        {ticket.profiles?.full_name || ticket.profiles?.email || 'Unknown'}
+                      </span>
+                      <span className="dot-sep" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-muted-foreground">{relativeTime(ticket.created_at)}</span>
                     </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Card>
-    </section>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -403,114 +292,117 @@ function AccountsSection({
   divisionName: string;
 }) {
   return (
-    <section aria-labelledby="accounts-heading" className="space-y-4">
-      <SectionHeading
-        eyebrow="PEOPLE"
-        title={`Accounts (${accounts.length})`}
-        description="Helpdesk accounts associated with this division."
-        action={<AddAccountButton divisionId={divisionId} divisionName={divisionName} />}
-      />
-      <Card className="overflow-hidden">
-        {accounts.length === 0 ? (
-          <EmptyState
-            icon={<Users className="h-5 w-5" />}
-            title="No accounts assigned to this division."
-            description="Assign helpdesk accounts to this division using the button below."
-            action={<AddAccountButton divisionId={divisionId} divisionName={divisionName} />}
-            className="px-6 py-12"
-          />
-        ) : (
-          <>
-            <div className="hidden md:block">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead>Account</TableHead>
-                    <TableHead className="w-40">Email</TableHead>
-                    <TableHead className="w-28">Role</TableHead>
-                    <TableHead className="w-32">Status</TableHead>
-                    <TableHead className="w-32 text-right">Added</TableHead>
-                    <TableHead className="w-28 text-center">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {accounts.map((account) => {
-                    const initials = buildInitials(account.full_name || account.email);
-                    return (
-                      <TableRow key={account.id}>
-                        <TableCell className="py-3">
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-8 w-8">
-                              <AvatarFallback className="text-[11px] font-semibold text-muted-foreground">
-                                {initials}
-                              </AvatarFallback>
-                            </Avatar>
-                            <span className="text-sm font-medium text-foreground">
+    <Card className="overflow-hidden">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="text-sm">Members ({accounts.length})</CardTitle>
+          <CardDescription className="text-xs">Active accounts in this division.</CardDescription>
+        </div>
+        <AddAccountButton divisionId={divisionId} divisionName={divisionName} />
+      </CardHeader>
+      {accounts.length === 0 ? (
+        <EmptyState
+          icon={<Users className="h-5 w-5" />}
+          title="No accounts assigned to this division."
+          description="Assign helpdesk accounts to this division using the button above."
+          action={<AddAccountButton divisionId={divisionId} divisionName={divisionName} />}
+          className="px-6 py-12"
+        />
+      ) : (
+        <>
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>User</TableHead>
+                  <TableHead className="w-24">Role</TableHead>
+                  <TableHead className="w-28">Status</TableHead>
+                  <TableHead className="w-32 text-right">Added</TableHead>
+                  <TableHead className="w-24 text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {accounts.map((account) => {
+                  const initials = buildInitials(account.full_name || account.email);
+                  return (
+                    <TableRow key={account.id}>
+                      <TableCell className="py-3">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar size="sm">
+                            <AvatarFallback className="text-[11px] font-semibold text-muted-foreground">
+                              {initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <p className="truncate text-[13px] font-medium text-foreground">
                               {account.full_name || account.email}
-                            </span>
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">{account.email}</p>
                           </div>
-                        </TableCell>
-                        <TableCell className="py-3 text-xs text-muted-foreground">
-                          {account.email}
-                        </TableCell>
-                        <TableCell className="py-3">
-                          <Badge variant={account.role === 'ADMIN' ? 'default' : 'outline'}>
-                            {account.role === 'ADMIN' ? 'Admin' : 'User'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="py-3">
-                          <AccountStatusBadge status={account.status} />
-                        </TableCell>
-                        <TableCell className="py-3 text-right text-xs text-muted-foreground whitespace-nowrap">
-                          {relativeTime(account.created_at)}
-                        </TableCell>
-                        <TableCell className="py-3 text-center">
-                          <RemoveAccountButton
-                            userId={account.id}
-                            userName={account.full_name}
-                            userEmail={account.email}
-                            divisionName={divisionName}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-            <ul className="space-y-2 p-3 md:hidden">
-              {accounts.map((account) => {
-                const initials = buildInitials(account.full_name || account.email);
-                return (
-                  <li key={account.id}>
-                    <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
-                      <Avatar className="h-9 w-9">
-                        <AvatarFallback className="text-[11px] font-semibold text-muted-foreground">
-                          {initials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-foreground">
-                          {account.full_name || account.email}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">{account.email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-3">
+                        <span className={`badge ${account.role === 'ADMIN' ? 'role-admin' : 'role-user'}`}>
+                          {account.role === 'ADMIN' ? 'Admin' : 'User'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="py-3">
+                        <AccountStatusBadge status={account.status} />
+                      </TableCell>
+                      <TableCell className="py-3 text-right text-xs tabular-nums text-muted-foreground whitespace-nowrap">
+                        {relativeTime(account.created_at)}
+                      </TableCell>
+                      <TableCell className="py-3 text-right">
+                        <RemoveAccountButton
+                          userId={account.id}
+                          userName={account.full_name}
+                          userEmail={account.email}
+                          divisionName={divisionName}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+          <ul className="space-y-2 p-3 md:hidden">
+            {accounts.map((account) => {
+              const initials = buildInitials(account.full_name || account.email);
+              return (
+                <li key={account.id}>
+                  <div className="card flex items-center gap-3 p-3">
+                    <Avatar size="sm">
+                      <AvatarFallback className="text-[11px] font-semibold text-muted-foreground">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {account.full_name || account.email}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">{account.email}</p>
+                      <div className="mt-1 flex items-center gap-1.5">
+                        <span className={`badge ${account.role === 'ADMIN' ? 'role-admin' : 'role-user'}`}>
+                          {account.role === 'ADMIN' ? 'Admin' : 'User'}
+                        </span>
                         <AccountStatusBadge status={account.status} />
                       </div>
-                      <RemoveAccountButton
-                        userId={account.id}
-                        userName={account.full_name}
-                        userEmail={account.email}
-                        divisionName={divisionName}
-                      />
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-      </Card>
-    </section>
+                    <RemoveAccountButton
+                      userId={account.id}
+                      userName={account.full_name}
+                      userEmail={account.email}
+                      divisionName={divisionName}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </Card>
   );
 }
 
@@ -523,39 +415,7 @@ function AccountStatusBadge({ status }: { status: AccountRow['status'] }) {
   };
   const entry = map[status] ?? map.ACTIVE;
   return (
-    <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${entry.className}`}
-    >
-      {entry.label}
-    </span>
-  );
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  action,
-}: {
-  eyebrow: string;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          {eyebrow}
-        </p>
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
-        {description && (
-          <p className="max-w-xl text-sm text-muted-foreground">{description}</p>
-        )}
-      </div>
-      {action}
-    </div>
+    <span className={`badge ${entry.className} whitespace-nowrap`}>{entry.label}</span>
   );
 }
 

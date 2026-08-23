@@ -266,20 +266,15 @@ function PageHeader({
   loading: boolean;
 }) {
   return (
-    <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <div className="space-y-1.5">
-        <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          DIVISION MANAGEMENT
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Divisions
-        </h1>
-        <p className="max-w-xl text-sm text-muted-foreground">
+    <section className="page-header">
+      <div>
+        <p className="eyebrow">Division management</p>
+        <h1>Divisions</h1>
+        <p>
           Manage the organizational divisions used across the helpdesk to group accounts and tickets.
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+      <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={onRefresh} disabled={loading} aria-label="Refresh divisions">
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
           Refresh
@@ -303,9 +298,9 @@ function SearchBar({
   placeholder?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-muted/50">
-      <div className="flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-center lg:gap-4">
-        <div className="relative flex-1 min-w-0">
+    <div className="toolbar mb-5">
+      <div className="toolbar-row">
+        <div className="search-input">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -315,7 +310,7 @@ function SearchBar({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="h-10 rounded-lg border-input bg-background pl-9 pr-9 text-sm shadow-none focus-visible:border-primary/40"
+            className="pl-9 pr-9"
             aria-label={placeholder || 'Search'}
           />
           {value && (

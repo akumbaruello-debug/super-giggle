@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CreateTicketDialog } from '@/components/CreateTicketDialog';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 
 export function CreateTicketButton({
   variant = 'default',
@@ -15,6 +16,7 @@ export function CreateTicketButton({
   className?: string;
 }) {
   const [open, setOpen] = React.useState(false);
+  const { t } = useLocale();
 
   return (
     <>
@@ -26,7 +28,7 @@ export function CreateTicketButton({
         onClick={() => setOpen(true)}
       >
         <Plus className="h-4 w-4" />
-        Create Ticket
+        {t('createTicket.title')}
       </Button>
       <CreateTicketDialog open={open} onOpenChange={setOpen} />
     </>

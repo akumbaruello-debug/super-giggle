@@ -19,7 +19,8 @@ export type AuditAction =
   | 'USER_LOGGED_OUT'
   | 'DIVISION_CREATED'
   | 'DIVISION_UPDATED'
-  | 'DIVISION_DELETED';
+  | 'DIVISION_DELETED'
+  | 'REPORT_EXPORTED';
 
 export type AuditLogEntry = {
   id: string;
@@ -255,6 +256,15 @@ export const AuditLogService = {
       actorId: deletedBy || null,
       targetUserId: null,
       metadata: { divisionId, divisionName }
+    });
+  },
+
+  logReportExported: async (exportedBy: string | undefined, metadata: Record<string, unknown>) => {
+    await createAuditLogWithActor({
+      action: 'REPORT_EXPORTED',
+      actorId: exportedBy || null,
+      targetUserId: null,
+      metadata
     });
   },
 

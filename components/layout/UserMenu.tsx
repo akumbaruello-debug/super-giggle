@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
 import {
   LayoutDashboard,
   Settings,
@@ -69,24 +67,21 @@ export function UserMenu({ user }: UserMenuProps) {
 
   return (
     <div className="relative">
-      <Button
+      <button
         ref={buttonRef}
-        variant="ghost"
-        className="flex items-center gap-2 px-3"
+        id="user-menu-button"
+        className="user-menu-btn"
         onClick={() => setOpen(!open)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="User menu"
       >
-        <Avatar className="h-8 w-8">
-          <AvatarImage src="" alt={user.full_name || user.email || 'User'} />
-          <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-        </Avatar>
-        <span className="hidden max-w-[120px] truncate text-sm md:inline-block">
+        <span className="avatar-sm-style">{initials}</span>
+        <span className="user-name hidden max-w-[120px] truncate md:inline-block">
           {user.full_name || user.email}
         </span>
         <ChevronDown className="h-4 w-4 opacity-50" />
-      </Button>
+      </button>
 
       <div
         ref={menuRef}
@@ -105,7 +100,7 @@ export function UserMenu({ user }: UserMenuProps) {
               key={label}
               href={href}
               role="menuitem"
-              className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none"
+              className="menu-item flex items-center gap-2 px-3 py-2 text-sm hover:bg-menu-item-hover-bg hover:text-accent-foreground focus:bg-menu-item-hover-bg focus:text-accent-foreground focus:outline-none"
               onClick={() => setOpen(false)}
             >
               <Icon className="h-4 w-4" />
